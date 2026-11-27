@@ -610,6 +610,7 @@ class ExperimentRecorder:
             local_worker=rospy.get_param('/cbf/mpc/local_worker',False),
             formation_intent_support=rospy.get_param('/cbf/mpc/formation_intent_support',False),
             current_intent_repair=rospy.get_param('/cbf/mpc/current_intent_repair',False),
+            current_worker_projection=rospy.get_param('/cbf/mpc/current_worker_projection',False),
             intent_exchange=rospy.get_param('/cbf/mpc/intent_exchange',True),
             peer_recovery_corridor=rospy.get_param('/cbf/mpc/peer_recovery_corridor',False),
             peer_recovery_signed_chart=rospy.get_param('/cbf/mpc/peer_recovery_signed_chart',False),

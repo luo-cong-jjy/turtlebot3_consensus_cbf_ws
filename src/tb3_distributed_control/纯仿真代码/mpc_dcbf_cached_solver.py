@@ -132,6 +132,43 @@ def current_worker_candidate(problem,message,now,state,obstacles,bounds,previous
     return candidate,'accepted'
 
 
+def checked_trajectory_projection(problem,state,obstacles,bounds,previous,controls,plans,config,deadline):
+    """Finite-candidate repair of a proposed N-step trajectory, not an exact QP.
+
+    Keep a feasible proposed command exactly; otherwise choose a nearby command
+    using the original stage predicate. A final original full validator remains
+    mandatory. Failure at any stage abstains, never relaxes the constraints.
+    """
+    n=config['horizon'];dt=config['dt'];report=dict(adopted=False,changed_stages=[])
+    if np.shape(controls)!=(n,2) or np.shape(plans)!=(n,2) or not np.isfinite(controls).all() or not np.isfinite(plans).all():
+        report['reason']='invalid_seed';return None,report
+    batch=obstacle_batch(obstacles,n+1,config['gamma'])
+    states=np.empty((n+1,3));states[0]=state;result=np.empty((n,2));last=np.asarray(previous).copy()
+    v,w=np.meshgrid(np.linspace(*bounds,33),np.linspace(-config['omega_max'],config['omega_max'],33))
+    grid=np.column_stack((v.ravel(),w.ravel()));scale=np.array([max(abs(bounds[0]),abs(bounds[1])),config['omega_max']])
+    for j,target in enumerate(np.asarray(controls)):
+        if time.perf_counter()>=deadline:report['reason']='budget_expired';return None,report
+        valid,_,_=first_step_mask(states[j],target[None],obstacles,bounds,last,config,batch=batch,stage=j)
+        if valid[0]:command=target.copy()
+        else:
+            choices=np.vstack((target,last,np.zeros(2),grid))
+            valid,_,_=first_step_mask(states[j],choices,obstacles,bounds,last,config,batch=batch,stage=j)
+            if not valid.any():report.update(reason='no_stage_candidate',failed_stage=j);return None,report
+            score=np.sum(((choices-target)/scale)**2,axis=1)+.001*np.sum(((choices-last)/scale)**2,axis=1)
+            command=choices[int(np.argmin(np.where(valid,score,np.inf)))].copy()
+            report['changed_stages'].append(j)
+        result[j]=command;states[j+1]=rollout(states[j],command[None],dt)[1];last=command
+    candidate=dict(states=states,controls=result,plan_controls=np.asarray(plans).copy())
+    if not problem.validate(candidate,state,obstacles,bounds,previous):
+        report['reason']='full_validation_failed';return None,report
+    report['mean_speed']=float(np.abs(result[:,0]).mean())
+    if report['mean_speed']<.09:report['reason']='low_motion';return None,report
+    if time.perf_counter()>=deadline:report['reason']='budget_expired';return None,report
+    report.update(adopted=True,reason='accepted',max_control_change=float(np.abs(result-controls).max()))
+    candidate.update(validated_steps=n,converged=False,success=False,status='validated_full_backup',seed='projected_worker_current')
+    return candidate,report
+
+
 def delay_compensated_request(task,command,config):
     """Plan for the next tick after holding the command actually issued now.
 
@@ -2187,6 +2224,9 @@ class MPCSolverManager:
             raise ValueError('Formation intent support requires spatial pass, robot_id, and disabled old recovery experiment')
         if config.get('current_intent_repair',False) and not config.get('formation_intent_support',False):
             raise ValueError('Current intent repair requires formation intent support')
+        if config.get('current_worker_projection',False) and (not config.get('formation_intent_support',False)
+                or config.get('current_intent_repair',False)):
+            raise ValueError('Worker projection requires intent support and disabled alternative reference repair')
         activation=float(config.get('spatial_activation_threshold',-1.))
         seconds=float(config.get('spatial_activation_preview_seconds',1.))
         activation_limit=max(config['horizon']*config['dt'],float(config.get('spatial_preview_seconds',8.)))
@@ -2221,6 +2261,8 @@ class MPCSolverManager:
         begin=time.perf_counter();n=self.config['horizon']
         report=dict(attempted=False,adopted=False,reason='no_fresh_local_request',budget_ms=10.)
         if message is None or not 0<=now-message['stamp']<=max_age:return None,None,report
+        if 'submitted_wall' in message and time.perf_counter()-message['submitted_wall']>max_age:
+            report['reason']='stale_wall';return None,None,report
         packet=message.get('record',{}).get('intent_proposal')
         if packet is None:return None,None,report
         valid,reason=validate_formation_intent(packet,now)
@@ -2259,6 +2301,32 @@ class MPCSolverManager:
             report['reason']='budget_expired';return None,None,report
         finally:report['wall_ms']=1000*(time.perf_counter()-begin)
 
+    def _project_current_worker(self,problem,state,obstacles,bounds,previous,now,message,max_age,deadline):
+        begin=time.perf_counter();cfg=self.config;n=cfg['horizon'];guide=(np.zeros((n,2)),0.)
+        report=dict(attempted=False,adopted=False,reason='no_fresh_full_worker',budget_ms=10.)
+        if message is None or not 0<=now-message['stamp']<=max_age:return None,guide,report
+        if 'submitted_wall' in message and time.perf_counter()-message['submitted_wall']>max_age:
+            report['reason']='stale_wall';return None,guide,report
+        source=message.get('solution')
+        if source is None or source.get('validated_steps')!=n:return None,guide,report
+        shift=int(math.floor(max(0.,now-message.get('application_stamp',message['stamp']))/cfg['dt']+1e-7))
+        if shift>=n:report['reason']='exhausted';return None,guide,report
+        arrays=[np.asarray(source.get(k),float) for k in ('controls','plan_controls')]
+        if any(a.shape!=(n,2) or not np.isfinite(a).all() for a in arrays):report['reason']='invalid_seed';return None,guide,report
+        controls,plans=[np.vstack((a[shift:],np.tile(a[-1],(shift,1)))) for a in arrays]
+        report.update(attempted=True,source_sequence=message['sequence'],shift=shift,
+            application_stamp=message.get('application_stamp',message['stamp']),
+            seed_controls=controls.tolist(),seed_plan_controls=plans.tolist())
+        old_guide=message.get('record',{}).get('input_snapshot',{}).get('guidance')
+        if old_guide is not None:
+            vectors=np.asarray(old_guide['vectors']);headings=np.asarray(old_guide['headings'])
+            guide=(np.vstack((vectors[shift:],np.tile(vectors[-1],(shift,1)))),old_guide['level'],
+                   np.r_[headings[shift:],np.tile(headings[-1],shift)])
+        candidate,diagnostic=checked_trajectory_projection(problem,state,obstacles,bounds,previous,
+            controls,plans,cfg,min(deadline-.003,begin+.010))
+        report.update(diagnostic,wall_ms=1000*(time.perf_counter()-begin))
+        return candidate,guide,report
+
     def select_local(self,state,goals,obstacles,bounds,previous,label,now,message,last,last_stamp,
                      max_age,deadline,token):
         """Foreground path: no extended preview/Opti, optional cheap current repair."""
@@ -2266,6 +2334,11 @@ class MPCSolverManager:
         problem=self.problems[(len(obstacles),bool(cfg['delta_limit']))]
         candidate,reason=current_worker_candidate(problem,message,now,state,obstacles,bounds,previous,max_age)
         guidance=(np.zeros((n,2)),0.)
+        projection=dict(attempted=False,adopted=False,reason='worker_accepted' if candidate is not None else 'disabled')
+        if candidate is None and cfg.get('current_worker_projection',False):
+            candidate,projected_guide,projection=self._project_current_worker(problem,state,obstacles,
+                bounds,previous,now,message,max_age,deadline)
+            if candidate is not None:guidance=projected_guide
         repair=dict(attempted=False,adopted=False,reason='worker_accepted' if candidate is not None else 'disabled')
         if candidate is None and cfg.get('current_intent_repair',False):
             candidate,current_guide,repair=self._current_intent_backup(problem,state,goals,obstacles,
@@ -2306,12 +2379,13 @@ class MPCSolverManager:
                 # the CURRENT applied-command input_snapshot below.
                 record=worker_record))
         if cfg.get('current_intent_repair',False):record['current_intent_repair']=repair
+        if cfg.get('current_worker_projection',False):record['current_worker_projection']=projection
         if cfg.get('log_mpc_inputs',False):record['input_snapshot']=solver_input_snapshot(state,goals,obstacles,bounds,previous,cfg,guidance)
         if cfg.get('log_mpc_inputs',False) and candidate is not None:
             record['current_candidate']={k:np.asarray(candidate[k]).tolist() for k in ('states','controls','plan_controls')}
             record['current_candidate']['validated_steps']=candidate.get('validated_steps',0)
         self.last_records[label]=record
-        self.histories.setdefault(label,[]).append({k:v for k,v in record.items() if k not in ('input_snapshot','local_worker','current_candidate','current_intent_repair')})
+        self.histories.setdefault(label,[]).append({k:v for k,v in record.items() if k not in ('input_snapshot','local_worker','current_candidate','current_intent_repair','current_worker_projection')})
         if candidate is None:raise RuntimeError('Local foreground: no currently validated command')
         return candidate
 
