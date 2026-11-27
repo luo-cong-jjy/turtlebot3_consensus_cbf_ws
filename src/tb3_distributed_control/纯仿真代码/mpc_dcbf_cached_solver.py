@@ -2185,6 +2185,8 @@ class MPCSolverManager:
         if config.get('formation_intent_support',False) and (not config.get('spatial_pass',False)
                 or config.get('peer_recovery_corridor',False) or 'robot_id' not in config):
             raise ValueError('Formation intent support requires spatial pass, robot_id, and disabled old recovery experiment')
+        if config.get('current_intent_repair',False) and not config.get('formation_intent_support',False):
+            raise ValueError('Current intent repair requires formation intent support')
         activation=float(config.get('spatial_activation_threshold',-1.))
         seconds=float(config.get('spatial_activation_preview_seconds',1.))
         activation_limit=max(config['horizon']*config['dt'],float(config.get('spatial_preview_seconds',8.)))
@@ -2210,15 +2212,65 @@ class MPCSolverManager:
         self.histories = {}
         self.robot_memory = {}
         self.last_records = {}
+        self.foreground_intent_memory = {}
         self.builds = 0
+
+    def _current_intent_backup(self,problem,state,goals,obstacles,bounds,previous,label,now,message,
+                               max_age,deadline,token):
+        """Cheap current-state reference, never a second preview/NLP solve."""
+        begin=time.perf_counter();n=self.config['horizon']
+        report=dict(attempted=False,adopted=False,reason='no_fresh_local_request',budget_ms=10.)
+        if message is None or not 0<=now-message['stamp']<=max_age:return None,None,report
+        packet=message.get('record',{}).get('intent_proposal')
+        if packet is None:return None,None,report
+        valid,reason=validate_formation_intent(packet,now)
+        if not valid:report['reason']=reason;return None,None,report
+        if packet[1]!=message['sequence']:return None,None,report
+        limit=min(deadline-.003,begin+.010)
+        if time.perf_counter()>=limit:report['reason']='budget_expired';return None,None,report
+        report.update(attempted=True,source_sequence=message['sequence'],source_request=packet)
+        memory=self.foreground_intent_memory.setdefault(label,{})
+        memory.update(progress_previous=np.asarray(previous).copy(),progress_bounds=list(bounds),
+            intent_sequence=token,spatial_time=now,spatial_activation_active=packet[6]!=0)
+        if packet[6]:
+            memory['spatial_selected']=dict(returning=packet[6]==2,start=packet[7],duration=packet[8],
+                y0=packet[9],dy0=packet[10],target=packet[11])
+        else:memory.pop('spatial_selected',None)
+        previous_sources=message.get('record',{}).get('formation_intent',{}).get('peer_sources',[])
+        memory['intent_members']=sorted(set(memory.get('intent_members',()))|set(previous_sources))
+        base=(np.zeros((n,2)),0.)
+        try:
+            guidance=formation_intent_guidance(np.asarray(state),np.asarray(goals),obstacles,
+                dict(self.config,_preview_deadline=limit),memory,base)
+            summary=dict(memory.get('intent_summary',{}));report['reference']=summary
+            candidate=memory.get('progress_plan') if summary.get('adopted_reference',False) else None
+            if candidate is None:
+                report['reason']=summary.get('mode','no_reference');return None,None,report
+            # Use the exact original validator again at the acceptance boundary.
+            candidate={k:np.asarray(candidate[k]).copy() for k in ('states','controls','plan_controls')}
+            if not problem.validate(candidate,state,obstacles,bounds,previous):
+                report['reason']='current_validation_failed';return None,None,report
+            if time.perf_counter()>=limit:report['reason']='budget_expired';return None,None,report
+            candidate.update(validated_steps=n,converged=False,success=False,
+                status='validated_full_backup',seed='current_intent_repair')
+            report.update(adopted=True,reason='accepted')
+            return candidate,guidance,report
+        except PreviewBudgetExceeded:
+            report['reason']='budget_expired';return None,None,report
+        finally:report['wall_ms']=1000*(time.perf_counter()-begin)
 
     def select_local(self,state,goals,obstacles,bounds,previous,label,now,message,last,last_stamp,
                      max_age,deadline,token):
-        """Foreground path: no preview, no Opti solve, current-input validation only."""
+        """Foreground path: no extended preview/Opti, optional cheap current repair."""
         begin=time.perf_counter();cfg=self.config;n=cfg['horizon']
         problem=self.problems[(len(obstacles),bool(cfg['delta_limit']))]
         candidate,reason=current_worker_candidate(problem,message,now,state,obstacles,bounds,previous,max_age)
         guidance=(np.zeros((n,2)),0.)
+        repair=dict(attempted=False,adopted=False,reason='worker_accepted' if candidate is not None else 'disabled')
+        if candidate is None and cfg.get('current_intent_repair',False):
+            candidate,current_guide,repair=self._current_intent_backup(problem,state,goals,obstacles,
+                bounds,previous,label,now,message,max_age,deadline,token)
+            if candidate is not None:guidance=current_guide
         if candidate is None and last is not None and last_stamp is not None:
             retained=dict(stamp=last_stamp,solution=last,sequence=token-1)
             candidate,retained_reason=current_worker_candidate(problem,retained,now,state,obstacles,bounds,previous,max_age)
@@ -2244,7 +2296,7 @@ class MPCSolverManager:
             seed=None if candidate is None else candidate['seed'],
             cost=None if candidate is None else candidate['cost'],
             min_cbf_slack=None if candidate is None else candidate.get('min_slack'),
-            wall_ms=1000*(time.perf_counter()-begin),guide_level=0.,guide_obstacle=None,
+            wall_ms=1000*(time.perf_counter()-begin),guide_level=guidance[1],guide_obstacle=None,
             fallback_ms=1000*(time.perf_counter()-begin),fallback_checked=checked,fallback_screen_valid=valid,
             dual_warm=False,budget_expired=time.perf_counter()>deadline,attempt_trace=[],
             local_worker=dict(sequence=None if message is None else message['sequence'],
@@ -2253,12 +2305,13 @@ class MPCSolverManager:
                 # Worker snapshots and timing remain explicitly separate from
                 # the CURRENT applied-command input_snapshot below.
                 record=worker_record))
+        if cfg.get('current_intent_repair',False):record['current_intent_repair']=repair
         if cfg.get('log_mpc_inputs',False):record['input_snapshot']=solver_input_snapshot(state,goals,obstacles,bounds,previous,cfg,guidance)
         if cfg.get('log_mpc_inputs',False) and candidate is not None:
             record['current_candidate']={k:np.asarray(candidate[k]).tolist() for k in ('states','controls','plan_controls')}
             record['current_candidate']['validated_steps']=candidate.get('validated_steps',0)
         self.last_records[label]=record
-        self.histories.setdefault(label,[]).append({k:v for k,v in record.items() if k not in ('input_snapshot','local_worker','current_candidate')})
+        self.histories.setdefault(label,[]).append({k:v for k,v in record.items() if k not in ('input_snapshot','local_worker','current_candidate','current_intent_repair')})
         if candidate is None:raise RuntimeError('Local foreground: no currently validated command')
         return candidate
 

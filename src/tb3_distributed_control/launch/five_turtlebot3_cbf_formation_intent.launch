@@ -1,4 +1,6 @@
 <launch>
+  <arg name="current_intent_repair" default="false" />
+  <param name="/cbf/mpc/current_intent_repair" value="$(arg current_intent_repair)" type="bool" />
   <arg name="formation_intent_support" default="true" />
   <arg name="intent_exchange" default="true" />
   <param name="/cbf/mpc/formation_intent_support" value="$(arg formation_intent_support)" type="bool" />
