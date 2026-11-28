@@ -16,6 +16,16 @@ def scene():
 
 
 class FormationPrefixChecks(unittest.TestCase):
+    def test_initial_full_preview_candidates_also_use_minimum_recipients(self):
+        c,x,g,o,m=scene();o[0].update(center=np.array([1.35,-.2]),a=.2175,b=.2175)
+        o[0]['prediction_centers']=o[0]['center']+np.arange(11)[:,None]*[.005,0.]
+        o[0]['prediction_axes']=np.full((11,2),.2175)
+        o[0]['guidance_motion']['models'][0].update(position=o[0]['center'].tolist(),velocity=[.05,0.])
+        c['formation_prefix_side']=True;spatial_pass_guidance(x,g,o,c,m)
+        self.assertEqual(m['spatial_summary']['side'],-1)
+        self.assertEqual(m['spatial_summary']['formation_prefix_side']['selected_recipients'],0)
+        self.assertTrue(CachedMPCProblem(c,len(o),False).validate(m['progress_plan'],x,o,[-.22,.22],m['progress_previous']))
+
     def test_hard_feasible_less_disruptive_side_does_not_claim_long_tail(self):
         c,x,g,o,m=scene();original=copy.deepcopy(m);before=g.copy()
         spatial_pass_guidance(x,g,o,c,original);self.assertEqual(original['spatial_summary']['side'],1)

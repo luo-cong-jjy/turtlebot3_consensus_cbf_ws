@@ -1511,6 +1511,8 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
             valid|=added
             if old is not None:valid &= np.array([d['side']==old['side'] for d in descriptors])
             else:valid &= counts==counts[valid].min()
+        if old is None and abs(y0)<=.035 and valid.any():
+            valid &= counts==counts[valid].min()
         formation_prefix=dict(sources=sources,recipient_counts={str(k):v for k,v in recipients.items()},
             added_current_candidates=int(added.sum()),previous_min_recipients=prior_min,
             full_soft_candidates=int(full_valid.sum()),hard_steps=n,soft_seconds=steps*dt)
@@ -1530,7 +1532,7 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         chosen = count-1 if old is not None and valid[-1] else int(np.argmin(np.where(valid, score, np.inf)))
     selected = descriptors[chosen]
     if formation_prefix is not None:
-        if not full_valid[chosen] and not selected['returning']:
+        if not selected['returning']:
             memory['formation_prefix_latch']=(obs['name'],selected['side'])
         elif selected['returning']:memory.pop('formation_prefix_latch',None)
         formation_prefix.update(selected_full_soft=bool(full_valid[chosen]),selected_side=selected['side'],
