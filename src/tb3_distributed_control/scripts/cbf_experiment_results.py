@@ -583,8 +583,9 @@ class ExperimentRecorder:
             active_experiment=rospy.get_param('/cbf/active_experiment',False),
             two_robot_experiment=rospy.get_param('/cbf/two_robot_experiment',False),
             five_robot_experiment=rospy.get_param('/cbf/five_robot_experiment',False),
-            spatial_rear_preference=((rospy.get_param('/cbf/two_robot_experiment',False)
-                or rospy.get_param('/cbf/five_robot_experiment',False)) and rospy.get_param('/cbf/mpc/spatial_pass',False)),
+            spatial_rear_preference=(rospy.get_param('/cbf/mpc/spatial_pass',False) and
+                rospy.get_param('/cbf/spatial_rear_preference',rospy.get_param('/cbf/two_robot_experiment',False)
+                    or rospy.get_param('/cbf/five_robot_experiment',False))),
             spatial_prefix_retention=(rospy.get_param('/cbf/mpc/spatial_pass',False) and
                 (rospy.get_param('/cbf/two_robot_experiment',False) or rospy.get_param('/cbf/mpc/spatial_prefix_retention',False))),
             leader_initial_position=[rospy.get_param('/tb3_virtual_leader/leader_node/leader_init_x',.4),
@@ -609,9 +610,6 @@ class ExperimentRecorder:
             compact_solver_history=rospy.get_param('/cbf/mpc/compact_solver_history',False),
             local_worker=rospy.get_param('/cbf/mpc/local_worker',False),
             formation_intent_support=rospy.get_param('/cbf/mpc/formation_intent_support',False),
-            spatial_rear_preference=rospy.get_param('/cbf/spatial_rear_preference',
-                rospy.get_param('/cbf/two_robot_experiment',False) or len(rospy.get_param('/cbf/robot_names',[]))==5
-                and rospy.get_param('/cbf/five_robot_experiment',False)),
             current_intent_repair=rospy.get_param('/cbf/mpc/current_intent_repair',False),
             current_worker_projection=rospy.get_param('/cbf/mpc/current_worker_projection',False),
             intent_exchange=rospy.get_param('/cbf/mpc/intent_exchange',True),
