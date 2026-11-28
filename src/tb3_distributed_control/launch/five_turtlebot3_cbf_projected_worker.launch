@@ -1,4 +1,6 @@
 <launch>
+  <arg name="intent_aware_screen" default="false" />
+  <param name="/cbf/mpc/intent_aware_screen" value="$(arg intent_aware_screen)" type="bool" />
   <arg name="spatial_rear_preference" default="true" />
   <param name="/cbf/spatial_rear_preference" value="$(arg spatial_rear_preference)" type="bool" />
   <arg name="current_worker_projection" default="true" />

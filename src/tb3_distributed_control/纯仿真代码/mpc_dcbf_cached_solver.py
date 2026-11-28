@@ -2227,6 +2227,9 @@ class MPCSolverManager:
         if config.get('current_worker_projection',False) and (not config.get('formation_intent_support',False)
                 or config.get('current_intent_repair',False)):
             raise ValueError('Worker projection requires intent support and disabled alternative reference repair')
+        if config.get('intent_aware_screen',False) and (not config.get('formation_intent_support',False)
+                or config.get('current_intent_repair',False) or config.get('current_worker_projection',False)):
+            raise ValueError('Intent-aware screen requires intent support without the previous repair experiments')
         activation=float(config.get('spatial_activation_threshold',-1.))
         seconds=float(config.get('spatial_activation_preview_seconds',1.))
         activation_limit=max(config['horizon']*config['dt'],float(config.get('spatial_preview_seconds',8.)))
@@ -2350,6 +2353,7 @@ class MPCSolverManager:
             if candidate is not None:candidate['seed']='local_retained_current'
         else:retained_reason='not_used'
         checked=valid=0
+        screen_intent=dict(attempted=False,mode='not_needed')
         if candidate is None:
             delta=goals[1,:2]-state[:2];angle=math.atan2(delta[1],delta[0])-state[2]
             angle=math.atan2(math.sin(angle),math.cos(angle))
@@ -2358,7 +2362,28 @@ class MPCSolverManager:
             plan=np.clip(np.diff(goals[:,:2],axis=0)/cfg['dt'],-cfg['plan_v_max'],cfg['plan_v_max'])
             candidate=self._full_backup(problem,state,goals,obstacles,bounds,previous,guess,plan,guidance,'local_tracking_current')
             if candidate is None:
-                candidate,checked,valid=self._screen_backup(problem,state,goals,obstacles,bounds,previous,plan,guess,guidance,deadline)
+                if cfg.get('intent_aware_screen',False):
+                    current,current_guide,detail=self._current_intent_backup(problem,state,goals,obstacles,
+                        bounds,previous,label,now,message,max_age,deadline,token)
+                    screen_intent=dict(attempted=True,mode='unavailable',construction=detail)
+                    if current is not None:
+                        candidate=current;candidate['seed']='current_intent_screen_full';guidance=current_guide
+                        screen_intent['mode']='fully_validated_current_reference'
+                    elif detail.get('reason') not in ('budget_expired','stale_wall'):
+                        raw=detail.get('reference',{})
+                        if 'reference_controls' in raw and 'reference_states' in raw:
+                            u=np.asarray(raw['reference_controls']);x=np.asarray(raw['reference_states'])
+                            finite=(u.shape==(n,2) and x.shape==(n+1,3) and np.isfinite(u).all() and np.isfinite(x).all())
+                            if finite:
+                                vectors=u[:,:1]*np.column_stack((np.cos(x[1:,2]),np.sin(x[1:,2])))
+                                guidance=vectors,1.,x[1:,2].copy()
+                            # The raw full window was rejected. It supplies a
+                            # preference only; every screened command still
+                            # needs the original one-step numerical validation.
+                            if finite:screen_intent['mode']='unvalidated_direction_only'
+                if candidate is None:
+                    candidate,checked,valid=self._screen_backup(problem,state,goals,obstacles,bounds,previous,plan,guess,guidance,deadline)
+                screen_intent['accepted_steps']=0 if candidate is None else candidate.get('validated_steps',0)
         if candidate is not None:
             candidate.update(success=False,converged=False)
             candidate['cost']=problem.candidate_cost(candidate,goals,previous,guidance,obstacles)
@@ -2380,12 +2405,13 @@ class MPCSolverManager:
                 record=worker_record))
         if cfg.get('current_intent_repair',False):record['current_intent_repair']=repair
         if cfg.get('current_worker_projection',False):record['current_worker_projection']=projection
+        if cfg.get('intent_aware_screen',False):record['intent_aware_screen']=screen_intent
         if cfg.get('log_mpc_inputs',False):record['input_snapshot']=solver_input_snapshot(state,goals,obstacles,bounds,previous,cfg,guidance)
         if cfg.get('log_mpc_inputs',False) and candidate is not None:
             record['current_candidate']={k:np.asarray(candidate[k]).tolist() for k in ('states','controls','plan_controls')}
             record['current_candidate']['validated_steps']=candidate.get('validated_steps',0)
         self.last_records[label]=record
-        self.histories.setdefault(label,[]).append({k:v for k,v in record.items() if k not in ('input_snapshot','local_worker','current_candidate','current_intent_repair','current_worker_projection')})
+        self.histories.setdefault(label,[]).append({k:v for k,v in record.items() if k not in ('input_snapshot','local_worker','current_candidate','current_intent_repair','current_worker_projection','intent_aware_screen')})
         if candidate is None:raise RuntimeError('Local foreground: no currently validated command')
         return candidate
 
