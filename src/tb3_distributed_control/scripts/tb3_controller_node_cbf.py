@@ -1123,8 +1123,9 @@ class TurtleBot3CBFController:
         if self.cfg.get('spatial_pass',False):
             self.cfg['guide_velocity_weight']=3000.
             self.cfg['guide_heading_weight']=8.
-            self.cfg['spatial_rear_preference']=bool(rospy.get_param('/cbf/two_robot_experiment',False)
-                or len(self.names)==5 and rospy.get_param('/cbf/five_robot_experiment',False))
+            self.cfg['spatial_rear_preference']=bool(rospy.get_param('/cbf/spatial_rear_preference',
+                rospy.get_param('/cbf/two_robot_experiment',False)
+                or len(self.names)==5 and rospy.get_param('/cbf/five_robot_experiment',False)))
             self.cfg['spatial_prefix_retention']=bool(rospy.get_param('/cbf/two_robot_experiment',False)
                 or self.cfg.get('spatial_prefix_retention',False))
         self.local_reference_mode=rospy.get_param('/cbf/local_reference_mode','timed')

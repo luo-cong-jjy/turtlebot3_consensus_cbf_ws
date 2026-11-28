@@ -1,4 +1,6 @@
 <launch>
+  <arg name="spatial_rear_preference" default="true" />
+  <param name="/cbf/spatial_rear_preference" value="$(arg spatial_rear_preference)" type="bool" />
   <arg name="current_worker_projection" default="true" />
   <param name="/cbf/mpc/current_worker_projection" value="$(arg current_worker_projection)" type="bool" />
   <arg name="current_intent_repair" default="false" />
