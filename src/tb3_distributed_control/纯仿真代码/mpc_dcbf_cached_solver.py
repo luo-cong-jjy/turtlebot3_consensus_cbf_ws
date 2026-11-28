@@ -1278,6 +1278,22 @@ def spatial_return_durations(config):
     return values
 
 
+def intent_recipient_counts(goals,obstacles,forward,normal):
+    """Count nominal peers affected by the existing directed support rule."""
+    now=max((float(o.get('coordination_stamp',0.)) for o in obstacles if o.get('peer',False)),default=0.)
+    counts={-1:0,1:0};sources=[];yaw=math.atan2(forward[1],forward[0])
+    for obs in obstacles:
+        packet=obs.get('formation_intent')
+        if not obs.get('peer',False) or packet is None or not validate_formation_intent(packet,now)[0]:continue
+        p=np.asarray(packet,float)
+        if abs(math.atan2(math.sin(p[5]-yaw),math.cos(p[5]-yaw)))>.15:continue
+        relative=p[3:5]-goals[0,:2]
+        if abs(relative@forward)>.90:continue
+        for side in (-1,1):counts[side]+=int(float(relative@normal)*side>=-.02)
+        sources.append(obs['name'])
+    return counts,sources
+
+
 def spatial_pass_guidance(state,goals,obstacles,config,memory):
     threshold=float(config.get('spatial_activation_threshold',-1.))
     if threshold<0:return _spatial_pass_guidance_active(state,goals,obstacles,config,memory)
@@ -1475,6 +1491,29 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         if crossing_side is not None and preferred.any():valid=preferred
         elif old is not None and (valid & same_side).any():valid &= same_side
         prefix_scope=bool(valid.any())
+    formation_prefix=None
+    if config.get('formation_prefix_side',False):
+        recipients,sources=intent_recipient_counts(goals,obstacles,forward,normal)
+        counts=np.array([recipients.get(d['side'],0) for d in descriptors])
+        current=((residual.min(axis=(0,2))>=-2e-6)&(hard_h.min(axis=(0,2))>=-2e-6)
+            &(np.mean(np.abs(controls[:,:n,0]),axis=1)>=.09)
+            &np.array([d['side']!=0 and not d['returning'] for d in descriptors]))
+        added=np.zeros(count,dtype=bool)
+        prior_min=int(counts[valid].min()) if valid.any() else len(obstacles)+1
+        if old is None and abs(y0)<=.035:
+            added=current&(counts<prior_min)
+        elif (old is not None and not old['returning'] and
+                memory.get('formation_prefix_latch')==(obs['name'],old['side'])):
+            # Keep the same outward side while its original hard prefix remains
+            # feasible. Do not let a held-axis far tail immediately reverse it.
+            added=current&np.array([d['side']==old['side'] for d in descriptors])
+        if added.any():
+            valid|=added
+            if old is not None:valid &= np.array([d['side']==old['side'] for d in descriptors])
+            else:valid &= counts==counts[valid].min()
+        formation_prefix=dict(sources=sources,recipient_counts={str(k):v for k,v in recipients.items()},
+            added_current_candidates=int(added.sum()),previous_min_recipients=prior_min,
+            full_soft_candidates=int(full_valid.sum()),hard_steps=n,soft_seconds=steps*dt)
     if not valid.any():
         memory['spatial_summary'] = dict(mode='no_valid_spatial_reference', candidates=count)
         return _legacy_continuous_guidance(state, goals, obstacles, config, memory)
@@ -1490,6 +1529,14 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     else:
         chosen = count-1 if old is not None and valid[-1] else int(np.argmin(np.where(valid, score, np.inf)))
     selected = descriptors[chosen]
+    if formation_prefix is not None:
+        if not full_valid[chosen] and not selected['returning']:
+            memory['formation_prefix_latch']=(obs['name'],selected['side'])
+        elif selected['returning']:memory.pop('formation_prefix_latch',None)
+        formation_prefix.update(selected_full_soft=bool(full_valid[chosen]),selected_side=selected['side'],
+            selected_recipients=int(recipients.get(selected['side'],0)),
+            selected_prefix_min_h=float(hard_h[:,chosen].min()),
+            selected_prefix_min_residual=float(residual[:,chosen].min()))
     memory['spatial_selected'] = dict(selected)
     memory['guide_index'] = next(i for i, o in enumerate(obstacles) if o['name'] == obs['name'])
     prefix = controls[chosen, :n]; predicted = states[chosen, :n+1]
@@ -1514,6 +1561,9 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         selected_return_qualified=bool(selected['returning'] and full_valid[chosen]),
         early_return_started=bool(not was_returning and chosen in qualified_returns and not passed_now),
         hard_steps=n, soft_seconds=steps*dt, far_axes='held_final_hard_envelope')
+    if formation_prefix is not None:
+        memory['spatial_summary']['formation_prefix_side']=formation_prefix
+        if not full_valid[chosen]:memory['spatial_summary']['preview_scope']='original_hard_prefix_only'
     return vectors, 1., predicted[1:, 2].copy()
 
 
@@ -2230,6 +2280,10 @@ class MPCSolverManager:
         if config.get('intent_aware_screen',False) and (not config.get('formation_intent_support',False)
                 or config.get('current_intent_repair',False) or config.get('current_worker_projection',False)):
             raise ValueError('Intent-aware screen requires intent support without the previous repair experiments')
+        if config.get('formation_prefix_side',False) and (not config.get('formation_intent_support',False)
+                or config.get('spatial_rear_preference',False) or config.get('current_intent_repair',False)
+                or config.get('current_worker_projection',False)):
+            raise ValueError('Formation prefix side requires intent support, two-sided policy and disabled old repairs')
         activation=float(config.get('spatial_activation_threshold',-1.))
         seconds=float(config.get('spatial_activation_preview_seconds',1.))
         activation_limit=max(config['horizon']*config['dt'],float(config.get('spatial_preview_seconds',8.)))

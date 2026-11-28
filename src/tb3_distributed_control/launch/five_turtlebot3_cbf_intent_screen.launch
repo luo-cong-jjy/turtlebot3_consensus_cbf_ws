@@ -1,4 +1,6 @@
 <launch>
+  <arg name="formation_prefix_side" default="false" />
+  <param name="/cbf/mpc/formation_prefix_side" value="$(arg formation_prefix_side)" type="bool" />
   <arg name="intent_aware_screen" default="true" />
   <param name="/cbf/mpc/intent_aware_screen" value="$(arg intent_aware_screen)" type="bool" />
   <arg name="spatial_rear_preference" default="false" />

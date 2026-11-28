@@ -1940,6 +1940,7 @@ class TurtleBot3CBFController:
         if self.closed or self.intent_stream is None:return
         packet=list(msg.data[:13]);now=rospy.get_time()
         with self.intent_lock:
+            if self.closed:return
             old=self.peer_intents.get(i);sequence=-1 if old is None else old['packet'][1]
             valid,reason=validate_formation_intent(packet,now,sequence)
             self.intent_counts['received']+=1;self.intent_counts[reason]+=1
@@ -1948,21 +1949,26 @@ class TurtleBot3CBFController:
                 accepted=valid,reason=reason,packet=packet))+'\n')
             if self.intent_counts['received']%25==0:self.intent_stream.flush()
 
-    def publish_formation_intent(self,now):
-        if self.closed or self.intent_pub is None or self.worker_result is None:return
-        packet=self.worker_result.get('record',{}).get('intent_proposal')
-        if packet is None:return
-        if packet[1]!=self.worker_result['sequence']:
-            self.intent_counts['withheld_stale_proposal']+=1;return
-        valid,_=validate_formation_intent(packet,now,self.intent_last_sequence)
-        if not valid or self.intent_last_sent is not None and now-self.intent_last_sent<.19:return
-        self.intent_pub.publish(Float64MultiArray(data=packet))
-        self.intent_last_sent=now;self.intent_last_sequence=packet[1];self.intent_counts['sent']+=1
+    def publish_formation_intent(self,now,stored_source=None):
         with self.intent_lock:
-            if not self.closed:
-                self.intent_stream.write(json.dumps(dict(direction='sent',send_stamp=now,packet=packet,
-                    source_sequence=self.worker_result['sequence']))+'\n')
-                if self.intent_counts['sent']%25==0:self.intent_stream.flush()
+            if self.closed or self.intent_pub is None or self.worker_result is None:return
+            packet=self.worker_result.get('record',{}).get('intent_proposal')
+            if packet is None:return
+            if (stored_source is None or stored_source.get('sequence')!=self.worker_result['sequence']
+                    or stored_source.get('record',{}).get('intent_proposal')!=packet):
+                self.intent_counts['withheld_unrecorded_source']+=1;return
+            if packet[1]!=self.worker_result['sequence']:
+                self.intent_counts['withheld_stale_proposal']+=1;return
+            now=rospy.get_time()
+            valid,_=validate_formation_intent(packet,now,self.intent_last_sequence)
+            if not valid or self.intent_last_sent is not None and now-self.intent_last_sent<.19:return
+            self.intent_pub.publish(Float64MultiArray(data=packet))
+            self.intent_last_sent=now;self.intent_last_sequence=packet[1];self.intent_counts['sent']+=1
+            # close() uses the same intent lock to close this stream. Once sent,
+            # always record it even if the shutdown flag changes during publish.
+            self.intent_stream.write(json.dumps(dict(direction='sent',send_stamp=now,packet=packet,
+                source_sequence=self.worker_result['sequence']))+'\n')
+            if self.intent_counts['sent']%25==0:self.intent_stream.flush()
 
     def publish_observer(self,step):
         self.observer_pub.publish(Float64MultiArray(data=[*self.z,*self.dz,rospy.get_time(),float(step)]))
@@ -2194,7 +2200,6 @@ class TurtleBot3CBFController:
         self.applied_control=control.copy()
         self.last_command_time=rospy.get_time()
         self.last_command_wall=time.perf_counter();self.command_wall_ms=1000*(self.last_command_wall-begin)
-        if self.intent_enabled:self.publish_formation_intent(now)
         if self.local_worker is not None and self.worker_compensation and not self.closed:
             task=dict(sequence=self.cycle_id,stamp=now,submitted_wall=time.perf_counter(),state=state,
                 goals=goals,obstacles=obstacles,bounds=(-.22,.22),previous=control,
@@ -2321,6 +2326,7 @@ class TurtleBot3CBFController:
                     reference_projection_error=getattr(self,'reference_projection_error',None),
                     recovery_selection=getattr(self,'recovery_record',None)))+'\n')
                 if self.rows%10==0:self.trace_stream.flush()
+                if getattr(self,'intent_enabled',False):self.publish_formation_intent(now,detail.get('local_worker'))
                 # Publish only inputs already associated with a stored cycle.
                 # Terminal in-flight worker tasks never create orphan markers.
                 if getattr(self,'local_worker',None) is not None:
