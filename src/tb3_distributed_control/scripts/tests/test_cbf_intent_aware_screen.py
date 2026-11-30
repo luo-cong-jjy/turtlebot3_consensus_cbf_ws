@@ -1,5 +1,6 @@
 """Emergency scoring retains the avoidance reference; feasibility never relaxes."""
-import time,unittest
+import time,unittest,tempfile,json,csv
+from pathlib import Path
 from unittest.mock import Mock
 import numpy as np
 from test_cbf_current_intent_repair import setup
@@ -15,6 +16,7 @@ def case(enabled=True,blocked=False):
     state[:]=[0.,0.,0.9 if not blocked else 0.];goals[:,0]=.05;goals[:,1]=-.6
     previous=np.array([.2,-.8]);u=np.tile(previous,(10,1));x=core.rollout(state,u,.1)
     detail=dict(attempted=True,adopted=False,reason='rejected_hard_prefix',
+        source_sequence=message['sequence'],source_request=message['record']['intent_proposal'],
         reference=dict(reference_controls=u.tolist(),reference_states=x.tolist()))
     m._current_intent_backup=Mock(return_value=(None,None,detail))
     # Isolate the already-one-step emergency branch: all full-window candidates
@@ -59,6 +61,20 @@ class IntentAwareScreenTests(unittest.TestCase):
         cfg=default_config();cfg.update(formation_intent_support=True,robot_id=1,spatial_pass=True,execution_backup=True,
             intent_aware_screen=True,current_intent_repair=True)
         with self.assertRaises(ValueError):core.MPCSolverManager(cfg)
+
+    def test_audit_replays_winner_and_rejects_false_full_window_scope(self):
+        from audit_cbf_current_repair import audit
+        _,record=self.select(case(True));command=record['current_candidate']['controls'][0]
+        event=dict(cycle_id=8,status='validated_one_step',command=command,manager=record)
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            with (root/'tb3_1.csv').open('w') as out:
+                writer=csv.DictWriter(out,fieldnames=['cycle_id','ros_time']);writer.writeheader()
+                writer.writerow(dict(cycle_id=8,ros_time=10.1))
+            file=root/'tb3_1_solver_trace.jsonl';file.write_text(json.dumps(event)+'\n')
+            self.assertTrue(audit(root)['passed'])
+            record['current_candidate']['validated_steps']=10
+            file.write_text(json.dumps(event)+'\n');self.assertFalse(audit(root)['passed'])
 
 
 if __name__=='__main__':unittest.main()

@@ -9,10 +9,11 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Circle
 
 
-def plot(root):
+def plot(root,cases=None,output_name='head_on_intent_ablation',
+         title='Same local reference family, exchange on/off; one trial per setting'):
     root=Path(root);output=root/'figures';output.mkdir(exist_ok=True)
     fig,axes=plt.subplots(2,3,figsize=(15,7.2),constrained_layout=True)
-    cases=[('V1_head_on_211','Intent exchange'),('V1_head_on_local_only_211','Local references only')]
+    cases=cases or [('V1_head_on_211','Intent exchange'),('V1_head_on_local_only_211','Local references only')]
     colors=plt.get_cmap('tab10').colors[:5]
     for row,(name,label) in enumerate(cases):
         case=root/name;meta=json.loads((case/'run_metadata.json').read_text())
@@ -44,9 +45,9 @@ def plot(root):
         axes[row,2].set(xlabel='Time (s)',ylabel='Position / pair error (m)',xlim=(0,40))
         for ax in axes[row]:ax.grid(True,alpha=.2)
     axes[0,0].legend(fontsize=7,ncol=3);axes[0,2].legend(fontsize=7)
-    fig.suptitle('Same local reference family, exchange on/off; one trial per setting',fontsize=12)
+    fig.suptitle(title,fontsize=12)
     for extension in ('png','pdf'):
-        path=output/('head_on_intent_ablation.'+extension)
+        path=output/(output_name+'.'+extension)
         if path.exists():raise FileExistsError(path)
         fig.savefig(path,dpi=170)
     plt.close(fig)
