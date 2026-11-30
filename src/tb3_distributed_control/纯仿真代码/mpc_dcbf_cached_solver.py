@@ -1776,12 +1776,24 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
     _check_preview_budget(config)
     states=np.empty((n+1,3));states[0]=state;controls=np.empty((n,2));last=previous.copy()
     bounds=memory.get('progress_bounds',[-.22,.22]);reverse=bool(memory.get('intent_reverse',False))
+    current_direction=bool(config.get('intent_current_direction',False))
+    if current_direction:
+        # A future reference branch is not an executed motion. In the moving
+        # case use the last issued command, already supplied by the worker's
+        # delay-compensated request. At zero use only a qualified first-branch
+        # hint, never the end of a speculative/rejected horizon.
+        source='qualified_first_branch'
+        if abs(previous[0])>1e-6:
+            reverse=bool(previous[0]<0);source='issued_command'
+        summary.update(direction_initial_reverse=reverse,direction_source=source,
+                       direction_previous_v=float(previous[0]))
     for j in range(n):
         along=float((goals[j+1,:2]-states[j,:2])@forward)
         across=float((states[j,:2]-goals[j+1,:2])@normal)
         velocity=np.clip(speed+.6*along,.10,bounds[1])*forward+(derivative[j+1]+1.2*(desired[j+1]-across))*normal
         aim=math.atan2(velocity[1],velocity[0]);facing=math.cos(aim-states[j,2])
         reverse=bool(bounds[0]<0 and (facing<-.25 or reverse and facing<.25))
+        if j==0:first_reverse=reverse
         heading=aim-np.pi if reverse else aim
         angle=math.atan2(math.sin(heading-states[j,2]),math.cos(heading-states[j,2]))
         vmax=min(.22,-bounds[0] if reverse else bounds[1])
@@ -1791,7 +1803,7 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
         control=np.clip(control,[bounds[0],-config['omega_max']],[bounds[1],config['omega_max']])
         if config['delta_limit']:control=np.clip(control,last-[config['delta_v'],config['delta_w']],last+[config['delta_v'],config['delta_w']])
         controls[j]=control;states[j+1]=rollout(states[j],control[None],dt)[1];last=control
-    memory['intent_reverse']=reverse
+    if not current_direction:memory['intent_reverse']=reverse
     vectors=controls[:,:1]*np.column_stack((np.cos(states[1:,2]),np.sin(states[1:,2])))
     candidate=dict(controls=controls,states=states,plan_controls=vectors)
     checker=CachedMPCProblem.__new__(CachedMPCProblem);checker.config=config;checker.dt=dt;checker.constraint_mode='dcbf'
@@ -1800,8 +1812,14 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
     summary.update(candidate_valid=bool(valid),mean_reference_speed=mean_speed,reverse_chart=reverse,
         requested_displacement=desired.tolist(),requested_rate=derivative.tolist(),
         reference_controls=controls.tolist(),reference_states=states.tolist())
+    if current_direction:
+        summary.update(direction_first_reverse=first_reverse,direction_terminal_reverse=reverse,
+                       direction_hint_updated=False)
     if not valid or mean_speed<.09:
         summary['mode']='rejected_hard_prefix' if not valid else 'rejected_low_motion';return base
+    if current_direction:
+        memory['intent_reverse']=first_reverse
+        summary['direction_hint_updated']=True
     memory['progress_plan']=dict(candidate,mode='formation_intent')
     summary['adopted_reference']=True
     return vectors,1.,states[1:,2].copy()
@@ -2274,6 +2292,8 @@ class MPCSolverManager:
         if config.get('formation_intent_support',False) and (not config.get('spatial_pass',False)
                 or config.get('peer_recovery_corridor',False) or 'robot_id' not in config):
             raise ValueError('Formation intent support requires spatial pass, robot_id, and disabled old recovery experiment')
+        if config.get('intent_current_direction',False) and not config.get('formation_intent_support',False):
+            raise ValueError('Current direction requires formation intent support')
         if config.get('current_intent_repair',False) and not config.get('formation_intent_support',False):
             raise ValueError('Current intent repair requires formation intent support')
         if config.get('current_worker_projection',False) and (not config.get('formation_intent_support',False)
