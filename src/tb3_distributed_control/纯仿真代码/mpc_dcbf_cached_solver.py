@@ -1841,6 +1841,7 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
             float(phase),start,duration,y0,rate,target]
     memory['intent_proposal']=packet
     requests=[];members=set(memory.get('intent_members',()))
+    member_sides=memory.get('intent_member_sides',{});next_member_sides={}
     if phase and max(abs(y0),abs(target))>.035:requests.append((robot,np.array(packet)))
     valid_members=set()
     for peer in peers:
@@ -1854,9 +1855,14 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
         if abs(relative@forward)>.90:continue
         side=np.sign(p[11] if p[6]==1 else p[9])
         eligible=bool(p[6]==1 and side and float(relative@normal)*side>=-.02)
-        if eligible or (p[6]==2 and owner in members):
+        continuing=bool(p[6]==2 and owner in members)
+        if config.get('intent_cohort_return',False) and continuing and member_sides.get(owner)!=side:
+            continuing=False;summary.setdefault('phase_member_mismatches',[]).append(owner)
+        if eligible or continuing:
             requests.append((owner,p));valid_members.add(owner)
+            next_member_sides[owner]=float(side)
     memory['intent_members']=sorted(valid_members)
+    if config.get('intent_cohort_return',False):memory['intent_member_sides']=next_member_sides
     clock=now+np.arange(n+1)*dt
     if requests:
         # Priority decides conflicting signs; same-side profiles use the outer

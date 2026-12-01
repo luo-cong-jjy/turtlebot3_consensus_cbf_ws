@@ -53,5 +53,13 @@ class CohortReturnChecks(unittest.TestCase):
         self.assertTrue(m['intent_summary']['adopted_reference'])
         self.assertTrue(CachedMPCProblem(c,1,True).validate(m['progress_plan'],x,o,[-.22,.22],m['progress_previous']))
 
+    def test_return_from_opposite_side_is_not_the_subscribed_outbound_cohort(self):
+        c,x,g,o,m,base=inputs();c['intent_cohort_return']=True
+        m.update(intent_members=[0],intent_member_sides={0:-1.})
+        p=o[0]['formation_intent'];p[6]=2.;p[9]=.5;p[11]=0.
+        self.assertIs(formation_intent_guidance(x,g,o,c,m,base),base)
+        self.assertEqual(m['intent_summary']['phase_member_mismatches'],[0])
+        self.assertEqual(m['intent_members'],[])
+
 
 if __name__=='__main__':unittest.main()
