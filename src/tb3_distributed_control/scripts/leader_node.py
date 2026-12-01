@@ -32,6 +32,9 @@ class LeaderNode:
         rospy.loginfo(f"虚拟领导者TF发布器已启动，将发布到 {self.virtual_leader_ns}/base_footprint")
 
         self.T = rospy.get_param("~total_time", 30.0)  # 总运行时间，默认30秒，可通过参数配置
+        self.line_velocity = float(rospy.get_param("~line_velocity", 0.15))
+        if not np.isfinite(self.line_velocity) or self.line_velocity <= 0:
+            raise ValueError("Expected finite positive line_velocity")
         self.trajectory_type = rospy.get_param("~trajectory_type", "eight")  # 轨迹类型：eight(8字形)、circle(圆形)、line(直线)
         self.t1 = 0.1  # 控制周期（作为默认时间间隔，处理异常情况）
         self.shutdown_sent = False  # 标记是否已发送停止信号
@@ -187,7 +190,7 @@ class LeaderNode:
         elif self.trajectory_type == "line":
             #③直线轨迹
             # 直线轨迹：从起点开始沿x轴正方向运动，速度0.15 m/s
-            linear_velocity = 0.15  # 直线速度(m/s)
+            linear_velocity = self.line_velocity  # 可配置，默认保持0.15m/s
             
             self.x0_next = self.leader_x0 + linear_velocity * t_calc  # 沿x轴匀速运动
             self.y0_next = self.leader_y0  # y坐标保持不变

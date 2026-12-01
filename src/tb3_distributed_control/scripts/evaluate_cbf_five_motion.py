@@ -4,7 +4,14 @@ import csv
 import json
 from pathlib import Path
 import numpy as np
+import yaml
 from evaluate_cbf_active_motion import evaluate_motion
+
+
+SPEED_RESERVE_PROTOCOLS={
+    'five_robot_speed012_original_v1_2026_12_01':('cbf_speed012_original_protocol.yaml','cbf_bin012_scenarios.yaml'),
+    'five_robot_speed012_aligned_v1_2026_12_01':('cbf_speed012_aligned_protocol.yaml','cbf_speed012_aligned_scenarios.yaml')}
+
 
 
 def evaluate_five(times, positions, actor, actor_radius, protocol, scenario, fault_counts=(0, 0, 0, 0, 0)):
@@ -54,7 +61,14 @@ def evaluate_five(times, positions, actor, actor_radius, protocol, scenario, fau
 
 def validate_scene(protocol,spec,scenario):
     """Freeze physical size and threatened roles; independent evaluation only."""
-    expected=.12 if protocol['version']=='five_robot_bin012_v1_2026_11_19' else .18
+    reserve=protocol['version'] in SPEED_RESERVE_PROTOCOLS
+    if reserve:
+        config=Path(__file__).resolve().parents[1]/'config'
+        protocol_file,scene_file=SPEED_RESERVE_PROTOCOLS[protocol['version']]
+        if (protocol!=yaml.safe_load((config/protocol_file).read_text())
+                or spec!=yaml.safe_load((config/scene_file).read_text())[scenario][0]):
+            raise ValueError('Speed-reserve source protocol/scenario mismatch')
+    expected=.12 if protocol['version']=='five_robot_bin012_v1_2026_11_19' or reserve else .18
     if spec['radius']!=expected:
         raise ValueError('Actor radius disagrees with frozen protocol')
     offsets=np.asarray(protocol['robot_offsets']);delta=np.asarray(protocol['reference_start'])+offsets-np.asarray(spec['start'])
@@ -71,7 +85,7 @@ def validate_scene(protocol,spec,scenario):
 def evaluate_five_run(directory,base_passed=None):
     path=Path(directory);meta=json.loads((path/'run_metadata.json').read_text());protocol=meta['active_protocol']
     if (meta['robot_names']!=['tb3_'+str(i) for i in range(5)] or not meta.get('five_robot_experiment')
-            or meta['trajectory_type']!='line' or protocol['version'] not in ('five_robot_motion_v1_2026_11_19','five_robot_bin012_v1_2026_11_19')):
+            or meta['trajectory_type']!='line' or protocol['version'] not in ('five_robot_motion_v1_2026_11_19','five_robot_bin012_v1_2026_11_19',*SPEED_RESERVE_PROTOCOLS)):
         raise ValueError('Explicit frozen five-robot line protocol required')
     expected=np.array([[.4*np.cos(2*np.pi*i/5),.4*np.sin(2*np.pi*i/5)] for i in range(5)])
     if meta.get('formation_radius')!=.4 or not np.allclose(protocol['robot_offsets'],expected,atol=1e-9):

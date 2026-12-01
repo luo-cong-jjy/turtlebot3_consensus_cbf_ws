@@ -590,6 +590,7 @@ class ExperimentRecorder:
                 (rospy.get_param('/cbf/two_robot_experiment',False) or rospy.get_param('/cbf/mpc/spatial_prefix_retention',False))),
             leader_initial_position=[rospy.get_param('/tb3_virtual_leader/leader_node/leader_init_x',.4),
                 rospy.get_param('/tb3_virtual_leader/leader_node/leader_init_y',0.)],
+            leader_line_velocity=rospy.get_param('/tb3_virtual_leader/leader_node/line_velocity',.15),
             active_protocol=rospy.get_param('/cbf/active_protocol',{}),
             gazebo_seed=rospy.get_param('/cbf/gazebo_seed',''),
             reliability_parameters=dict(dict(reliability_horizon=1.,score_tau=.5,weight_tau=.3,score_floor=.015,switch_ratio=.8,switch_hold=.6),

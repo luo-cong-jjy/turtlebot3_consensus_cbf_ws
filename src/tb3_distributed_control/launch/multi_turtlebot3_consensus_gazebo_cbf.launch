@@ -1,4 +1,5 @@
 <launch>
+  <arg name="leader_line_velocity" default="0.15" />
   <arg name="model" default="$(optenv TURTLEBOT3_MODEL burger)" />
   <arg name="total_time" default="180" />
   <arg name="trajectory_type" default="eight_slow_slow" />
@@ -297,6 +298,7 @@
   <node pkg="tb3_distributed_control" type="leader_node_cbf.py" name="leader_node" ns="tb3_virtual_leader" output="screen">
     <param name="total_time" value="$(arg total_time)" />
     <param name="trajectory_type" value="$(arg trajectory_type)" />
+    <param name="line_velocity" value="$(arg leader_line_velocity)" />
     <param name="leader_init_x" value="$(arg leader_init_x)" />
     <param name="leader_init_y" value="$(arg leader_init_y)" />
     <param name="leader_init_yaw" value="0" />
