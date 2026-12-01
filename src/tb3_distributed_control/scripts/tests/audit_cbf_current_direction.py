@@ -6,7 +6,7 @@ import numpy as np
 
 def audit(directory):
     root=Path(directory);meta=json.loads((root/'run_metadata.json').read_text())
-    enabled=bool(meta.get('intent_current_direction',False));errors=[];checked=adopted=rejected=split=slow=0
+    enabled=bool(meta.get('intent_current_direction',False));errors=[];checked=adopted=rejected=split=slow=excluded=0
     for file in root.glob('tb3_*_solver_trace.jsonl'):
         seen=set()
         for event in map(json.loads,file.open()):
@@ -16,6 +16,9 @@ def audit(directory):
             if bool(snap.get('config',{}).get('intent_current_direction',False))!=enabled:
                 errors.append(dict(robot=file.stem,sequence=seq,error='configuration mismatch'))
             if not enabled:continue
+            current=max((o.get('coordination_stamp',0.) for o in snap.get('obstacles',[]) if o.get('peer')),default=0.)
+            if r.get('spatial_timeout_carry') or abs(current-s.get('stamp',0.))>1e-8:
+                excluded+=1;continue # cached diagnostics are not a new current rollout
             if 'direction_source' not in s:continue # inactive or preview abstained before rollout
             checked+=1;cfg=snap['config'];previous=np.asarray(snap['previous']);initial=s['direction_initial_reverse']
             if abs(previous[0])>1e-6:
@@ -38,7 +41,7 @@ def audit(directory):
             adopted+=int(s.get('adopted_reference',False));rejected+=int(not s.get('adopted_reference',False))
             split+=int(branches[0]!=branches[-1]);slow+=int(bool(s.get('adopted_reference')) and abs(controls[0,0])<.075)
     return dict(passed=not errors and (checked>0 if enabled else True),enabled=enabled,checked_references=checked,
-                qualified_references=adopted,rejected_references=rejected,first_terminal_different=split,
+                qualified_references=adopted,rejected_references=rejected,first_terminal_different=split,excluded_carried_or_stale_diagnostics=excluded,
                 qualified_first_speed_below_point075=slow,error_count=len(errors),first_error=errors[0] if errors else None,
                 scope=__doc__)
 

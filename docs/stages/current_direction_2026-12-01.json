@@ -1,0 +1,1802 @@
+{
+  "protocols": {
+    "V1": "e30d0a2"
+  },
+  "cases": {
+    "V1_head_on_211": {
+      "passed": true,
+      "complete": true,
+      "failure": null,
+      "minimum_rolling_speed": 0.10971783948058578,
+      "maximum_standstill": 0.0,
+      "fault_stops": 0,
+      "min_swept_peer_proxy_gap": 0.06969928262143965,
+      "final_max_pair_error": 0.003010838292712086,
+      "max_record_ms": 12.801261153072119,
+      "max_publish_ms": 10.652241064235568,
+      "p95_record_ms": 8.074955560732631,
+      "recorded_cycles": 2010,
+      "statuses": {
+        "validated_one_step": 5,
+        "feasible_iterate": 2005
+      },
+      "worker_decisions": {
+        "pending": 5,
+        "accepted": 2004,
+        "current_validation_failed": 1
+      },
+      "formation_intent_modes": {
+        "inactive": 1370,
+        "support": 635
+      },
+      "reverse_reference_summaries": 21,
+      "worker_results": 2005,
+      "worker_wall_ms": {
+        "mean": 34.123205252577016,
+        "p95": 53.37671423330903,
+        "maximum": 57.6712170150131
+      },
+      "worker_native_nlp_ms": {
+        "count": 2005,
+        "mean": 23.55923703952955,
+        "p95": 38.23573011904955,
+        "maximum": 47.42606799118221
+      },
+      "worker_exitcodes": {
+        "tb3_0_summary.json": 0,
+        "tb3_2_summary.json": 0,
+        "tb3_4_summary.json": 0,
+        "tb3_1_summary.json": 0,
+        "tb3_3_summary.json": 0
+      },
+      "robot_motion": {
+        "tb3_0": {
+          "failed_checks": [],
+          "motion": {
+            "passed": true,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": true,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.258280145170645,
+            "linear_swept_proxy_clearance_min": 0.258280145170645,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.1410558212883335,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 11.556718931183742,
+              "position": [
+                2.109097914400871,
+                0.5240140257829189
+              ],
+              "lateral_offset": 0.5240140257829189
+            },
+            "endpoint_sample_time": 40.008,
+            "final_position_error": 0.0013521968516447226,
+            "observed_max_planar_speed": 0.22475858643061833
+          }
+        },
+        "tb3_1": {
+          "failed_checks": [],
+          "motion": {
+            "passed": true,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": true,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.6605959918125105,
+            "linear_swept_proxy_clearance_min": 0.6605820535129275,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.1462186318641976,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 12.750296633173878,
+              "position": [
+                2.0357664929908483,
+                0.9107290101957638
+              ],
+              "lateral_offset": 0.5303064036777023
+            },
+            "endpoint_sample_time": 40.008,
+            "final_position_error": 0.0021826966301483246,
+            "observed_max_planar_speed": 0.22632238231906646
+          }
+        },
+        "tb3_2": {
+          "failed_checks": [],
+          "motion": {
+            "passed": true,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": true,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.4155123314441517,
+            "linear_swept_proxy_clearance_min": 0.4155123314441517,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.1474405008041728,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 14.82611418510824,
+              "position": [
+                1.9124695972263444,
+                0.7704031548782573
+              ],
+              "lateral_offset": 0.535289053961268
+            },
+            "endpoint_sample_time": 40.008,
+            "final_position_error": 0.00209239497341878,
+            "observed_max_planar_speed": 0.22586496988783233
+          }
+        },
+        "tb3_3": {
+          "failed_checks": [],
+          "motion": {
+            "passed": true,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": true,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.23230150039981684,
+            "linear_swept_proxy_clearance_min": 0.23230150039981684,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.14760117427339647,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 14.968722190876452,
+              "position": [
+                1.9036534535919523,
+                -0.6361256882048453
+              ],
+              "lateral_offset": 0.40101158728785596
+            },
+            "endpoint_sample_time": 40.008,
+            "final_position_error": 0.004348689603419177,
+            "observed_max_planar_speed": 0.23713419866554805
+          }
+        },
+        "tb3_4": {
+          "failed_checks": [],
+          "motion": {
+            "passed": true,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": true,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.45984363924601634,
+            "linear_swept_proxy_clearance_min": 0.45984363924601634,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.10971783948058578,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 13.03557247735725,
+              "position": [
+                2.020498617284433,
+                -0.7115065060668303
+              ],
+              "lateral_offset": 0.3310838995487689
+            },
+            "endpoint_sample_time": 40.008,
+            "final_position_error": 0.004358825143261452,
+            "observed_max_planar_speed": 0.2250387460314186
+          }
+        }
+      },
+      "intent_audit": {
+        "passed": true,
+        "exchange_enabled": true,
+        "published_messages": 999,
+        "received_messages": 3996,
+        "invalid_received": 0,
+        "linked_accepted_receptions": 3996,
+        "used_peer_requests": 446,
+        "checked_original_prefix_references": 635,
+        "unique_worker_modes": {
+          "inactive": 1370,
+          "support": 635
+        },
+        "maximum_used_source_age": 0.29800000000000004,
+        "payload_float64": 12,
+        "payload_bytes_per_message": 96,
+        "observed_publish_span": 40.0,
+        "sender_stream_payload_bytes": 95904,
+        "delivered_payload_bytes": 383616,
+        "delivered_payload_bytes_per_second": 9590.4,
+        "bandwidth_excludes": "ROS serialization headers, TCP/IP, retransmission and other topics",
+        "error_count": 0,
+        "first_error": null,
+        "scope": "Link small-state requests from producer trace through transport to reference.\n\nChecks recorded events and original sampled hard constraints, not certified\nfuture promises, continuous physical safety or arbitrary communication faults.\n"
+      },
+      "endpoint_heading": {
+        "tb3_3": {
+          "error": 0.00020209991478970074,
+          "evaluation_time": 40.0
+        },
+        "tb3_4": {
+          "error": 0.000320540682096041,
+          "evaluation_time": 39.996
+        },
+        "tb3_0": {
+          "error": 8.135254547211389e-05,
+          "evaluation_time": 39.964000000000006
+        },
+        "tb3_1": {
+          "error": -0.0005210467823242291,
+          "evaluation_time": 40.032000000000004
+        },
+        "tb3_2": {
+          "error": -0.000349823177253745,
+          "evaluation_time": 39.998000000000005
+        }
+      },
+      "maximum_endpoint_heading_error": 0.0005210467823242291
+    },
+    "V1_oblique_crossing_211": {
+      "passed": false,
+      "complete": true,
+      "failure": null,
+      "minimum_rolling_speed": 0.05993558167155588,
+      "maximum_standstill": 0.11299999999999955,
+      "fault_stops": 0,
+      "min_swept_peer_proxy_gap": 0.09789107766571825,
+      "final_max_pair_error": 0.0024624002533947145,
+      "max_record_ms": 20.743652945384383,
+      "max_publish_ms": 17.095199786126614,
+      "p95_record_ms": 6.6402720054611555,
+      "recorded_cycles": 2010,
+      "statuses": {
+        "validated_one_step": 13,
+        "feasible_iterate": 1997
+      },
+      "worker_decisions": {
+        "pending": 5,
+        "accepted": 1988,
+        "current_validation_failed": 17
+      },
+      "formation_intent_modes": {
+        "inactive": 1325,
+        "support": 632,
+        "rejected_hard_prefix": 34,
+        "rejected_low_motion": 14
+      },
+      "reverse_reference_summaries": 47,
+      "worker_results": 2005,
+      "worker_wall_ms": {
+        "mean": 27.837276714679756,
+        "p95": 40.31902593560517,
+        "maximum": 60.70656795054674
+      },
+      "worker_native_nlp_ms": {
+        "count": 2005,
+        "mean": 19.42521022851033,
+        "p95": 29.677858902141452,
+        "maximum": 46.97956400923431
+      },
+      "worker_exitcodes": {
+        "tb3_0_summary.json": 0,
+        "tb3_2_summary.json": 0,
+        "tb3_4_summary.json": 0,
+        "tb3_1_summary.json": 0,
+        "tb3_3_summary.json": 0
+      },
+      "robot_motion": {
+        "tb3_0": {
+          "failed_checks": [],
+          "motion": {
+            "passed": true,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": true,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.2423738018283061,
+            "linear_swept_proxy_clearance_min": 0.2423738018283061,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.11877290266621854,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 10.086618080744062,
+              "position": [
+                1.897853887972943,
+                0.44223140803918665
+              ],
+              "lateral_offset": 0.44223140803918665
+            },
+            "endpoint_sample_time": 39.993,
+            "final_position_error": 0.0014690574848440642,
+            "observed_max_planar_speed": 0.26006758114817957
+          }
+        },
+        "tb3_1": {
+          "failed_checks": [],
+          "motion": {
+            "passed": false,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": false,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [
+              "spatial_detour_observed"
+            ],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.5373841730211049,
+            "linear_swept_proxy_clearance_min": 0.5373841730211049,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.1140302740426562,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 12.01959007434303,
+              "position": [
+                1.8207617830591774,
+                0.44327572323853426
+              ],
+              "lateral_offset": 0.06285311672047283
+            },
+            "endpoint_sample_time": 39.993,
+            "final_position_error": 0.0015829181795940109,
+            "observed_max_planar_speed": 0.2567560348176983
+          }
+        },
+        "tb3_2": {
+          "failed_checks": [],
+          "motion": {
+            "passed": false,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": false,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [
+              "spatial_detour_observed"
+            ],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.4667671695675225,
+            "linear_swept_proxy_clearance_min": 0.4667671695675225,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.11650187311876037,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 13.859205512879589,
+              "position": [
+                1.7466929658080272,
+                0.23898149924512438
+              ],
+              "lateral_offset": 0.003867398328135069
+            },
+            "endpoint_sample_time": 39.993,
+            "final_position_error": 0.0005111716787145856,
+            "observed_max_planar_speed": 0.2504275458265334
+          }
+        },
+        "tb3_3": {
+          "failed_checks": [
+            "no_crawling_time_avoidance"
+          ],
+          "motion": {
+            "passed": false,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": false,
+              "passed_actor": true,
+              "spatial_detour_observed": false,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [
+              "no_crawling_time_avoidance",
+              "spatial_detour_observed"
+            ],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.21549228855867003,
+            "linear_swept_proxy_clearance_min": 0.21549228855867003,
+            "total_standstill_seconds": 0.22499999999999964,
+            "longest_standstill_seconds": 0.11299999999999955,
+            "minimum_rolling_speed": 0.05993558167155588,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 15.299245677779329,
+              "position": [
+                1.6881669400793096,
+                -0.15351677479958922
+              ],
+              "lateral_offset": 0.08159732611740009
+            },
+            "endpoint_sample_time": 39.993,
+            "final_position_error": 0.001953698723833284,
+            "observed_max_planar_speed": 0.25145140774963
+          }
+        },
+        "tb3_4": {
+          "failed_checks": [],
+          "motion": {
+            "passed": true,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": true,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.3082051914452547,
+            "linear_swept_proxy_clearance_min": 0.3082051914452547,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.10592004146832501,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 11.644459524162311,
+              "position": [
+                1.8355551211114165,
+                -0.9176757794046884
+              ],
+              "lateral_offset": 0.537253172886627
+            },
+            "endpoint_sample_time": 39.993,
+            "final_position_error": 0.0008320790034076895,
+            "observed_max_planar_speed": 0.23424982910217698
+          }
+        }
+      },
+      "intent_audit": {
+        "passed": true,
+        "exchange_enabled": true,
+        "published_messages": 999,
+        "received_messages": 3996,
+        "invalid_received": 0,
+        "linked_accepted_receptions": 3996,
+        "used_peer_requests": 474,
+        "checked_original_prefix_references": 632,
+        "unique_worker_modes": {
+          "inactive": 1325,
+          "support": 632,
+          "rejected_hard_prefix": 34,
+          "rejected_low_motion": 14
+        },
+        "maximum_used_source_age": 0.31899999999999906,
+        "payload_float64": 12,
+        "payload_bytes_per_message": 96,
+        "observed_publish_span": 39.996,
+        "sender_stream_payload_bytes": 95904,
+        "delivered_payload_bytes": 383616,
+        "delivered_payload_bytes_per_second": 9591.359135913592,
+        "bandwidth_excludes": "ROS serialization headers, TCP/IP, retransmission and other topics",
+        "error_count": 0,
+        "first_error": null,
+        "scope": "Link small-state requests from producer trace through transport to reference.\n\nChecks recorded events and original sampled hard constraints, not certified\nfuture promises, continuous physical safety or arbitrary communication faults.\n"
+      },
+      "endpoint_heading": {
+        "tb3_3": {
+          "error": 9.957035943593372e-05,
+          "evaluation_time": 40.011
+        },
+        "tb3_4": {
+          "error": 0.00013794086835368954,
+          "evaluation_time": 40.039
+        },
+        "tb3_0": {
+          "error": 0.0008002378884403164,
+          "evaluation_time": 40.044000000000004
+        },
+        "tb3_1": {
+          "error": -0.00014335794809051353,
+          "evaluation_time": 39.976000000000006
+        },
+        "tb3_2": {
+          "error": -0.0004206191552218544,
+          "evaluation_time": 40.009
+        }
+      },
+      "maximum_endpoint_heading_error": 0.0008002378884403164
+    },
+    "V1_oblique_legacy_211": {
+      "passed": false,
+      "complete": true,
+      "failure": null,
+      "minimum_rolling_speed": 0.03347527815200202,
+      "maximum_standstill": 0.3349999999999973,
+      "fault_stops": 0,
+      "min_swept_peer_proxy_gap": 0.10596344809104113,
+      "final_max_pair_error": 0.00408385494433654,
+      "max_record_ms": 51.44515004940331,
+      "max_publish_ms": 48.282670089975,
+      "p95_record_ms": 28.116017440333962,
+      "recorded_cycles": 2005,
+      "statuses": {
+        "validated_one_step": 13,
+        "feasible_iterate": 1992
+      },
+      "worker_decisions": {
+        "pending": 5,
+        "accepted": 1987,
+        "current_validation_failed": 13
+      },
+      "formation_intent_modes": {
+        "inactive": 1355,
+        "support": 469,
+        "rejected_hard_prefix": 44,
+        "rejected_low_motion": 23,
+        "release": 109
+      },
+      "reverse_reference_summaries": 83,
+      "worker_results": 2000,
+      "worker_wall_ms": {
+        "mean": 38.52387343614828,
+        "p95": 56.32321492303163,
+        "maximum": 68.24729382060468
+      },
+      "worker_native_nlp_ms": {
+        "count": 2000,
+        "mean": 26.108764951117337,
+        "p95": 40.819679375272244,
+        "maximum": 50.95988302491605
+      },
+      "worker_exitcodes": {
+        "tb3_0_summary.json": 0,
+        "tb3_2_summary.json": 0,
+        "tb3_4_summary.json": 0,
+        "tb3_1_summary.json": 0,
+        "tb3_3_summary.json": 0
+      },
+      "robot_motion": {
+        "tb3_0": {
+          "failed_checks": [],
+          "motion": {
+            "passed": true,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": true,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.2575196103794716,
+            "linear_swept_proxy_clearance_min": 0.2575196103794716,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.1264944714620877,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 10.147403158453015,
+              "position": [
+                1.895341703328981,
+                0.4150526542478715
+              ],
+              "lateral_offset": 0.4150526542478715
+            },
+            "endpoint_sample_time": 39.999,
+            "final_position_error": 0.0048090668150705404,
+            "observed_max_planar_speed": 0.25810120613718907
+          }
+        },
+        "tb3_1": {
+          "failed_checks": [],
+          "motion": {
+            "passed": false,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": false,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [
+              "spatial_detour_observed"
+            ],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.543412201894811,
+            "linear_swept_proxy_clearance_min": 0.543412201894811,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.125078742948864,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 11.853380370165244,
+              "position": [
+                1.8261849867798126,
+                0.47529659738099783
+              ],
+              "lateral_offset": 0.09487399086293641
+            },
+            "endpoint_sample_time": 39.999,
+            "final_position_error": 0.0035565560786953556,
+            "observed_max_planar_speed": 0.26009380068376714
+          }
+        },
+        "tb3_2": {
+          "failed_checks": [],
+          "motion": {
+            "passed": true,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": true,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.4946108537562116,
+            "linear_swept_proxy_clearance_min": 0.4946108537562116,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.08323058560771379,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 14.600747349338157,
+              "position": [
+                1.7176718803807798,
+                0.3756450381924664
+              ],
+              "lateral_offset": 0.1405309372754771
+            },
+            "endpoint_sample_time": 39.999,
+            "final_position_error": 0.0007253907193072039,
+            "observed_max_planar_speed": 0.26016988430400984
+          }
+        },
+        "tb3_3": {
+          "failed_checks": [
+            "no_sustained_standstill",
+            "total_standstill_within_measurement_tolerance",
+            "no_crawling_time_avoidance"
+          ],
+          "motion": {
+            "passed": false,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": false,
+              "total_standstill_within_measurement_tolerance": false,
+              "no_crawling_time_avoidance": false,
+              "passed_actor": true,
+              "spatial_detour_observed": false,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [
+              "no_sustained_standstill",
+              "total_standstill_within_measurement_tolerance",
+              "no_crawling_time_avoidance",
+              "spatial_detour_observed"
+            ],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.2251844536883424,
+            "linear_swept_proxy_clearance_min": 0.2251844536883424,
+            "total_standstill_seconds": 0.718,
+            "longest_standstill_seconds": 0.3349999999999973,
+            "minimum_rolling_speed": 0.03347527815200202,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 16.259505970289258,
+              "position": [
+                1.6503268080600257,
+                -0.10781041293345978
+              ],
+              "lateral_offset": 0.12730368798352953
+            },
+            "endpoint_sample_time": 39.999,
+            "final_position_error": 0.003040941688779049,
+            "observed_max_planar_speed": 0.25604548357204365
+          }
+        },
+        "tb3_4": {
+          "failed_checks": [],
+          "motion": {
+            "passed": true,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": true,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.3066534161670158,
+            "linear_swept_proxy_clearance_min": 0.3066534161670158,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.145624455606439,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 11.66891286574493,
+              "position": [
+                1.8349595321547296,
+                -0.9171826856987165
+              ],
+              "lateral_offset": 0.536760079180655
+            },
+            "endpoint_sample_time": 39.999,
+            "final_position_error": 0.001807252854389056,
+            "observed_max_planar_speed": 0.22510153604847347
+          }
+        }
+      },
+      "intent_audit": {
+        "passed": true,
+        "exchange_enabled": true,
+        "published_messages": 961,
+        "received_messages": 3844,
+        "invalid_received": 0,
+        "linked_accepted_receptions": 3844,
+        "used_peer_requests": 311,
+        "checked_original_prefix_references": 578,
+        "unique_worker_modes": {
+          "inactive": 1355,
+          "support": 469,
+          "rejected_hard_prefix": 44,
+          "rejected_low_motion": 23,
+          "release": 109
+        },
+        "maximum_used_source_age": 0.395999999999999,
+        "payload_float64": 12,
+        "payload_bytes_per_message": 96,
+        "observed_publish_span": 39.899,
+        "sender_stream_payload_bytes": 92256,
+        "delivered_payload_bytes": 369024,
+        "delivered_payload_bytes_per_second": 9248.953607859847,
+        "bandwidth_excludes": "ROS serialization headers, TCP/IP, retransmission and other topics",
+        "error_count": 0,
+        "first_error": null,
+        "scope": "Link small-state requests from producer trace through transport to reference.\n\nChecks recorded events and original sampled hard constraints, not certified\nfuture promises, continuous physical safety or arbitrary communication faults.\n"
+      },
+      "endpoint_heading": {
+        "tb3_3": {
+          "error": 0.003964832925608542,
+          "evaluation_time": 39.998000000000005
+        },
+        "tb3_4": {
+          "error": 4.1451116389543504e-05,
+          "evaluation_time": 40.031000000000006
+        },
+        "tb3_0": {
+          "error": 0.0003161187915459549,
+          "evaluation_time": 39.962
+        },
+        "tb3_1": {
+          "error": -0.003434221042803774,
+          "evaluation_time": 39.962
+        },
+        "tb3_2": {
+          "error": 0.0008982027687249773,
+          "evaluation_time": 39.995000000000005
+        }
+      },
+      "maximum_endpoint_heading_error": 0.003964832925608542
+    },
+    "V1_oblique_repeat_211": {
+      "passed": false,
+      "complete": true,
+      "failure": null,
+      "minimum_rolling_speed": 0.0036623605821941574,
+      "maximum_standstill": 2.919999999999998,
+      "fault_stops": 29,
+      "min_swept_peer_proxy_gap": 0.023766072166246155,
+      "final_max_pair_error": 0.2894258943147626,
+      "max_record_ms": 27.616325998678803,
+      "max_publish_ms": 14.34798794798553,
+      "p95_record_ms": 8.112742030061781,
+      "recorded_cycles": 2010,
+      "statuses": {
+        "validated_one_step": 87,
+        "feasible_iterate": 1894,
+        "solver_failed_stop": 29
+      },
+      "worker_decisions": {
+        "pending": 5,
+        "accepted": 1827,
+        "current_validation_failed": 150,
+        "worker_no_solution": 28
+      },
+      "formation_intent_modes": {
+        "inactive": 1395,
+        "support": 552,
+        "rejected_hard_prefix": 33,
+        "rejected_low_motion": 25
+      },
+      "reverse_reference_summaries": 87,
+      "worker_results": 2005,
+      "worker_wall_ms": {
+        "mean": 35.977942254533644,
+        "p95": 54.101995239034295,
+        "maximum": 76.06520084664226
+      },
+      "worker_native_nlp_ms": {
+        "count": 2005,
+        "mean": 26.11854490998231,
+        "p95": 42.774143908172846,
+        "maximum": 68.81979294121265
+      },
+      "worker_exitcodes": {
+        "tb3_0_summary.json": 0,
+        "tb3_2_summary.json": 0,
+        "tb3_4_summary.json": 0,
+        "tb3_1_summary.json": 0,
+        "tb3_3_summary.json": 0
+      },
+      "robot_motion": {
+        "tb3_0": {
+          "failed_checks": [],
+          "motion": {
+            "passed": true,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": true,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.257970716618226,
+            "linear_swept_proxy_clearance_min": 0.2579704118313584,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.08303838932289231,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 10.099413205371533,
+              "position": [
+                1.8975532208641566,
+                0.430418106473609
+              ],
+              "lateral_offset": 0.430418106473609
+            },
+            "endpoint_sample_time": 39.988,
+            "final_position_error": 0.004014042727945047,
+            "observed_max_planar_speed": 0.2600597563867931
+          }
+        },
+        "tb3_1": {
+          "failed_checks": [
+            "no_sustained_standstill",
+            "total_standstill_within_measurement_tolerance",
+            "no_crawling_time_avoidance",
+            "tracking_recovered",
+            "no_fault_stop"
+          ],
+          "motion": {
+            "passed": false,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": false,
+              "total_standstill_within_measurement_tolerance": false,
+              "no_crawling_time_avoidance": false,
+              "passed_actor": true,
+              "spatial_detour_observed": false,
+              "tracking_recovered": false,
+              "no_fault_stop": false
+            },
+            "failed_checks": [
+              "no_sustained_standstill",
+              "total_standstill_within_measurement_tolerance",
+              "no_crawling_time_avoidance",
+              "spatial_detour_observed",
+              "tracking_recovered",
+              "no_fault_stop"
+            ],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.5601712044774325,
+            "linear_swept_proxy_clearance_min": 0.5601712044774325,
+            "total_standstill_seconds": 2.024000000000001,
+            "longest_standstill_seconds": 0.9579999999999984,
+            "minimum_rolling_speed": 0.0036623605821941574,
+            "fault_stop_count": 26,
+            "first_forward_pass": {
+              "time": 11.974323969762647,
+              "position": [
+                1.8228970010799053,
+                0.4677518411236055
+              ],
+              "lateral_offset": 0.08732923460554409
+            },
+            "endpoint_sample_time": 39.988,
+            "final_position_error": 0.2854206428618749,
+            "observed_max_planar_speed": 0.2851151741407438
+          }
+        },
+        "tb3_2": {
+          "failed_checks": [
+            "no_sustained_standstill",
+            "total_standstill_within_measurement_tolerance",
+            "no_crawling_time_avoidance",
+            "no_fault_stop"
+          ],
+          "motion": {
+            "passed": false,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": false,
+              "total_standstill_within_measurement_tolerance": false,
+              "no_crawling_time_avoidance": false,
+              "passed_actor": true,
+              "spatial_detour_observed": false,
+              "tracking_recovered": true,
+              "no_fault_stop": false
+            },
+            "failed_checks": [
+              "no_sustained_standstill",
+              "total_standstill_within_measurement_tolerance",
+              "no_crawling_time_avoidance",
+              "spatial_detour_observed",
+              "no_fault_stop"
+            ],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.4744375355699646,
+            "linear_swept_proxy_clearance_min": 0.4744375355699646,
+            "total_standstill_seconds": 3.202999999999996,
+            "longest_standstill_seconds": 2.919999999999998,
+            "minimum_rolling_speed": 0.007062229361082473,
+            "fault_stop_count": 3,
+            "first_forward_pass": {
+              "time": 14.496771112649624,
+              "position": [
+                1.7210143469245744,
+                0.33276107904275026
+              ],
+              "lateral_offset": 0.09764697812576095
+            },
+            "endpoint_sample_time": 39.988,
+            "final_position_error": 0.1618800437223099,
+            "observed_max_planar_speed": 0.302184591761281
+          }
+        },
+        "tb3_3": {
+          "failed_checks": [
+            "no_sustained_standstill",
+            "total_standstill_within_measurement_tolerance",
+            "no_crawling_time_avoidance"
+          ],
+          "motion": {
+            "passed": false,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": false,
+              "total_standstill_within_measurement_tolerance": false,
+              "no_crawling_time_avoidance": false,
+              "passed_actor": true,
+              "spatial_detour_observed": false,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [
+              "no_sustained_standstill",
+              "total_standstill_within_measurement_tolerance",
+              "no_crawling_time_avoidance",
+              "spatial_detour_observed"
+            ],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.20498292724631434,
+            "linear_swept_proxy_clearance_min": 0.20498292724631434,
+            "total_standstill_seconds": 0.4499999999999993,
+            "longest_standstill_seconds": 0.28000000000000114,
+            "minimum_rolling_speed": 0.03085887857996905,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 16.419551606443743,
+              "position": [
+                1.6445690324929545,
+                -0.14855765429715767
+              ],
+              "lateral_offset": 0.08655644661983164
+            },
+            "endpoint_sample_time": 39.988,
+            "final_position_error": 0.0023603859734865067,
+            "observed_max_planar_speed": 0.28121992736049384
+          }
+        },
+        "tb3_4": {
+          "failed_checks": [],
+          "motion": {
+            "passed": true,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": true,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.30668368009741986,
+            "linear_swept_proxy_clearance_min": 0.3066825520751948,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.14267695752270004,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 11.635903837740246,
+              "position": [
+                1.835019148652134,
+                -0.915794139140078
+              ],
+              "lateral_offset": 0.5353715326220165
+            },
+            "endpoint_sample_time": 39.988,
+            "final_position_error": 0.0005142991690593488,
+            "observed_max_planar_speed": 0.2368817011909933
+          }
+        }
+      },
+      "intent_audit": {
+        "passed": true,
+        "exchange_enabled": true,
+        "published_messages": 999,
+        "received_messages": 3996,
+        "invalid_received": 0,
+        "linked_accepted_receptions": 3996,
+        "used_peer_requests": 415,
+        "checked_original_prefix_references": 552,
+        "unique_worker_modes": {
+          "inactive": 1395,
+          "support": 552,
+          "rejected_hard_prefix": 33,
+          "rejected_low_motion": 25
+        },
+        "maximum_used_source_age": 0.30700000000000216,
+        "payload_float64": 12,
+        "payload_bytes_per_message": 96,
+        "observed_publish_span": 40.001000000000005,
+        "sender_stream_payload_bytes": 95904,
+        "delivered_payload_bytes": 383616,
+        "delivered_payload_bytes_per_second": 9590.16024599385,
+        "bandwidth_excludes": "ROS serialization headers, TCP/IP, retransmission and other topics",
+        "error_count": 0,
+        "first_error": null,
+        "scope": "Link small-state requests from producer trace through transport to reference.\n\nChecks recorded events and original sampled hard constraints, not certified\nfuture promises, continuous physical safety or arbitrary communication faults.\n"
+      },
+      "endpoint_heading": {
+        "tb3_3": {
+          "error": 3.8576629414149426e-05,
+          "evaluation_time": 40.003
+        },
+        "tb3_4": {
+          "error": 0.00038174228472947705,
+          "evaluation_time": 40.042
+        },
+        "tb3_0": {
+          "error": -0.017134973173941432,
+          "evaluation_time": 40.041000000000004
+        },
+        "tb3_1": {
+          "error": -0.02431788575378911,
+          "evaluation_time": 39.973
+        },
+        "tb3_2": {
+          "error": 0.0032532244964835018,
+          "evaluation_time": 40.007
+        }
+      },
+      "maximum_endpoint_heading_error": 0.02431788575378911
+    },
+    "V1_overtaking_211": {
+      "passed": true,
+      "complete": true,
+      "failure": null,
+      "minimum_rolling_speed": 0.13329441982871248,
+      "maximum_standstill": 0.0,
+      "fault_stops": 0,
+      "min_swept_peer_proxy_gap": 0.15844615398821932,
+      "final_max_pair_error": 0.0042063810699340546,
+      "max_record_ms": 26.156760985031724,
+      "max_publish_ms": 20.965809002518654,
+      "p95_record_ms": 9.616633784025906,
+      "recorded_cycles": 2010,
+      "statuses": {
+        "validated_one_step": 4,
+        "feasible_iterate": 2006
+      },
+      "worker_decisions": {
+        "pending": 5,
+        "accepted": 2005
+      },
+      "formation_intent_modes": {
+        "inactive": 1092,
+        "support": 908,
+        "rejected_hard_prefix": 5
+      },
+      "reverse_reference_summaries": 0,
+      "worker_results": 2005,
+      "worker_wall_ms": {
+        "mean": 38.387538143723944,
+        "p95": 54.60094506852329,
+        "maximum": 59.68209006823599
+      },
+      "worker_native_nlp_ms": {
+        "count": 2005,
+        "mean": 26.36022664156006,
+        "p95": 39.8362553678453,
+        "maximum": 46.25061899423599
+      },
+      "worker_exitcodes": {
+        "tb3_0_summary.json": 0,
+        "tb3_2_summary.json": 0,
+        "tb3_4_summary.json": 0,
+        "tb3_1_summary.json": 0,
+        "tb3_3_summary.json": 0
+      },
+      "robot_motion": {
+        "tb3_0": {
+          "failed_checks": [],
+          "motion": {
+            "passed": true,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": true,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.21906571365835248,
+            "linear_swept_proxy_clearance_min": 0.21906571365835248,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.13329441982871248,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 9.340158969354581,
+              "position": [
+                1.8150642397033294,
+                -0.5240293764521398
+              ],
+              "lateral_offset": 0.5240293764521398
+            },
+            "endpoint_sample_time": 40.009,
+            "final_position_error": 0.003760339993763162,
+            "observed_max_planar_speed": 0.2243647948014962
+          }
+        },
+        "tb3_1": {
+          "failed_checks": [],
+          "motion": {
+            "passed": true,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": true,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.49791181694222886,
+            "linear_swept_proxy_clearance_min": 0.49791181694222886,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.1404552951307232,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 12.155252144933167,
+              "position": [
+                1.955961058988297,
+                0.9090148627325922
+              ],
+              "lateral_offset": 0.5285922562145309
+            },
+            "endpoint_sample_time": 40.009,
+            "final_position_error": 0.0028890254959199326,
+            "observed_max_planar_speed": 0.2219088956224725
+          }
+        },
+        "tb3_2": {
+          "failed_checks": [],
+          "motion": {
+            "passed": true,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": true,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.24388169091408518,
+            "linear_swept_proxy_clearance_min": 0.24388169091408518,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.14645451414238098,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 16.623434813415884,
+              "position": [
+                2.1804697642461766,
+                0.7659668590205158
+              ],
+              "lateral_offset": 0.5308527581035265
+            },
+            "endpoint_sample_time": 40.009,
+            "final_position_error": 0.0013031544627887678,
+            "observed_max_planar_speed": 0.2237197498009037
+          }
+        },
+        "tb3_3": {
+          "failed_checks": [],
+          "motion": {
+            "passed": true,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": true,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.24897258641881476,
+            "linear_swept_proxy_clearance_min": 0.24897258641881476,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.14321692623827964,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 16.55996467046884,
+              "position": [
+                2.1776002085030735,
+                -0.7676109061687901
+              ],
+              "lateral_offset": 0.5324968052518009
+            },
+            "endpoint_sample_time": 40.009,
+            "final_position_error": 0.005425258335703741,
+            "observed_max_planar_speed": 0.22431437136137772
+          }
+        },
+        "tb3_4": {
+          "failed_checks": [],
+          "motion": {
+            "passed": true,
+            "checks": {
+              "truth_covers_motion_window": true,
+              "task_endpoint_fresh": true,
+              "sampled_proxy_clearance_positive": true,
+              "linear_swept_proxy_clearance_positive": true,
+              "no_sustained_standstill": true,
+              "total_standstill_within_measurement_tolerance": true,
+              "no_crawling_time_avoidance": true,
+              "passed_actor": true,
+              "spatial_detour_observed": true,
+              "tracking_recovered": true,
+              "no_fault_stop": true
+            },
+            "failed_checks": [],
+            "motion_window": [
+              4.0,
+              39.0
+            ],
+            "sampled_proxy_clearance_min": 0.6568032608010086,
+            "linear_swept_proxy_clearance_min": 0.656800471396976,
+            "total_standstill_seconds": 0.0,
+            "longest_standstill_seconds": 0.0,
+            "minimum_rolling_speed": 0.1456436053291017,
+            "fault_stop_count": 0,
+            "first_forward_pass": {
+              "time": 12.104693955610356,
+              "position": [
+                1.953704194446891,
+                -0.9068019733562105
+              ],
+              "lateral_offset": 0.5263793668381491
+            },
+            "endpoint_sample_time": 40.009,
+            "final_position_error": 0.002850270735968581,
+            "observed_max_planar_speed": 0.2257493794624114
+          }
+        }
+      },
+      "intent_audit": {
+        "passed": true,
+        "exchange_enabled": true,
+        "published_messages": 995,
+        "received_messages": 3980,
+        "invalid_received": 0,
+        "linked_accepted_receptions": 3980,
+        "used_peer_requests": 572,
+        "checked_original_prefix_references": 908,
+        "unique_worker_modes": {
+          "inactive": 1092,
+          "support": 908,
+          "rejected_hard_prefix": 5
+        },
+        "maximum_used_source_age": 0.3080000000000007,
+        "payload_float64": 12,
+        "payload_bytes_per_message": 96,
+        "observed_publish_span": 40.054,
+        "sender_stream_payload_bytes": 95520,
+        "delivered_payload_bytes": 382080,
+        "delivered_payload_bytes_per_second": 9539.122185050182,
+        "bandwidth_excludes": "ROS serialization headers, TCP/IP, retransmission and other topics",
+        "error_count": 0,
+        "first_error": null,
+        "scope": "Link small-state requests from producer trace through transport to reference.\n\nChecks recorded events and original sampled hard constraints, not certified\nfuture promises, continuous physical safety or arbitrary communication faults.\n"
+      },
+      "endpoint_heading": {
+        "tb3_3": {
+          "error": 0.004947192690834968,
+          "evaluation_time": 39.994
+        },
+        "tb3_4": {
+          "error": -0.0005527563718353984,
+          "evaluation_time": 40.028999999999996
+        },
+        "tb3_0": {
+          "error": -1.3080242715314288e-05,
+          "evaluation_time": 39.995999999999995
+        },
+        "tb3_1": {
+          "error": -0.0006347811328147879,
+          "evaluation_time": 40.03
+        },
+        "tb3_2": {
+          "error": -0.0006606213981723892,
+          "evaluation_time": 39.96
+        }
+      },
+      "maximum_endpoint_heading_error": 0.004947192690834968
+    }
+  },
+  "actual_attempts": 5,
+  "completed": 5,
+  "strict_passed": 2,
+  "adopted_first_step_checks": 10016,
+  "display_checks": 40157,
+  "all_full_display_passed": true,
+  "linked_worker_inputs": 10020,
+  "scan_replay_checks": 8077,
+  "control_replay_checks": 7654,
+  "source_hashes_verified": true,
+  "stdout_matches_evaluation": true,
+  "interpretation": "Separate once-per-scenario batches, not a statistical rate or claim of identical scheduling. Original noise and thresholds retained. Current-direction enabled profile and same-source disabled-direction control, all with delta constraints enabled. Do not aggregate as one algorithm success rate. Same variables and objective; the existing input-increment inequalities tighten the feasible set when enabled. No stability or physical guarantee.",
+  "repair_counts": {
+    "intent_aware_screen_attempts": 151,
+    "intent_aware_screen_checked": 27,
+    "intent_screen_first_step_only": 27
+  },
+  "direction_audits": {
+    "V1_head_on_211": {
+      "passed": true,
+      "enabled": true,
+      "checked_references": 635,
+      "qualified_references": 635,
+      "rejected_references": 0,
+      "first_terminal_different": 20,
+      "excluded_carried_or_stale_diagnostics": 0,
+      "qualified_first_speed_below_point075": 1,
+      "error_count": 0,
+      "first_error": null,
+      "scope": "Check recorded current-command branch inputs, not future execution promises."
+    },
+    "V1_oblique_crossing_211": {
+      "passed": true,
+      "enabled": true,
+      "checked_references": 680,
+      "qualified_references": 632,
+      "rejected_references": 48,
+      "first_terminal_different": 23,
+      "excluded_carried_or_stale_diagnostics": 0,
+      "qualified_first_speed_below_point075": 5,
+      "error_count": 0,
+      "first_error": null,
+      "scope": "Check recorded current-command branch inputs, not future execution promises."
+    },
+    "V1_oblique_legacy_211": {
+      "passed": true,
+      "enabled": false,
+      "checked_references": 0,
+      "qualified_references": 0,
+      "rejected_references": 0,
+      "first_terminal_different": 0,
+      "excluded_carried_or_stale_diagnostics": 0,
+      "qualified_first_speed_below_point075": 0,
+      "error_count": 0,
+      "first_error": null,
+      "scope": "Check recorded current-command branch inputs, not future execution promises."
+    },
+    "V1_oblique_repeat_211": {
+      "passed": true,
+      "enabled": true,
+      "checked_references": 610,
+      "qualified_references": 552,
+      "rejected_references": 58,
+      "first_terminal_different": 38,
+      "excluded_carried_or_stale_diagnostics": 0,
+      "qualified_first_speed_below_point075": 20,
+      "error_count": 0,
+      "first_error": null,
+      "scope": "Check recorded current-command branch inputs, not future execution promises."
+    },
+    "V1_overtaking_211": {
+      "passed": true,
+      "enabled": true,
+      "checked_references": 913,
+      "qualified_references": 908,
+      "rejected_references": 5,
+      "first_terminal_different": 0,
+      "excluded_carried_or_stale_diagnostics": 0,
+      "qualified_first_speed_below_point075": 2,
+      "error_count": 0,
+      "first_error": null,
+      "scope": "Check recorded current-command branch inputs, not future execution promises."
+    }
+  },
+  "delta_audits": {
+    "V1_head_on_211": {
+      "passed": true,
+      "delta_limit": true,
+      "normal_commands_checked": 2010,
+      "uncertified_other_statuses": 0,
+      "missing_snapshots": 0,
+      "linked_previous_commands": 2005,
+      "maximum_previous_command_difference": 0.0,
+      "maximum_normal_delta_v": 0.06000000989834191,
+      "maximum_normal_delta_w": 0.5000000072831015,
+      "maximum_nominal_wheel_target_increment": 0.07164922212921701,
+      "errors": [],
+      "interpretation": "Audit recorded normal command increments; fault zeros stay uncertified.\n\nWheel quantities are command targets at nominal dt=.1, L=.16, not measured\nwheel acceleration or a continuous-time/physical safety certificate.\n"
+    },
+    "V1_oblique_crossing_211": {
+      "passed": true,
+      "delta_limit": true,
+      "normal_commands_checked": 2010,
+      "uncertified_other_statuses": 0,
+      "missing_snapshots": 0,
+      "linked_previous_commands": 2005,
+      "maximum_previous_command_difference": 0.0,
+      "maximum_normal_delta_v": 0.06000000996932062,
+      "maximum_normal_delta_w": 0.5000000099237094,
+      "maximum_nominal_wheel_target_increment": 0.1000000107614713,
+      "errors": [],
+      "interpretation": "Audit recorded normal command increments; fault zeros stay uncertified.\n\nWheel quantities are command targets at nominal dt=.1, L=.16, not measured\nwheel acceleration or a continuous-time/physical safety certificate.\n"
+    },
+    "V1_oblique_legacy_211": {
+      "passed": true,
+      "delta_limit": true,
+      "normal_commands_checked": 2005,
+      "uncertified_other_statuses": 0,
+      "missing_snapshots": 0,
+      "linked_previous_commands": 2000,
+      "maximum_previous_command_difference": 0.0,
+      "maximum_normal_delta_v": 0.06000000990773762,
+      "maximum_normal_delta_w": 0.5000000099755345,
+      "maximum_nominal_wheel_target_increment": 0.10000000671691406,
+      "errors": [],
+      "interpretation": "Audit recorded normal command increments; fault zeros stay uncertified.\n\nWheel quantities are command targets at nominal dt=.1, L=.16, not measured\nwheel acceleration or a continuous-time/physical safety certificate.\n"
+    },
+    "V1_oblique_repeat_211": {
+      "passed": true,
+      "delta_limit": true,
+      "normal_commands_checked": 1981,
+      "uncertified_other_statuses": 29,
+      "missing_snapshots": 0,
+      "linked_previous_commands": 2005,
+      "maximum_previous_command_difference": 0.0,
+      "maximum_normal_delta_v": 0.06000000998935585,
+      "maximum_normal_delta_w": 0.5000000099553901,
+      "maximum_nominal_wheel_target_increment": 0.10000001071378775,
+      "errors": [],
+      "interpretation": "Audit recorded normal command increments; fault zeros stay uncertified.\n\nWheel quantities are command targets at nominal dt=.1, L=.16, not measured\nwheel acceleration or a continuous-time/physical safety certificate.\n"
+    },
+    "V1_overtaking_211": {
+      "passed": true,
+      "delta_limit": true,
+      "normal_commands_checked": 2010,
+      "uncertified_other_statuses": 0,
+      "missing_snapshots": 0,
+      "linked_previous_commands": 2005,
+      "maximum_previous_command_difference": 0.0,
+      "maximum_normal_delta_v": 0.060000009926674314,
+      "maximum_normal_delta_w": 0.3712165504860018,
+      "maximum_nominal_wheel_target_increment": 0.08090680885380805,
+      "errors": [],
+      "interpretation": "Audit recorded normal command increments; fault zeros stay uncertified.\n\nWheel quantities are command targets at nominal dt=.1, L=.16, not measured\nwheel acceleration or a continuous-time/physical safety certificate.\n"
+    }
+  },
+  "intent_chain_failed_cases": [],
+  "per_version_motion": {
+    "V1": {
+      "complete": 5,
+      "passed": 2
+    }
+  },
+  "intent_reference_checks": 3305,
+  "used_peer_requests": 2218,
+  "published_intents": 4953,
+  "linked_receptions": 19812,
+  "all_full_current_checks": 9894,
+  "all_first_step_only_checks": 122,
+  "phase": "current-direction-2026-12-01",
+  "parent_commit": "8e64a51b08a7d039faf0f78eb77f0c1d474d1d64",
+  "tests_before_freeze": 326,
+  "promoted_as_stable": false,
+  "enabled_primary_passed": 2,
+  "enabled_primary_cases": 3,
+  "enabled_oblique_results": [
+    false,
+    false
+  ],
+  "disabled_oblique_passed": false,
+  "old_input_counterfactual": {
+    "scope": "Same recorded worker inputs and matched reconstructed legacy memories; offline soft-reference counterfactual only, not new executed commands or closed-loop results.",
+    "eligible": 435,
+    "excluded_unmatched_legacy": 0,
+    "matched": 435,
+    "changed": 2,
+    "stale_hint_differs_from_issued_direction": 36,
+    "new_rejected": 0
+  },
+  "fault_diagnostics": {
+    "recorded_fault_stops": 29,
+    "finite_grid_zero": 25,
+    "finite_grid_positive": 4,
+    "initial_estimated_h_negative": 21,
+    "interpretation": "Finite grid only, not continuous infeasibility proof. Existing negative-h recovery policy unchanged; stops not certified safe."
+  },
+  "physical_circle_coverage": {
+    "diagnostic": "Offline counterexamples: scan-time target circle vs recorded model envelope.\n\nNeeds independently labelled observer replay files. A positive boundary excess\nis a sampled counterexample; passing samples alone does not prove containment.\nNo truth or radius is supplied to a controller by this utility.\n",
+    "applicable": true,
+    "evaluated_attempts": [
+      "V1_V1_head_on_211",
+      "V1_V1_oblique_crossing_211",
+      "V1_V1_oblique_legacy_211",
+      "V1_V1_oblique_repeat_211",
+      "V1_V1_overtaking_211"
+    ],
+    "labelled_observer_replays": 25,
+    "labelled_frames_checked": 3859,
+    "excluded_incomplete_attempts": [],
+    "candidate_uncovered_frames": 0,
+    "confirmed_outside_samples": 0,
+    "confirmed_expanded_outside_samples": 0
+  },
+  "remaining_issue": "Signed-reference memory correction is verified but does not solve oblique motion. Narrow incremental feasibility, missing backup candidates, and coupled peer references remain.",
+  "additional_source_edits": "Offline direction audit distinguishes carried/stale diagnostics after freeze; no runtime changes after e30d0a2."
+}
