@@ -1740,6 +1740,79 @@ def qualified_formation_intent(local,robot_id,current_steps):
     return True,'qualified_own_curve'
 
 
+def quintic_peak_rate(displacement,initial_rate,duration):
+    """Exact polynomial extrema of the same C1 quintic's lateral rate."""
+    a=30*displacement/duration-18*initial_rate
+    b=-60*displacement/duration+32*initial_rate
+    c=30*displacement/duration-15*initial_rate
+    polynomial=np.trim_zeros(np.array([4*c,3*b,2*a]),'f')
+    points=[0.,1.]
+    if len(polynomial)>1:
+        points += [float(r.real) for r in np.roots(polynomial) if abs(r.imag)<1e-9 and 0<r.real<1]
+    return max(abs(initial_rate+a*q*q+b*q**3+c*q**4) for q in points)
+
+
+def cohort_return_reference(state,goals,previous,compatible,clock,config,memory,summary):
+    """Smoothly defer return during overlapping same-side outbound demands.
+
+    Only the soft lateral reference is changed. The rate budget is necessary
+    for nominal planar feedforward, not a physical/recursive-feasibility proof.
+    Original unicycle rollout and current hard validator remain authoritative.
+    """
+    speed=float(np.linalg.norm((goals[-1,:2]-goals[-2,:2])/config['dt']))
+    cap2=min(.22,memory.get('progress_bounds',[-.22,.22])[1])**2-speed**2
+    if cap2<=0:return None
+    cap=math.sqrt(cap2);now=float(clock[0]);old=memory.get('intent_cohort_curve')
+    side=float(summary.get('side',old['side'] if old else 0.))
+    if old and old['side']!=side:old=None;memory.pop('intent_cohort_curve',None)
+    outbound=[(i,p) for i,p in compatible if p[6]==1]
+    returning=any(p[6]==2 for _,p in compatible)
+    if old is None and not(outbound and returning):return None
+    forward=(goals[-1,:2]-goals[-2,:2])/(config['dt']*speed);normal=np.array([-forward[1],forward[0]])
+
+    def sample(curve,times):
+        packet=[1.,0.,now,0.,0.,0.,2. if curve['returning'] else 1.,
+                curve['start'],curve['duration'],curve['y0'],curve['dy0'],curve['target']]
+        return sample_formation_intent(packet,np.asarray(times))
+
+    def start(target,is_return):
+        if old is None:
+            y=float((state[:2]-goals[0,:2])@normal)
+            rate=float(previous[0]*np.dot([np.cos(state[2]),np.sin(state[2])],normal))
+        else:
+            y0,dy0=sample(old,[now]);y,rate=float(y0[0]),float(dy0[0])
+        if abs(rate)>cap+1e-10:return None
+        duration=4.5 if is_return else 3.
+        while duration<=30.:
+            peak=quintic_peak_rate(target-y,rate,duration)
+            if peak<=cap+1e-10:
+                return dict(start=now,duration=duration,y0=y,dy0=rate,target=target,
+                    returning=is_return,side=side,last_outbound=old['last_outbound'] if old else now,
+                    rate_cap=cap,peak_rate=peak,nominal_speed=speed,
+                    absolute_speed_bound=min(.22,memory.get('progress_bounds',[-.22,.22])[1]))
+            duration*=1.25
+        return None
+
+    if outbound:
+        target=side*max(max(side*p[9],side*p[11]) for _,p in outbound)
+        if old is None or old['returning'] or side*(target-old['target'])>.035:
+            candidate=start(target,False)
+            if candidate is None:
+                summary['phase_cohort']=dict(mode='boundary_or_duration_unavailable',rate_cap=cap)
+                return None
+            old=candidate
+        old['last_outbound']=max(old['last_outbound'],max(float(p[2]) for _,p in outbound))
+    elif not old['returning'] and now-old['last_outbound']>=.45:
+        candidate=start(0.,True)
+        if candidate is not None:old=candidate
+    if old['returning'] and now>=old['start']+old['duration'] and abs(float((state[:2]-goals[0,:2])@normal))<.035:
+        memory.pop('intent_cohort_curve',None);return None
+    memory['intent_cohort_curve']=old
+    summary['phase_cohort']=dict(mode='return' if old['returning'] else 'hold',curve=dict(old),
+        outbound_sources=[i for i,_ in outbound],request_scope='soft_demand_not_execution_promise')
+    return sample(old,clock)
+
+
 def formation_intent_guidance(state,goals,obstacles,config,memory,base):
     """Directed lateral support from bounded peer requests, with original hard check.
 
@@ -1805,8 +1878,13 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
         desired,derivative=sample_formation_intent(release,clock)
         summary.update(mode='release',sources=[],peer_sources=[])
     else:
-        memory['intent_was_active']=False;memory.pop('intent_release',None);return base
+        memory['intent_was_active']=False;memory.pop('intent_release',None)
+        if config.get('intent_cohort_return',False):memory.pop('intent_cohort_curve',None)
+        return base
     _check_preview_budget(config)
+    if config.get('intent_cohort_return',False):
+        coordinated=cohort_return_reference(state,goals,previous,compatible if requests else [],clock,config,memory,summary)
+        if coordinated is not None:desired,derivative=coordinated
     states=np.empty((n+1,3));states[0]=state;controls=np.empty((n,2));last=previous.copy()
     bounds=memory.get('progress_bounds',[-.22,.22]);reverse=bool(memory.get('intent_reverse',False))
     current_direction=bool(config.get('intent_current_direction',False))
@@ -2329,6 +2407,9 @@ class MPCSolverManager:
             raise ValueError('Current direction requires formation intent support')
         if config.get('intent_qualified_publish',False) and not config.get('formation_intent_support',False):
             raise ValueError('Qualified request publication requires formation intent support')
+        if config.get('intent_cohort_return',False) and (not config.get('formation_intent_support',False)
+                or config.get('intent_qualified_publish',False)):
+            raise ValueError('Cohort return requires intent support and original request publication')
         if config.get('current_intent_repair',False) and not config.get('formation_intent_support',False):
             raise ValueError('Current intent repair requires formation intent support')
         if config.get('current_worker_projection',False) and (not config.get('formation_intent_support',False)

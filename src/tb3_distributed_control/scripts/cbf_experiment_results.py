@@ -615,6 +615,7 @@ class ExperimentRecorder:
             current_worker_projection=rospy.get_param('/cbf/mpc/current_worker_projection',False),
             intent_aware_screen=rospy.get_param('/cbf/mpc/intent_aware_screen',False),
             formation_prefix_side=rospy.get_param('/cbf/mpc/formation_prefix_side',False),
+            intent_cohort_return=rospy.get_param('/cbf/mpc/intent_cohort_return',False),
             intent_qualified_publish=rospy.get_param('/cbf/mpc/intent_qualified_publish',False),
             intent_current_direction=rospy.get_param('/cbf/mpc/intent_current_direction',False),
             delta_limit=rospy.get_param('/cbf/mpc/delta_limit',False),
