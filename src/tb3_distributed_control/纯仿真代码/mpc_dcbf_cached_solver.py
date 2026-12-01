@@ -1707,6 +1707,39 @@ def sample_formation_intent(packet,times):
     return y,np.where((age>=duration)|(age<0),0.,dy)
 
 
+def qualified_formation_intent(local,robot_id,current_steps):
+    """Qualify a compact request, never a promise of future physical motion.
+
+    An idle packet may withdraw an old request. Active requests need the
+    currently adopted full worker candidate and the producer's qualified own
+    curve. A combined envelope different from that curve cannot be advertised
+    as if the original packet represented it. Old packets still expire via the
+    unchanged receiver TTL; this adds no raw data or wire protocol fields.
+    """
+    record=local.get('record',{});packet=record.get('intent_proposal')
+    if packet is None:return False,'no_proposal'
+    p=np.asarray(packet,float)
+    if p.shape!=(12,) or not np.isfinite(p).all():return False,'invalid_proposal'
+    if p[6]==0:return True,'idle'
+    if local.get('decision')!='accepted':return False,'current_worker_not_adopted'
+    cfg=record.get('input_snapshot',{}).get('config',{});n=cfg.get('horizon',10)
+    if current_steps!=n:return False,'short_current_validation'
+    if record.get('spatial_timeout_carry',False) or record.get('preview_budget_hit',False):
+        return False,'carried_or_incomplete_preview'
+    summary=record.get('formation_intent',{})
+    if not summary.get('adopted_reference',False):return False,'unqualified_reference'
+    if robot_id not in summary.get('sources',[]):return False,'own_request_not_applied'
+    if record.get('spatial_pass',{}).get('mode')=='no_valid_spatial_reference':
+        return False,'no_valid_spatial_reference'
+    own_y,own_rate=sample_formation_intent(p,float(summary['stamp'])+np.arange(n+1)*cfg.get('dt',.1))
+    desired=np.asarray(summary.get('requested_displacement',[]));rate=np.asarray(summary.get('requested_rate',[]))
+    if (desired.shape!=(n+1,) or rate.shape!=(n+1,) or not np.isfinite(desired).all()
+            or not np.isfinite(rate).all() or np.max(abs(desired-own_y))>1e-8
+            or np.max(abs(rate-own_rate))>1e-8):
+        return False,'overridden_curve'
+    return True,'qualified_own_curve'
+
+
 def formation_intent_guidance(state,goals,obstacles,config,memory,base):
     """Directed lateral support from bounded peer requests, with original hard check.
 
@@ -2294,6 +2327,8 @@ class MPCSolverManager:
             raise ValueError('Formation intent support requires spatial pass, robot_id, and disabled old recovery experiment')
         if config.get('intent_current_direction',False) and not config.get('formation_intent_support',False):
             raise ValueError('Current direction requires formation intent support')
+        if config.get('intent_qualified_publish',False) and not config.get('formation_intent_support',False):
+            raise ValueError('Qualified request publication requires formation intent support')
         if config.get('current_intent_repair',False) and not config.get('formation_intent_support',False):
             raise ValueError('Current intent repair requires formation intent support')
         if config.get('current_worker_projection',False) and (not config.get('formation_intent_support',False)

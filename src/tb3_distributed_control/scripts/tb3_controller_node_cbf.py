@@ -42,7 +42,7 @@ from cbf_mpc_core import (default_config, TimedReference, ObservedEnvelopes, nea
                           accepted_plan_reference,sample_plan_reference,wrap_angle,METRICS_SCHEMA_VERSION)
 from mpc_dcbf_cached_solver import (MPCSolverManager, CachedMPCProblem, barrier_values,
     adapt_negative_recovery,obstacle_batch,progress_obstacles,LocalMPCWorker,delay_compensated_request,
-    validate_formation_intent)
+    validate_formation_intent,qualified_formation_intent)
 from mpc_dcbf_static_obstacles import reference_covariance_matrices, reference_axis_inflation
 
 
@@ -1116,9 +1116,10 @@ class TurtleBot3CBFController:
         self.name=self.names[self.robot_id]
         self.cfg=default_config();self.cfg.update(rospy.get_param("/cbf/mpc",{}))
         self.intent_enabled=bool(self.cfg.get('formation_intent_support',False))
+        self.intent_qualified_publish=bool(self.cfg.get('intent_qualified_publish',False))
         self.intent_exchange=bool(self.cfg.get('intent_exchange',True))
         if self.intent_enabled:self.cfg['robot_id']=self.robot_id
-        self.intent_lock=threading.RLock();self.intent_stream=None;self.peer_intents={}
+        self.intent_lock=threading.RLock();self.intent_stream=None;self.intent_qualification_stream=None;self.peer_intents={}
         self.intent_counts=Counter();self.intent_last_sent=None;self.intent_last_sequence=-1
         if self.cfg.get('spatial_pass',False):
             self.cfg['guide_velocity_weight']=3000.
@@ -1263,6 +1264,8 @@ class TurtleBot3CBFController:
         self.writer=csv.DictWriter(self.stream,fieldnames=self.FIELDS);self.writer.writeheader()
         self.trace_stream=(self.output/(self.name+'_solver_trace.jsonl')).open('w')
         if self.intent_enabled:self.intent_stream=(self.output/(self.name+'_intent_messages.jsonl')).open('w')
+        if self.intent_qualified_publish:
+            self.intent_qualification_stream=(self.output/(self.name+'_intent_qualification.jsonl')).open('w')
         self.local_cluster_lock=threading.RLock()
         self.local_cluster_stream=((self.output/(self.name+'_local_clusters.jsonl')).open('w')
             if rospy.get_param('/cbf/dynamic/local_cluster_recording',False) else None)
@@ -1949,7 +1952,7 @@ class TurtleBot3CBFController:
                 accepted=valid,reason=reason,packet=packet))+'\n')
             if self.intent_counts['received']%25==0:self.intent_stream.flush()
 
-    def publish_formation_intent(self,now,stored_source=None):
+    def publish_formation_intent(self,now,stored_source=None,current_steps=None):
         with self.intent_lock:
             if self.closed or self.intent_pub is None or self.worker_result is None:return
             packet=self.worker_result.get('record',{}).get('intent_proposal')
@@ -1962,6 +1965,13 @@ class TurtleBot3CBFController:
             now=rospy.get_time()
             valid,_=validate_formation_intent(packet,now,self.intent_last_sequence)
             if not valid or self.intent_last_sent is not None and now-self.intent_last_sent<.19:return
+            if getattr(self,'intent_qualified_publish',False):
+                qualified,reason=qualified_formation_intent(stored_source,self.robot_id,current_steps)
+                self.intent_qualification_stream.write(json.dumps(dict(cycle_id=self.cycle_id,
+                    stamp=now,source_sequence=self.worker_result['sequence'],packet=packet,
+                    current_steps=current_steps,qualified=qualified,reason=reason))+'\n')
+                if not qualified:
+                    self.intent_counts['withheld_'+reason]+=1;return
             self.intent_pub.publish(Float64MultiArray(data=packet))
             self.intent_last_sent=now;self.intent_last_sequence=packet[1];self.intent_counts['sent']+=1
             # close() uses the same intent lock to close this stream. Once sent,
@@ -2326,7 +2336,9 @@ class TurtleBot3CBFController:
                     reference_projection_error=getattr(self,'reference_projection_error',None),
                     recovery_selection=getattr(self,'recovery_record',None)))+'\n')
                 if self.rows%10==0:self.trace_stream.flush()
-                if getattr(self,'intent_enabled',False):self.publish_formation_intent(now,detail.get('local_worker'))
+                if getattr(self,'intent_enabled',False):
+                    self.publish_formation_intent(now,detail.get('local_worker'),
+                        0 if solution is None else solution.get('validated_steps',0))
                 # Publish only inputs already associated with a stored cycle.
                 # Terminal in-flight worker tasks never create orphan markers.
                 if getattr(self,'local_worker',None) is not None:
@@ -2353,7 +2365,10 @@ class TurtleBot3CBFController:
         if self.local_worker is not None:
             self.local_worker.close()
         if self.intent_stream is not None:
-            with self.intent_lock:self.intent_stream.flush();self.intent_stream.close()
+            with self.intent_lock:
+                self.intent_stream.flush();self.intent_stream.close()
+                if getattr(self,'intent_qualification_stream',None) is not None:
+                    self.intent_qualification_stream.flush();self.intent_qualification_stream.close()
         self.stream.flush();self.stream.close()
         with self.trace_lock:self.trace_stream.flush();self.trace_stream.close()
         if getattr(self,'local_cluster_stream',None) is not None:
