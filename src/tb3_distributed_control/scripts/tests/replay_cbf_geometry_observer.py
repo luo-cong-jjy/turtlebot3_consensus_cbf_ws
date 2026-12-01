@@ -9,7 +9,10 @@ inline.reference_covariance_matrices=reference_covariance_matrices
 inline.reference_axis_inflation=reference_axis_inflation
 
 
-def replay(directory,compare_retention=False,reject_circle_interval=None,observer='tb3_0',counterfactual_known_radius=None,counterfactual_known_radius_refine=None,collect_geometry_comparison=False,counterfactual_noise=None,counterfactual_nominal_body_radius=None,counterfactual_nominal_fixed_center=None):
+def replay(directory,compare_retention=False,reject_circle_interval=None,observer='tb3_0',counterfactual_known_radius=None,counterfactual_known_radius_refine=None,collect_geometry_comparison=False,counterfactual_noise=None,counterfactual_nominal_body_radius=None,counterfactual_nominal_fixed_center=None,label_window=(4.,20.)):
+    window=np.asarray(label_window,float)
+    if window.shape!=(2,) or not np.isfinite(window).all() or not 0<=window[0]<window[1]:
+        raise ValueError('Expected finite ordered nonnegative offline label window')
     p=Path(directory);meta=json.loads((p/'run_metadata.json').read_text())
     if meta['prediction_mode']!='cv':raise ValueError('This stage validates CV geometry only')
     truth=list(csv.DictReader((p/'gazebo_truth.csv').open()))
@@ -115,7 +118,7 @@ def replay(directory,compare_retention=False,reject_circle_interval=None,observe
             new=found[key]
             err=max(float(abs(new['prediction_centers']-old['centers']).max()),float(abs(new['prediction_axes']-old['axes']).max()))
             replay_error=max(replay_error,err);replay_checks+=1
-        if not 4<=t<=20:continue
+        if not window[0]<=t<=window[1]:continue
         # OFFLINE ground-truth labels identify the one external evaluation
         # actor, rather than quietly scoring a missed peer as that actor.
         matched=[]
@@ -200,7 +203,7 @@ def replay(directory,compare_retention=False,reject_circle_interval=None,observe
         comparison_includes_circle_prior=compare_retention,counterfactual_known_radius=counterfactual_known_radius,counterfactual_known_radius_refine=counterfactual_known_radius_refine,counterfactual_noise=counterfactual_noise,counterfactual_nominal_body_radius=counterfactual_nominal_body_radius,counterfactual_nominal_fixed_center=counterfactual_nominal_fixed_center,
         offline_quality_rejection_interval=reject_circle_interval,
         configured_replay_checks=replay_checks,configured_maximum_difference=replay_error,
-        configured_replay_passed=replay_checks>0 and replay_error<1e-8,window=[4.,20.],
+        configured_replay_passed=replay_checks>0 and replay_error<1e-8,window=window.tolist(),
         control_replay_checks=control_checks,control_maximum_difference=control_error,
         control_replay_passed=control_checks>0 and not missing and control_error<1e-8,
         control_replay_missing=missing,
