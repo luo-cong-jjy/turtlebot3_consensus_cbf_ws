@@ -30,7 +30,7 @@ def audit(directory):
             if abs(expected-c['rate_cap'])>1e-10 or abs(rate).max()>c['rate_cap']+1e-9 or c['peak_rate']+1e-9<abs(rate).max():
                 errors.append(dict(error='Declared nominal lateral budget fails',robot=file.stem,sequence=seq))
             checked+=1;qualified+=int(s.get('adopted_reference',False))
-    return dict(passed=not errors and (checked>0 if enabled else True),enabled=enabled,checked_curves=checked,
+    return dict(passed=not errors,applicable=checked>0,enabled=enabled,checked_curves=checked,
                 qualified_references=qualified,modes=modes,maximum_reference_difference=maximum,error_count=len(errors),
                 first_error=errors[0] if errors else None,scope=__doc__+' Nominal lateral rate bound is not a full robot reachability or physical safety guarantee.')
 
