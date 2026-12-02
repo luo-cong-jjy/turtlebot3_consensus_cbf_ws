@@ -1217,6 +1217,25 @@ def spatial_lateral_extras(config):
     return levels
 
 
+def ellipse_section_offsets(targets,centers,axes,cosine,sine,normal):
+    """Lateral roots of already safety-inflated ellipses at nominal forward nodes.
+
+    This constructs soft candidates only. The actual unicycle trajectory can
+    differ in longitudinal progress, so original full/prefix checks still apply.
+    """
+    delta=np.asarray(targets)-np.asarray(centers);axes=np.asarray(axes)
+    c,s=np.asarray(cosine),np.asarray(sine);normal=np.asarray(normal)
+    local=np.column_stack((c*delta[:,0]+s*delta[:,1],-s*delta[:,0]+c*delta[:,1]))
+    direction=np.column_stack((c*normal[0]+s*normal[1],-s*normal[0]+c*normal[1]))
+    aa=np.sum((direction/axes)**2,axis=1)
+    bb=2*np.sum(local*direction/axes**2,axis=1)
+    cc=np.sum((local/axes)**2,axis=1)-1.
+    discriminant=bb*bb-4*aa*cc;contact=discriminant>=0.
+    if not contact.any():return dict(positive=0.,negative=0.,contact_steps=0)
+    root=np.sqrt(discriminant[contact]);upper=(-bb[contact]+root)/(2*aa[contact]);lower=(-bb[contact]-root)/(2*aa[contact])
+    return dict(positive=max(0.,float(upper.max())),negative=max(0.,float(-lower.min())),contact_steps=int(contact.sum()))
+
+
 def spatial_activation_measurement(state,goals,obstacles,config,memory):
     """Metre-valued CBF h on the current state and bounded nominal rollout.
 
@@ -1377,6 +1396,9 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
                        + (a[:, 1] * (-s * vector[0] + c * vector[1])) ** 2)
 
     along_support, lateral_support = support(forward), support(normal)
+    section=None
+    if config.get('spatial_section_candidates',False):
+        section=ellipse_section_offsets(targets,center,a,c,s,normal)
     crossing_side = None
     if config.get('spatial_rear_preference',False):
         velocity = (center[1]-center[0])/dt
@@ -1418,14 +1440,21 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         return abstain('returned_to_timed_path')
     descriptors = [dict(name=obs['name'], start=now, y0=y0, dy0=dy0, target=0., duration=6., returning=False, side=0)]
     for side in (1, -1):
-        for extra in extra_levels:
-            offset = float(lateral_support.max() + extra)
+        for level,extra in enumerate(extra_levels):
+            base=float(lateral_support.max())
+            if section is not None:
+                required=section['positive' if side>0 else 'negative']
+                # Keep one conservative-radius level per side and duration.
+                # Candidate count and the warmed rollout dimensions stay fixed.
+                base=required if level<len(extra_levels)-1 else max(required,base)
+            offset = float(base + extra)
             for duration in shift_durations:
                 descriptors.append(dict(name=obs['name'], start=now, y0=y0, dy0=dy0,
                                         target=side * offset, duration=duration, returning=False, side=side))
     contracted_index = None
     if old is not None and not old['returning']:
-        requested = old['side'] * float(lateral_support.max() + extra_levels[0])
+        base=float(lateral_support.max()) if section is None else section['positive' if old['side']>0 else 'negative']
+        requested = old['side'] * float(base + extra_levels[0])
         if abs(requested) < abs(old['target']) - 1e-6:
             target = old['target'] + float(np.clip(requested-old['target'], -.06*elapsed, .06*elapsed))
             contracted_index = len(descriptors)
@@ -1558,6 +1587,7 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         hard_prefix_mean_speed=float(np.abs(prefix[:,0]).mean()),
         extended_preview_min_h=float(soft_h[:,chosen].min()),
         side_changed=old is not None and selected['side']!=old['side'],
+        section_geometry=section,
         return_gate=return_gate,return_candidates=len(return_indices),
         return_full_qualified=len(qualified_returns),
         selected_return_qualified=bool(selected['returning'] and full_valid[chosen]),

@@ -1,4 +1,6 @@
 <launch>
+  <arg name="spatial_section_candidates" default="true" />
+  <param name="/cbf/mpc/spatial_section_candidates" value="$(arg spatial_section_candidates)" type="bool" />
   <arg name="intent_cohort_return" default="true" />
   <param name="/cbf/mpc/intent_cohort_return" value="$(arg intent_cohort_return)" type="bool" />
   <param name="/cbf/mpc/intent_qualified_publish" value="false" type="bool" />
