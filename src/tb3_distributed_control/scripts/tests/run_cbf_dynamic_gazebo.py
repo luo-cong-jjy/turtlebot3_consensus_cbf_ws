@@ -163,7 +163,7 @@ def main():
         extras=json.loads(args.spatial_lateral_extras)
         if np.shape(extras)!=(3,) or not np.isfinite(extras).all() or min(extras)<0 or np.any(np.diff(extras)<0):raise ValueError()
     except (ValueError,TypeError):parser.error('Expected three finite nonnegative ordered lateral extras')
-    if args.compact_cohort and extras!=[.06,.12,.18]:parser.error('Explicit compact lateral extras must be [.06,.12,.18]')
+    if args.compact_cohort and extras!=[.03,.06,.10]:parser.error('Explicit compact lateral extras must be [.03,.06,.10]')
     if args.local_reference_mode=='nearest_line' and args.robots!=1:parser.error('Nearest reference is single-robot only')
     if active and args.robots not in (1,2) and not args.five_motion_profile:parser.error('Active-motion protocol requires single/two or explicit five profile')
     if args.robots==2 and not active:parser.error('Two-robot entry currently requires a qualified active scene')
