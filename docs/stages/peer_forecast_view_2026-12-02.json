@@ -1,0 +1,167 @@
+{
+  "phase": "peer-forecast-view-2026-12-02",
+  "parent_commit": "db4b642c6ef1a4d3bb36872df5f452feea317e57",
+  "actual_frozen_commit": "55e01f772dca8250d1534cd96e0d8661e98f3c75",
+  "actual_attempts": 1,
+  "completed": 1,
+  "rviz_opened": true,
+  "gazebo_gui_opened": false,
+  "motion_passed": true,
+  "minimum_rolling_speed": 0.11083629211221213,
+  "maximum_standstill": 0.0,
+  "fault_stops": 0,
+  "final_relative_formation_error": 0.0023239214828484514,
+  "maximum_command_wall_ms": 24.11839086562395,
+  "maximum_recorded_solve_ms": 25.115028955042362,
+  "display": {
+    "passed": true,
+    "observer": 0,
+    "checked_future_contours": 688,
+    "checked_centre_paths": 688,
+    "peer_ids": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "maximum_coordinate_difference": 0.0,
+    "window": [
+      4.0,
+      39.0
+    ],
+    "outside_window_markers": 208,
+    "error_count": 0,
+    "first_error": null,
+    "scope": "Selected observer forecast display on exact stored input. Only preregistered task window; arbitrary shutdown completeness, physical safety or peer intent promises not certified."
+  },
+  "controller_audits": {
+    "worker": {
+      "passed": true,
+      "full_current_candidates": 2005,
+      "first_step_only_candidates": 5,
+      "current_candidates_unrecorded": 0,
+      "linked_worker_inputs": 2005,
+      "maximum_input_difference": 0.0,
+      "decisions": {
+        "pending": 5,
+        "accepted": 2002,
+        "current_validation_failed": 3
+      },
+      "error_count": 0,
+      "first_error": null,
+      "scope": "Revalidate saved current candidates and link worker inputs to issued commands.\n\nThis certifies only the original sampled numerical model on recorded inputs.\nIt does not certify physical obstacles, all unsaved shutdown races or optimality.\n"
+    },
+    "metrics": {
+      "passed": true,
+      "robots": {
+        "0": {
+          "rows": 402,
+          "prior_plan_samples_audited": 401,
+          "reference_quality_counts": {
+            "2": 2,
+            "1": 400
+          },
+          "max_nominal_analytic_residual": 8.881784197001252e-16,
+          "max_heading_analytic_residual": 0.0,
+          "mean_plan_execution_error": 0.0064273627924694675,
+          "max_plan_execution_error": 0.04046618645297222,
+          "max_nominal_error_during_plan_samples": 0.4276382852937659
+        },
+        "1": {
+          "rows": 402,
+          "prior_plan_samples_audited": 400,
+          "reference_quality_counts": {
+            "2": 2,
+            "1": 400
+          },
+          "max_nominal_analytic_residual": 8.881784197001252e-16,
+          "max_heading_analytic_residual": 0.0,
+          "mean_plan_execution_error": 0.0063846953610474785,
+          "max_plan_execution_error": 0.040277739032090754,
+          "max_nominal_error_during_plan_samples": 0.4244067458828356
+        },
+        "2": {
+          "rows": 402,
+          "prior_plan_samples_audited": 400,
+          "reference_quality_counts": {
+            "0": 1,
+            "2": 1,
+            "1": 400
+          },
+          "max_nominal_analytic_residual": 8.881784197001252e-16,
+          "max_heading_analytic_residual": 0.0,
+          "mean_plan_execution_error": 0.0064121332212697954,
+          "max_plan_execution_error": 0.040358165277874745,
+          "max_nominal_error_during_plan_samples": 0.42597243132995566
+        },
+        "3": {
+          "rows": 402,
+          "prior_plan_samples_audited": 400,
+          "reference_quality_counts": {
+            "2": 2,
+            "1": 400
+          },
+          "max_nominal_analytic_residual": 1.7763568394002505e-15,
+          "max_heading_analytic_residual": 0.0,
+          "mean_plan_execution_error": 0.003688852782409988,
+          "max_plan_execution_error": 0.030310607738476044,
+          "max_nominal_error_during_plan_samples": 0.19999987436054786
+        },
+        "4": {
+          "rows": 402,
+          "prior_plan_samples_audited": 399,
+          "reference_quality_counts": {
+            "2": 2,
+            "1": 400
+          },
+          "max_nominal_analytic_residual": 1.7763568394002505e-15,
+          "max_heading_analytic_residual": 0.0,
+          "mean_plan_execution_error": 0.006214910913897546,
+          "max_plan_execution_error": 0.036872193127096484,
+          "max_nominal_error_during_plan_samples": 0.5304178046488066
+        }
+      },
+      "checks": [
+        "pose/reference same timestamp",
+        "target-minus-actual heading sign",
+        "prior accepted plan trace reconstruction",
+        "no fabricated plan zero",
+        "no nominal/plan alias",
+        "analytic prescribed leader cross-check"
+      ]
+    },
+    "delta": {
+      "passed": true,
+      "delta_limit": true,
+      "normal_commands_checked": 2010,
+      "uncertified_other_statuses": 0,
+      "missing_snapshots": 0,
+      "linked_previous_commands": 2005,
+      "maximum_previous_command_difference": 0.0,
+      "maximum_normal_delta_v": 0.0600000098807602,
+      "maximum_normal_delta_w": 0.3274054833375623,
+      "maximum_nominal_wheel_target_increment": 0.06744181382345617,
+      "errors": [],
+      "interpretation": "Audit recorded normal command increments; fault zeros stay uncertified.\n\nWheel quantities are command targets at nominal dt=.1, L=.16, not measured\nwheel acceleration or a continuous-time/physical safety certificate.\n"
+    }
+  },
+  "capture": {
+    "passed": true,
+    "error": null
+  },
+  "marker_counts": {
+    "messages": 198,
+    "future_contours": 792,
+    "paths": 792
+  },
+  "postcapture_change": "RViz-only masks hide peer_label and raw obstacle labels; actual control and geometry identical, static config checked. Saved screenshot precedes text cleanup.",
+  "new_unit_tests_added": false,
+  "no_new_full_numeric_suite_required_for_display_configuration": true,
+  "controller_and_solver_bytes_unchanged": true,
+  "limitations": [
+    "One finite RViz-on, Gazebo-server-only run, not full Gazebo-GUI/hardware/general stability or hard-real-time guarantee.",
+    "Only selected observer0, peers1-4; future endpoint approx1s and centres path, not whole predicted swept volume.",
+    "Display audit preregistered task window4-39s; outside208 markers not certified as arbitrary shutdown-complete.",
+    "Predicted safety ellipses include ego margin and may overlap; not actual peer body size or guaranteed future intent."
+  ]
+}

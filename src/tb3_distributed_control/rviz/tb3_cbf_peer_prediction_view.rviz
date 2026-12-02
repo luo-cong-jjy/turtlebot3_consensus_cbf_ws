@@ -1017,7 +1017,8 @@ Visualization Manager:
     Name: CBF measured obstacle contours (selected observer)
     Marker Topic: /cbf/geometry/ellipses
     Queue Size: 1
-    Namespaces: {}
+    Namespaces:
+      labels: false
   - Class: rviz/MarkerArray
     Enabled: true
     Name: CBF predicted danger regions (green MPC, amber soft preview)
@@ -1035,7 +1036,7 @@ Visualization Manager:
       peer_safe: false
       peer_future: true
       peer_path: true
-      peer_label: true
+      peer_label: false
   - Class: rviz/MarkerArray
     Enabled: false
     Name: CBF peer envelopes 0
