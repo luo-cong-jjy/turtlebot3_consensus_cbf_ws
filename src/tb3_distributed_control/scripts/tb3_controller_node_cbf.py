@@ -1397,6 +1397,7 @@ class TurtleBot3CBFController:
         self.estimates_pub = rospy.Publisher(geometry_ns+'/estimates',String,queue_size=5)
         self.predictions_pub = rospy.Publisher(geometry_ns+'/predictions',String,queue_size=2)
         self.geometry_debug = bool(get('/cbf/visualization/debug',False))
+        self.peer_layers = bool(get('/cbf/visualization/peer_layers',False))
         selected = int(get('/cbf/visualization/observer',0)) == self.robot_id
         self.display_ellipse_pub = (rospy.Publisher('/cbf/geometry/ellipses',MarkerArray,queue_size=1)
                                     if selected else None)
@@ -1687,13 +1688,21 @@ class TurtleBot3CBFController:
                 contours += [('peer_safe', obs['center'], obs['a']*safe_scale, obs['b']*safe_scale,
                  obs['theta'], color, .35),
                 ('peer_future', obs['prediction_centers'][-1], obs['a']*safe_scale,
-                 obs['b']*safe_scale, obs.get('prediction_angles',[obs['theta']])[-1],color,.25)]
+                 obs['b']*safe_scale, obs.get('prediction_angles',[obs['theta']])[-1],
+                 (.65,.65,.65) if getattr(self,'peer_layers',False) else color,
+                 .45 if getattr(self,'peer_layers',False) else .25)]
+                if getattr(self,'peer_layers',False):
+                    # Body estimate and ego-centre exclusion are different sets.
+                    contours.append(('peer_occupied_future', obs['prediction_centers'][-1],
+                        obs['a'], obs['b'], obs.get('prediction_angles',[obs['theta']])[-1],
+                        (.1,.65,1.), .9))
             if sensed:
                 contours.append(('peer_raw',obs['measured_center'],obs['measured_a'],
                     obs['measured_b'],obs['theta'],(1.,.7,.1),1.))
             for namespace,center,a,b,theta,rgb,alpha in contours:
                 marker = self.geometry_marker(stamp,peer_id,namespace,Marker.LINE_STRIP)
-                marker.scale.x = .018 if namespace == 'peer_raw' else .012
+                marker.scale.x = (.006 if namespace == 'peer_future' and getattr(self,'peer_layers',False)
+                                  else .018 if namespace == 'peer_raw' else .012)
                 marker.color.r,marker.color.g,marker.color.b = rgb
                 marker.color.a = alpha
                 ellipse = Ellipse(float(center[0]),float(center[1]),a,b,theta,0)
