@@ -1,6 +1,6 @@
 <launch>
   <!-- Simulation footprint calibration; hardware requires independent calibration. -->
-  <arg name="peer_radius" default="0.18" />
+  <arg name="peer_radius" default="0.16" />
   <param name="/cbf/visualization/peer_layers" value="true" type="bool" />
   <arg name="spatial_section_candidates" default="true" />
   <param name="/cbf/mpc/spatial_section_candidates" value="$(arg spatial_section_candidates)" type="bool" />

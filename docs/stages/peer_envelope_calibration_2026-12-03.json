@@ -1,0 +1,585 @@
+{
+  "phase": "peer-envelope-calibration-2026-12-03",
+  "parent_commit": "2756d8aa06d2c5907730e833544f631fe57840a3",
+  "actual_frozen_commit": "ee881b25371d74d349bd49eae4961be309a691f2",
+  "unit_checks": 345,
+  "attempts": 11,
+  "completed": 11,
+  "motion_passed": 11,
+  "all_audits_passed": true,
+  "chosen_simulation_peer_radius": 0.16,
+  "old_entry_peer_radius": 0.2,
+  "ego_margin": 0.12,
+  "prediction_horizon_seconds": 1.0,
+  "activation_threshold": 0.22,
+  "formation_radius": 0.4,
+  "leader_speed": 0.12,
+  "controller_changes": [
+    "init_geometry display flag",
+    "publish_peer_geometry layers"
+  ],
+  "effective_peer_safe_set_changes": true,
+  "real_hardware_calibrated": false,
+  "cases": {
+    "V1_r016_aligned211": {
+      "passed": true,
+      "radius": 0.16,
+      "whole_run_robot_width": 1.9803127280356645,
+      "max_instantaneous_width": 1.8393443793874318,
+      "max_lateral_error": 0.5528074571692232,
+      "minimum_rolling_speed": 0.1126110988915443,
+      "max_standstill": 0.0,
+      "fault_stops": 0,
+      "actor_proxy_gap": 0.22631491337225224,
+      "peer_proxy_gap": 0.15041671069299706,
+      "peer_swept_proxy_gap": 0.15041671069299706,
+      "final_pair_error": 0.0029690262984817177,
+      "command_max_ms": 44.76762283593416,
+      "solve_max_ms": 47.82633716240525
+    },
+    "V1_r016_gui211": {
+      "passed": true,
+      "radius": 0.16,
+      "whole_run_robot_width": 1.9517263962448468,
+      "max_instantaneous_width": 1.7609214348483542,
+      "max_lateral_error": 0.5400205390609303,
+      "minimum_rolling_speed": 0.11324499889146922,
+      "max_standstill": 0.0,
+      "fault_stops": 0,
+      "actor_proxy_gap": 0.21863585396384438,
+      "peer_proxy_gap": 0.14877742966578017,
+      "peer_swept_proxy_gap": 0.14877247511083241,
+      "final_pair_error": 0.002927731194415968,
+      "command_max_ms": 37.073570070788264,
+      "solve_max_ms": 43.687761994078755
+    },
+    "V1_r016_head211": {
+      "passed": true,
+      "radius": 0.16,
+      "whole_run_robot_width": 1.7454172849680238,
+      "max_instantaneous_width": 1.7310046165040014,
+      "max_lateral_error": 0.47611168953598887,
+      "minimum_rolling_speed": 0.1045110383981116,
+      "max_standstill": 0.0,
+      "fault_stops": 0,
+      "actor_proxy_gap": 0.20737863119818023,
+      "peer_proxy_gap": 0.18960268606230185,
+      "peer_swept_proxy_gap": 0.18960268606230185,
+      "final_pair_error": 0.0018198850106056071,
+      "command_max_ms": 24.894627975299954,
+      "solve_max_ms": 26.640894822776318
+    },
+    "V1_r016_over211": {
+      "passed": true,
+      "radius": 0.16,
+      "whole_run_robot_width": 1.7442538745259277,
+      "max_instantaneous_width": 1.676708678936511,
+      "max_lateral_error": 0.4763820113344374,
+      "minimum_rolling_speed": 0.1016124372430669,
+      "max_standstill": 0.0,
+      "fault_stops": 0,
+      "actor_proxy_gap": 0.2029854299729737,
+      "peer_proxy_gap": 0.17767622976084047,
+      "peer_swept_proxy_gap": 0.17767622976084047,
+      "final_pair_error": 0.0023029616010945084,
+      "command_max_ms": 20.018749870359898,
+      "solve_max_ms": 22.327489918097854
+    },
+    "V1_r016_seed733": {
+      "passed": true,
+      "radius": 0.16,
+      "whole_run_robot_width": 1.9836644876767602,
+      "max_instantaneous_width": 1.8406229846558837,
+      "max_lateral_error": 0.5543363300842565,
+      "minimum_rolling_speed": 0.10862561685497729,
+      "max_standstill": 0.055999999999997385,
+      "fault_stops": 0,
+      "actor_proxy_gap": 0.22586528186934318,
+      "peer_proxy_gap": 0.14809521810075998,
+      "peer_swept_proxy_gap": 0.14809521810075998,
+      "final_pair_error": 0.002732122458834594,
+      "command_max_ms": 44.22969208098948,
+      "solve_max_ms": 49.859503051266074
+    },
+    "V1_r018_aligned211": {
+      "passed": true,
+      "radius": 0.18,
+      "whole_run_robot_width": 1.9689074317869553,
+      "max_instantaneous_width": 1.796911143663664,
+      "max_lateral_error": 0.5403666854646079,
+      "minimum_rolling_speed": 0.10228699619097326,
+      "max_standstill": 0.0,
+      "fault_stops": 0,
+      "actor_proxy_gap": 0.22654384958179652,
+      "peer_proxy_gap": 0.14908164517706335,
+      "peer_swept_proxy_gap": 0.14907726606825794,
+      "final_pair_error": 0.0025673775024923464,
+      "command_max_ms": 23.498120019212365,
+      "solve_max_ms": 29.265252873301506
+    },
+    "V1_r018_gui211": {
+      "passed": true,
+      "radius": 0.18,
+      "whole_run_robot_width": 1.9592861489886044,
+      "max_instantaneous_width": 1.8153601099384697,
+      "max_lateral_error": 0.5353397881536854,
+      "minimum_rolling_speed": 0.11302983840232672,
+      "max_standstill": 0.0,
+      "fault_stops": 0,
+      "actor_proxy_gap": 0.2200524098507392,
+      "peer_proxy_gap": 0.15197183397433378,
+      "peer_swept_proxy_gap": 0.15197183397433378,
+      "final_pair_error": 0.0011778782191946787,
+      "command_max_ms": 29.816220980137587,
+      "solve_max_ms": 34.47289112955332
+    },
+    "V1_r018_head211": {
+      "passed": true,
+      "radius": 0.18,
+      "whole_run_robot_width": 1.7474230696314512,
+      "max_instantaneous_width": 1.7259802232995483,
+      "max_lateral_error": 0.47450043932911473,
+      "minimum_rolling_speed": 0.10548425495265967,
+      "max_standstill": 0.0,
+      "fault_stops": 0,
+      "actor_proxy_gap": 0.20884246052798927,
+      "peer_proxy_gap": 0.18178719451121056,
+      "peer_swept_proxy_gap": 0.18178719451121056,
+      "final_pair_error": 0.0015971749902145237,
+      "command_max_ms": 39.155219215899706,
+      "solve_max_ms": 58.63129207864404
+    },
+    "V1_r018_over211": {
+      "passed": true,
+      "radius": 0.18,
+      "whole_run_robot_width": 2.101409273590866,
+      "max_instantaneous_width": 1.9854448549865455,
+      "max_lateral_error": 0.544641332756737,
+      "minimum_rolling_speed": 0.08279093147286476,
+      "max_standstill": 0.0,
+      "fault_stops": 0,
+      "actor_proxy_gap": 0.1962539286857855,
+      "peer_proxy_gap": 0.16995150867580772,
+      "peer_swept_proxy_gap": 0.16995150867580772,
+      "final_pair_error": 0.002577709853579758,
+      "command_max_ms": 25.75883106328547,
+      "solve_max_ms": 27.21014292910695
+    },
+    "V1_r018_seed733": {
+      "passed": true,
+      "radius": 0.18,
+      "whole_run_robot_width": 2.0155105243594633,
+      "max_instantaneous_width": 1.8096686110312914,
+      "max_lateral_error": 0.5558794670539438,
+      "minimum_rolling_speed": 0.10212949311584274,
+      "max_standstill": 0.0,
+      "fault_stops": 0,
+      "actor_proxy_gap": 0.2273370733480607,
+      "peer_proxy_gap": 0.1583309922796175,
+      "peer_swept_proxy_gap": 0.1583309922796175,
+      "final_pair_error": 0.0032489366600102127,
+      "command_max_ms": 64.7245419677347,
+      "solve_max_ms": 81.4742729999125
+    },
+    "V1_r020_aligned211": {
+      "passed": true,
+      "radius": 0.2,
+      "whole_run_robot_width": 2.0776353721405476,
+      "max_instantaneous_width": 1.9083919491425905,
+      "max_lateral_error": 0.5503294759010788,
+      "minimum_rolling_speed": 0.10653235075144041,
+      "max_standstill": 0.0,
+      "fault_stops": 0,
+      "actor_proxy_gap": 0.2045268676105939,
+      "peer_proxy_gap": 0.13964057333629226,
+      "peer_swept_proxy_gap": 0.13964057333629226,
+      "final_pair_error": 0.003377116151644212,
+      "command_max_ms": 42.61882696300745,
+      "solve_max_ms": 54.82550500892103
+    }
+  },
+  "adopted_first_step_checks": 22087,
+  "full_current_checks": 22028,
+  "first_step_only_checks": 59,
+  "linked_worker_inputs": 22032,
+  "external_display_checks": 97068,
+  "peer_display_counts": {
+    "peer_future": 7636,
+    "peer_occupied_future": 7636,
+    "peer_path": 7636
+  },
+  "maximum_peer_display_difference": 0.0,
+  "peer_envelopes": 88348,
+  "floor_dominated_peer_envelopes": 88348,
+  "observer_replays": 55,
+  "scan_replay_checks": 19392,
+  "control_replay_checks": 18407,
+  "worker_clean_exit_count": 55,
+  "geometry_model": {
+    "parameter_sha256": "821d4bc11a90aa8070bef13e3265e8586c55201c9e03522340667206fcfa9bb5",
+    "robots": {
+      "0": {
+        "radial_upper_bound": 0.12370933675353693,
+        "links": [
+          {
+            "link": "base_link",
+            "radial_upper_bound": 0.12370933675353693,
+            "xy_min": [
+              -0.10200000000000001,
+              -0.07
+            ],
+            "xy_max": [
+              0.038000000000000006,
+              0.07
+            ]
+          },
+          {
+            "link": "wheel_left_link",
+            "radial_upper_bound": 0.09497166009161492,
+            "xy_min": [
+              -0.033050621366000225,
+              0.07092310270615906
+            ],
+            "xy_max": [
+              0.033050621366000225,
+              0.08907689729384094
+            ]
+          },
+          {
+            "link": "wheel_right_link",
+            "radial_upper_bound": 0.09497166009161492,
+            "xy_min": [
+              -0.033050621366000225,
+              -0.08907689729384094
+            ],
+            "xy_max": [
+              0.033050621366000225,
+              -0.07092310270615906
+            ]
+          },
+          {
+            "link": "caster_back_link",
+            "radial_upper_bound": 0.0965198816393773,
+            "xy_min": [
+              -0.096,
+              -0.010002783972805912
+            ],
+            "xy_max": [
+              -0.066,
+              0.01000437662622738
+            ]
+          },
+          {
+            "link": "base_scan",
+            "radial_upper_bound": 0.07208436894333371,
+            "xy_min": [
+              -0.07208436894333371,
+              -0.05508436894333371
+            ],
+            "xy_max": [
+              0.03808436894333371,
+              0.05508436894333371
+            ]
+          }
+        ]
+      },
+      "1": {
+        "radial_upper_bound": 0.12370933675353693,
+        "links": [
+          {
+            "link": "base_link",
+            "radial_upper_bound": 0.12370933675353693,
+            "xy_min": [
+              -0.10200000000000001,
+              -0.07
+            ],
+            "xy_max": [
+              0.038000000000000006,
+              0.07
+            ]
+          },
+          {
+            "link": "wheel_left_link",
+            "radial_upper_bound": 0.09497166009161492,
+            "xy_min": [
+              -0.033050621366000225,
+              0.07092310270615906
+            ],
+            "xy_max": [
+              0.033050621366000225,
+              0.08907689729384094
+            ]
+          },
+          {
+            "link": "wheel_right_link",
+            "radial_upper_bound": 0.09497166009161492,
+            "xy_min": [
+              -0.033050621366000225,
+              -0.08907689729384094
+            ],
+            "xy_max": [
+              0.033050621366000225,
+              -0.07092310270615906
+            ]
+          },
+          {
+            "link": "caster_back_link",
+            "radial_upper_bound": 0.0965198816393773,
+            "xy_min": [
+              -0.096,
+              -0.010002783972805912
+            ],
+            "xy_max": [
+              -0.066,
+              0.01000437662622738
+            ]
+          },
+          {
+            "link": "base_scan",
+            "radial_upper_bound": 0.07208436894333371,
+            "xy_min": [
+              -0.07208436894333371,
+              -0.05508436894333371
+            ],
+            "xy_max": [
+              0.03808436894333371,
+              0.05508436894333371
+            ]
+          }
+        ]
+      },
+      "2": {
+        "radial_upper_bound": 0.12370933675353693,
+        "links": [
+          {
+            "link": "base_link",
+            "radial_upper_bound": 0.12370933675353693,
+            "xy_min": [
+              -0.10200000000000001,
+              -0.07
+            ],
+            "xy_max": [
+              0.038000000000000006,
+              0.07
+            ]
+          },
+          {
+            "link": "wheel_left_link",
+            "radial_upper_bound": 0.09497166009161492,
+            "xy_min": [
+              -0.033050621366000225,
+              0.07092310270615906
+            ],
+            "xy_max": [
+              0.033050621366000225,
+              0.08907689729384094
+            ]
+          },
+          {
+            "link": "wheel_right_link",
+            "radial_upper_bound": 0.09497166009161492,
+            "xy_min": [
+              -0.033050621366000225,
+              -0.08907689729384094
+            ],
+            "xy_max": [
+              0.033050621366000225,
+              -0.07092310270615906
+            ]
+          },
+          {
+            "link": "caster_back_link",
+            "radial_upper_bound": 0.0965198816393773,
+            "xy_min": [
+              -0.096,
+              -0.010002783972805912
+            ],
+            "xy_max": [
+              -0.066,
+              0.01000437662622738
+            ]
+          },
+          {
+            "link": "base_scan",
+            "radial_upper_bound": 0.07208436894333371,
+            "xy_min": [
+              -0.07208436894333371,
+              -0.05508436894333371
+            ],
+            "xy_max": [
+              0.03808436894333371,
+              0.05508436894333371
+            ]
+          }
+        ]
+      },
+      "3": {
+        "radial_upper_bound": 0.12370933675353693,
+        "links": [
+          {
+            "link": "base_link",
+            "radial_upper_bound": 0.12370933675353693,
+            "xy_min": [
+              -0.10200000000000001,
+              -0.07
+            ],
+            "xy_max": [
+              0.038000000000000006,
+              0.07
+            ]
+          },
+          {
+            "link": "wheel_left_link",
+            "radial_upper_bound": 0.09497166009161492,
+            "xy_min": [
+              -0.033050621366000225,
+              0.07092310270615906
+            ],
+            "xy_max": [
+              0.033050621366000225,
+              0.08907689729384094
+            ]
+          },
+          {
+            "link": "wheel_right_link",
+            "radial_upper_bound": 0.09497166009161492,
+            "xy_min": [
+              -0.033050621366000225,
+              -0.08907689729384094
+            ],
+            "xy_max": [
+              0.033050621366000225,
+              -0.07092310270615906
+            ]
+          },
+          {
+            "link": "caster_back_link",
+            "radial_upper_bound": 0.0965198816393773,
+            "xy_min": [
+              -0.096,
+              -0.010002783972805912
+            ],
+            "xy_max": [
+              -0.066,
+              0.01000437662622738
+            ]
+          },
+          {
+            "link": "base_scan",
+            "radial_upper_bound": 0.07208436894333371,
+            "xy_min": [
+              -0.07208436894333371,
+              -0.05508436894333371
+            ],
+            "xy_max": [
+              0.03808436894333371,
+              0.05508436894333371
+            ]
+          }
+        ]
+      },
+      "4": {
+        "radial_upper_bound": 0.12370933675353693,
+        "links": [
+          {
+            "link": "base_link",
+            "radial_upper_bound": 0.12370933675353693,
+            "xy_min": [
+              -0.10200000000000001,
+              -0.07
+            ],
+            "xy_max": [
+              0.038000000000000006,
+              0.07
+            ]
+          },
+          {
+            "link": "wheel_left_link",
+            "radial_upper_bound": 0.09497166009161492,
+            "xy_min": [
+              -0.033050621366000225,
+              0.07092310270615906
+            ],
+            "xy_max": [
+              0.033050621366000225,
+              0.08907689729384094
+            ]
+          },
+          {
+            "link": "wheel_right_link",
+            "radial_upper_bound": 0.09497166009161492,
+            "xy_min": [
+              -0.033050621366000225,
+              -0.08907689729384094
+            ],
+            "xy_max": [
+              0.033050621366000225,
+              -0.07092310270615906
+            ]
+          },
+          {
+            "link": "caster_back_link",
+            "radial_upper_bound": 0.0965198816393773,
+            "xy_min": [
+              -0.096,
+              -0.010002783972805912
+            ],
+            "xy_max": [
+              -0.066,
+              0.01000437662622738
+            ]
+          },
+          {
+            "link": "base_scan",
+            "radial_upper_bound": 0.07208436894333371,
+            "xy_min": [
+              -0.07208436894333371,
+              -0.05508436894333371
+            ],
+            "xy_max": [
+              0.03808436894333371,
+              0.05508436894333371
+            ]
+          }
+        ]
+      }
+    },
+    "maximum_model_radius": 0.12370933675353693,
+    "model_allowance": {
+      "0.2": 0.07629066324646308,
+      "0.18": 0.05629066324646306,
+      "0.16": 0.03629066324646307
+    },
+    "body_proxy_contains_model": true,
+    "scope": "Expanded Gazebo URDF collision shapes at zero joints. Burger wheel rotation preserves its cylinder. Not real attachments, calibration or localisation uncertainty."
+  },
+  "physical_circle_diagnostic": {
+    "diagnostic": "Offline counterexamples: scan-time target circle vs recorded model envelope.\n\nNeeds independently labelled observer replay files. A positive boundary excess\nis a sampled counterexample; passing samples alone does not prove containment.\nNo truth or radius is supplied to a controller by this utility.\n",
+    "applicable": true,
+    "evaluated_attempts": [
+      "V1_r016_aligned211",
+      "V1_r016_gui211",
+      "V1_r016_head211",
+      "V1_r016_over211",
+      "V1_r016_seed733",
+      "V1_r018_aligned211",
+      "V1_r018_gui211",
+      "V1_r018_head211",
+      "V1_r018_over211",
+      "V1_r018_seed733",
+      "V1_r020_aligned211"
+    ],
+    "labelled_observer_replays": 55,
+    "labelled_frames_checked": 15798,
+    "excluded_incomplete_attempts": [],
+    "candidate_uncovered_frames": 0,
+    "confirmed_outside_samples": 0,
+    "confirmed_expanded_outside_samples": 0
+  },
+  "interpretation": "11 finite trials across three radius configurations, not one algorithm statistical success rate. 733 is reused development data. Blue is estimated peer occupied envelope, grey is ego-centre exclusion boundary. Prior changes effective hard peer geometry, other mathematical core unchanged. No real-hardware calibration, continuous physical safety proof or offsite raw-data backup claimed.",
+  "maximum_standstill_seconds": 0.055999999999997385,
+  "fault_stops": 0,
+  "minimum_rolling_speed": 0.08279093147286476,
+  "selected_radius_minimum_rolling_speed": 0.1016124372430669,
+  "maximum_command_wall_ms": 64.7245419677347
+}

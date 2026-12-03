@@ -26,3 +26,6 @@
 
 - `experiment/progress-reference-v3-2026-11-02`：f18442d 冻结 V3、18 次试验和负净距重复，源码另存。
 - `experiment/progress-reference-2026-11-02`：无效参考撤销修正、两批34次试验与全部开发记录。89项检查；默认关闭，[结果与局限](progress_reference_research_notes_2026-11-02.md)。
+
+
+- 2026-12-03：[邻机包络分层与仿真尺寸校准](../peer_envelope_calibration_2026-12-03.md)，聚合见 `peer_envelope_calibration_2026-12-03.json`；新入口.16，旧.20保留，运行ee881b2，11次多档有限测试通过，非实物标定。
