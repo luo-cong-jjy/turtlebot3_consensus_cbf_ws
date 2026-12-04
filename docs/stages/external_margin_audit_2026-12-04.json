@@ -1,0 +1,1451 @@
+{
+  "phase": "external-margin-audit-2026-12-04",
+  "parent": "aaf18304b0b32760541b9877cdd5c699bca11d80",
+  "new_closed_loop_runs": 0,
+  "production_changed": false,
+  "observers": 15,
+  "recorded_replay_checks": 10681,
+  "maximum_radius_accounting_residual": 1.1102230246251565e-16,
+  "decomposition_rows": 18320,
+  "return_while_cohort_hold": 279,
+  "return_after_local_duration": 229,
+  "reports": {
+    "aligned_tb3_0": {
+      "passed": true,
+      "observer": "tb3_0",
+      "configured_replay_checks": 325,
+      "control_replay_checks": 317,
+      "maximum_residual": 1.1102230246251565e-16,
+      "summary": {
+        "0": {
+          "raw_b": {
+            "min": 0.1539049284934167,
+            "median": 0.18663893362656614,
+            "max": 0.24766021748108172
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.00633412954467634,
+            "max": 0.03641285320752577
+          },
+          "position_inflation": {
+            "min": 0.014902071281520175,
+            "median": 0.017586073505370198,
+            "max": 0.036144494703197465
+          },
+          "shape_inflation": {
+            "min": 0.02593026346152537,
+            "median": 0.02698844614107791,
+            "max": 0.033546219357055464
+          },
+          "reaction_margin": {
+            "min": 0.05240197997807754,
+            "median": 0.05765103908292416,
+            "max": 0.06120793265356825
+          },
+          "occupied_b": {
+            "min": 0.27505403386380683,
+            "median": 0.2941671652311095,
+            "max": 0.36074128139575873
+          },
+          "exclusion_b": {
+            "min": 0.39505403386380683,
+            "median": 0.41416716523110947,
+            "max": 0.4807412813957587
+          }
+        },
+        "10": {
+          "raw_b": {
+            "min": 0.1539049284934167,
+            "median": 0.18663893362656614,
+            "max": 0.24766021748108172
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.00633412954467634,
+            "max": 0.03641285320752577
+          },
+          "position_inflation": {
+            "min": 0.049146568832894186,
+            "median": 0.05184825171090993,
+            "max": 0.07312869859601563
+          },
+          "shape_inflation": {
+            "min": 0.0373413786995622,
+            "median": 0.038083805292985475,
+            "max": 0.042980796097230246
+          },
+          "reaction_margin": {
+            "min": 0.05240197997807754,
+            "median": 0.05765103908292416,
+            "max": 0.06120793265356825
+          },
+          "occupied_b": {
+            "min": 0.3206372069549846,
+            "median": 0.3396591216819657,
+            "max": 0.4060552025627086
+          },
+          "exclusion_b": {
+            "min": 0.4406372069549846,
+            "median": 0.4596591216819657,
+            "max": 0.5260552025627085
+          }
+        }
+      },
+      "phase_counts": {
+        "activation_inactive": 267,
+        "side_shift_hold": 55,
+        "return": 77,
+        "returned_to_timed_path": 1
+      },
+      "scope": "Offline layer accounting using actual forecast return locals and saved inputs.\n\nNo controller patch, truth input, covariance change or counterfactual motion.\nThe additive accounting is for the minor-axis radial barrier, not an ellipse\nMinkowski sum or probabilistic safety certificate. Runs single-threaded only.\n",
+      "coordination_counts": {
+        "local_return": 77,
+        "cohort_hold": 39,
+        "return_while_cohort_hold": 39,
+        "local_return_candidates_qualified": 77,
+        "cohort_return": 38,
+        "local_return_duration_elapsed": 32
+      }
+    },
+    "aligned_tb3_1": {
+      "passed": true,
+      "observer": "tb3_1",
+      "configured_replay_checks": 311,
+      "control_replay_checks": 294,
+      "maximum_residual": 1.1102230246251565e-16,
+      "summary": {
+        "0": {
+          "raw_b": {
+            "min": 0.12887785838884216,
+            "median": 0.18260472411191642,
+            "max": 0.21398278896762044
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.0072116118595556,
+            "max": 0.05193222941737402
+          },
+          "position_inflation": {
+            "min": 0.014884327984422074,
+            "median": 0.017853930603575666,
+            "max": 0.035472281455884644
+          },
+          "shape_inflation": {
+            "min": 0.025935823389534634,
+            "median": 0.02711763131460988,
+            "max": 0.0743080141687084
+          },
+          "reaction_margin": {
+            "min": 0.02,
+            "median": 0.05745758643946983,
+            "max": 0.06128001673108083
+          },
+          "occupied_b": {
+            "min": 0.2704608914605613,
+            "median": 0.293461647593529,
+            "max": 0.3466484146453081
+          },
+          "exclusion_b": {
+            "min": 0.3904608914605613,
+            "median": 0.413461647593529,
+            "max": 0.4666484146453081
+          }
+        },
+        "10": {
+          "raw_b": {
+            "min": 0.12887785838884216,
+            "median": 0.18260472411191642,
+            "max": 0.21398278896762044
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.0072116118595556,
+            "max": 0.05193222941737402
+          },
+          "position_inflation": {
+            "min": 0.04913230059964682,
+            "median": 0.05224560059126034,
+            "max": 0.1663124000280819
+          },
+          "shape_inflation": {
+            "min": 0.037345239788936044,
+            "median": 0.0381754623826083,
+            "max": 0.0790169663407611
+          },
+          "reaction_margin": {
+            "min": 0.02,
+            "median": 0.05745758643946983,
+            "max": 0.06128001673108083
+          },
+          "occupied_b": {
+            "min": 0.31586006519450044,
+            "median": 0.33966517762349646,
+            "max": 0.4620930563081267
+          },
+          "exclusion_b": {
+            "min": 0.43586006519450043,
+            "median": 0.45966517762349646,
+            "max": 0.5820930563081267
+          }
+        }
+      },
+      "phase_counts": {
+        "activation_inactive": 400
+      },
+      "scope": "Offline layer accounting using actual forecast return locals and saved inputs.\n\nNo controller patch, truth input, covariance change or counterfactual motion.\nThe additive accounting is for the minor-axis radial barrier, not an ellipse\nMinkowski sum or probabilistic safety certificate. Runs single-threaded only.\n",
+      "coordination_counts": {}
+    },
+    "aligned_tb3_2": {
+      "passed": true,
+      "observer": "tb3_2",
+      "configured_replay_checks": 296,
+      "control_replay_checks": 295,
+      "maximum_residual": 1.1102230246251565e-16,
+      "summary": {
+        "0": {
+          "raw_b": {
+            "min": 0.13390310434005817,
+            "median": 0.18417200274707402,
+            "max": 0.22902934892174887
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.0065034653284059,
+            "max": 0.05071073108363364
+          },
+          "position_inflation": {
+            "min": 0.01492122860664731,
+            "median": 0.017676076490498755,
+            "max": 0.03610944902321456
+          },
+          "shape_inflation": {
+            "min": 0.025924011401533543,
+            "median": 0.027056285767209726,
+            "max": 0.07428371941210919
+          },
+          "reaction_margin": {
+            "min": 0.02,
+            "median": 0.05755925295166661,
+            "max": 0.060836547420823145
+          },
+          "occupied_b": {
+            "min": 0.2713406894259524,
+            "median": 0.292879557936413,
+            "max": 0.34487929088949465
+          },
+          "exclusion_b": {
+            "min": 0.3913406894259524,
+            "median": 0.412879557936413,
+            "max": 0.46487929088949465
+          }
+        },
+        "10": {
+          "raw_b": {
+            "min": 0.13390310434005817,
+            "median": 0.18417200274707402,
+            "max": 0.22902934892174887
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.0065034653284059,
+            "max": 0.05071073108363364
+          },
+          "position_inflation": {
+            "min": 0.04914841707166708,
+            "median": 0.052040627300934006,
+            "max": 0.16556354811854207
+          },
+          "shape_inflation": {
+            "min": 0.03733703747148187,
+            "median": 0.03813191051490753,
+            "max": 0.07899411984253621
+          },
+          "reaction_margin": {
+            "min": 0.02,
+            "median": 0.05755925295166661,
+            "max": 0.060836547420823145
+          },
+          "occupied_b": {
+            "min": 0.3164836356239256,
+            "median": 0.33909341677146465,
+            "max": 0.4358092587782099
+          },
+          "exclusion_b": {
+            "min": 0.4364836356239256,
+            "median": 0.45909341677146465,
+            "max": 0.55580925877821
+          }
+        }
+      },
+      "phase_counts": {
+        "activation_inactive": 400
+      },
+      "scope": "Offline layer accounting using actual forecast return locals and saved inputs.\n\nNo controller patch, truth input, covariance change or counterfactual motion.\nThe additive accounting is for the minor-axis radial barrier, not an ellipse\nMinkowski sum or probabilistic safety certificate. Runs single-threaded only.\n",
+      "coordination_counts": {}
+    },
+    "aligned_tb3_3": {
+      "passed": true,
+      "observer": "tb3_3",
+      "configured_replay_checks": 361,
+      "control_replay_checks": 351,
+      "maximum_residual": 1.1102230246251565e-16,
+      "summary": {
+        "0": {
+          "raw_b": {
+            "min": 0.16686956292304525,
+            "median": 0.18642860445808698,
+            "max": 0.21928742352471148
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.006279630949878295,
+            "max": 0.029683464668113974
+          },
+          "position_inflation": {
+            "min": 0.014898373746907513,
+            "median": 0.017562107529294897,
+            "max": 0.035758991389832434
+          },
+          "shape_inflation": {
+            "min": 0.02590530324948379,
+            "median": 0.027030839716800016,
+            "max": 0.07436143469364324
+          },
+          "reaction_margin": {
+            "min": 0.02,
+            "median": 0.05768118713840789,
+            "max": 0.06250679961535804
+          },
+          "occupied_b": {
+            "min": 0.2723458020030492,
+            "median": 0.2948942440289199,
+            "max": 0.34262220894433243
+          },
+          "exclusion_b": {
+            "min": 0.3923458020030492,
+            "median": 0.4148942440289199,
+            "max": 0.4626222089443324
+          }
+        },
+        "10": {
+          "raw_b": {
+            "min": 0.16686956292304525,
+            "median": 0.18642860445808698,
+            "max": 0.21928742352471148
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.006279630949878295,
+            "max": 0.029683464668113974
+          },
+          "position_inflation": {
+            "min": 0.049131008811242174,
+            "median": 0.051885192710816666,
+            "max": 0.16795994303881145
+          },
+          "shape_inflation": {
+            "min": 0.03732405037569898,
+            "median": 0.038113859628688004,
+            "max": 0.07906720539956481
+          },
+          "reaction_margin": {
+            "min": 0.02,
+            "median": 0.05768118713840789,
+            "max": 0.06250679961535804
+          },
+          "occupied_b": {
+            "min": 0.3177999886851914,
+            "median": 0.34097785387773244,
+            "max": 0.44089419477783
+          },
+          "exclusion_b": {
+            "min": 0.4377999886851914,
+            "median": 0.46097785387773244,
+            "max": 0.56089419477783
+          }
+        }
+      },
+      "phase_counts": {
+        "activation_inactive": 307,
+        "side_shift_hold": 47,
+        "return": 45,
+        "returned_to_timed_path": 1
+      },
+      "scope": "Offline layer accounting using actual forecast return locals and saved inputs.\n\nNo controller patch, truth input, covariance change or counterfactual motion.\nThe additive accounting is for the minor-axis radial barrier, not an ellipse\nMinkowski sum or probabilistic safety certificate. Runs single-threaded only.\n",
+      "coordination_counts": {
+        "local_return": 45,
+        "cohort_none": 45,
+        "local_return_candidates_qualified": 45
+      }
+    },
+    "aligned_tb3_4": {
+      "passed": true,
+      "observer": "tb3_4",
+      "configured_replay_checks": 355,
+      "control_replay_checks": 339,
+      "maximum_residual": 1.1102230246251565e-16,
+      "summary": {
+        "0": {
+          "raw_b": {
+            "min": 0.16372465783462614,
+            "median": 0.18781311036970294,
+            "max": 0.24388918438397114
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.006093194823830944,
+            "max": 0.03174377918070442
+          },
+          "position_inflation": {
+            "min": 0.014892935567761572,
+            "median": 0.017441216005863784,
+            "max": 0.03494724256959536
+          },
+          "shape_inflation": {
+            "min": 0.025894906910101496,
+            "median": 0.026978530235319514,
+            "max": 0.03329532380948006
+          },
+          "reaction_margin": {
+            "min": 0.05434539439023031,
+            "median": 0.057662045739051856,
+            "max": 0.06251106840658818
+          },
+          "occupied_b": {
+            "min": 0.27766129393488886,
+            "median": 0.29498486524014117,
+            "max": 0.3492338152362142
+          },
+          "exclusion_b": {
+            "min": 0.39766129393488886,
+            "median": 0.41498486524014117,
+            "max": 0.4692338152362142
+          }
+        },
+        "10": {
+          "raw_b": {
+            "min": 0.16372465783462614,
+            "median": 0.18781311036970294,
+            "max": 0.24388918438397114
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.006093194823830944,
+            "max": 0.03174377918070442
+          },
+          "position_inflation": {
+            "min": 0.04913107049477261,
+            "median": 0.05173767030440368,
+            "max": 0.07172376299983324
+          },
+          "shape_inflation": {
+            "min": 0.037316835394803,
+            "median": 0.03807677892966608,
+            "max": 0.042785261335863425
+          },
+          "reaction_margin": {
+            "min": 0.05434539439023031,
+            "median": 0.057662045739051856,
+            "max": 0.06251106840658818
+          },
+          "occupied_b": {
+            "min": 0.32324685348752064,
+            "median": 0.34037644764375463,
+            "max": 0.3948927006862242
+          },
+          "exclusion_b": {
+            "min": 0.44324685348752063,
+            "median": 0.4603764476437546,
+            "max": 0.5148927006862242
+          }
+        }
+      },
+      "phase_counts": {
+        "activation_inactive": 286,
+        "side_shift_hold": 75,
+        "return": 38,
+        "returned_to_timed_path": 1
+      },
+      "scope": "Offline layer accounting using actual forecast return locals and saved inputs.\n\nNo controller patch, truth input, covariance change or counterfactual motion.\nThe additive accounting is for the minor-axis radial barrier, not an ellipse\nMinkowski sum or probabilistic safety certificate. Runs single-threaded only.\n",
+      "coordination_counts": {
+        "local_return": 38,
+        "cohort_none": 38,
+        "local_return_candidates_qualified": 38,
+        "local_return_duration_elapsed": 7
+      }
+    },
+    "head_tb3_0": {
+      "passed": true,
+      "observer": "tb3_0",
+      "configured_replay_checks": 377,
+      "control_replay_checks": 340,
+      "maximum_residual": 1.1102230246251565e-16,
+      "summary": {
+        "0": {
+          "raw_b": {
+            "min": 0.1668942902941984,
+            "median": 0.1868551068283069,
+            "max": 0.22052031237921274
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.005857306325387446,
+            "max": 0.03861107009039452
+          },
+          "position_inflation": {
+            "min": 0.01489328535767303,
+            "median": 0.01753519981077395,
+            "max": 0.036480632661880986
+          },
+          "shape_inflation": {
+            "min": 0.02591615275566967,
+            "median": 0.02700701382705552,
+            "max": 0.03359383965454152
+          },
+          "reaction_margin": {
+            "min": 0.034424748927635106,
+            "median": 0.040842614578386144,
+            "max": 0.04626028358284705
+          },
+          "occupied_b": {
+            "min": 0.26001424055349337,
+            "median": 0.277938682010173,
+            "max": 0.3403085535212207
+          },
+          "exclusion_b": {
+            "min": 0.38001424055349337,
+            "median": 0.397938682010173,
+            "max": 0.4603085535212207
+          }
+        },
+        "10": {
+          "raw_b": {
+            "min": 0.1668942902941984,
+            "median": 0.1868551068283069,
+            "max": 0.22052031237921274
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.005857306325387446,
+            "max": 0.03861107009039452
+          },
+          "position_inflation": {
+            "min": 0.04912964800347865,
+            "median": 0.05180913293970395,
+            "max": 0.07347918907220957
+          },
+          "shape_inflation": {
+            "min": 0.03733158145130212,
+            "median": 0.03809696570403958,
+            "max": 0.04301797371721553
+          },
+          "reaction_margin": {
+            "min": 0.034424748927635106,
+            "median": 0.040842614578386144,
+            "max": 0.04626028358284705
+          },
+          "occupied_b": {
+            "min": 0.3055408575647966,
+            "median": 0.3233365209118354,
+            "max": 0.3856998343125989
+          },
+          "exclusion_b": {
+            "min": 0.4255408575647966,
+            "median": 0.4433365209118354,
+            "max": 0.5056998343125989
+          }
+        }
+      },
+      "phase_counts": {
+        "activation_inactive": 299,
+        "side_shift_hold": 65,
+        "return": 36,
+        "returned_to_timed_path": 1
+      },
+      "scope": "Offline layer accounting using actual forecast return locals and saved inputs.\n\nNo controller patch, truth input, covariance change or counterfactual motion.\nThe additive accounting is for the minor-axis radial barrier, not an ellipse\nMinkowski sum or probabilistic safety certificate. Runs single-threaded only.\n",
+      "coordination_counts": {
+        "local_return": 36,
+        "cohort_none": 36,
+        "local_return_candidates_qualified": 36,
+        "local_return_duration_elapsed": 5
+      }
+    },
+    "head_tb3_1": {
+      "passed": true,
+      "observer": "tb3_1",
+      "configured_replay_checks": 368,
+      "control_replay_checks": 343,
+      "maximum_residual": 1.1102230246251565e-16,
+      "summary": {
+        "0": {
+          "raw_b": {
+            "min": 0.1570629153666723,
+            "median": 0.18254559784435792,
+            "max": 0.2134098343179982
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.0060120280257267705,
+            "max": 0.024084733156606863
+          },
+          "position_inflation": {
+            "min": 0.014869073481125678,
+            "median": 0.0176532031844311,
+            "max": 0.05131717316821718
+          },
+          "shape_inflation": {
+            "min": 0.02592606977693354,
+            "median": 0.027092369902105784,
+            "max": 0.07529735034977637
+          },
+          "reaction_margin": {
+            "min": 0.02,
+            "median": 0.04099557813214583,
+            "max": 0.04473246655754901
+          },
+          "occupied_b": {
+            "min": 0.2537707855501637,
+            "median": 0.2753679096824824,
+            "max": 0.3250579775875983
+          },
+          "exclusion_b": {
+            "min": 0.3737707855501637,
+            "median": 0.3953679096824824,
+            "max": 0.4450579775875983
+          }
+        },
+        "10": {
+          "raw_b": {
+            "min": 0.1570629153666723,
+            "median": 0.18254559784435792,
+            "max": 0.2134098343179982
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.0060120280257267705,
+            "max": 0.024084733156606863
+          },
+          "position_inflation": {
+            "min": 0.04910764884026601,
+            "median": 0.05197450462593932,
+            "max": 0.197129066060733
+          },
+          "shape_inflation": {
+            "min": 0.03733846668086983,
+            "median": 0.0381575222860293,
+            "max": 0.0799480516941906
+          },
+          "reaction_margin": {
+            "min": 0.02,
+            "median": 0.04099557813214583,
+            "max": 0.04473246655754901
+          },
+          "occupied_b": {
+            "min": 0.2993745636238713,
+            "median": 0.32087760783652375,
+            "max": 0.4682593236902895
+          },
+          "exclusion_b": {
+            "min": 0.4193745636238713,
+            "median": 0.44087760783652374,
+            "max": 0.5882593236902895
+          }
+        }
+      },
+      "phase_counts": {
+        "activation_inactive": 279,
+        "side_shift_hold": 51,
+        "return": 70
+      },
+      "scope": "Offline layer accounting using actual forecast return locals and saved inputs.\n\nNo controller patch, truth input, covariance change or counterfactual motion.\nThe additive accounting is for the minor-axis radial barrier, not an ellipse\nMinkowski sum or probabilistic safety certificate. Runs single-threaded only.\n",
+      "coordination_counts": {
+        "local_return": 70,
+        "cohort_hold": 29,
+        "return_while_cohort_hold": 29,
+        "local_return_candidates_qualified": 70,
+        "cohort_return": 41,
+        "local_return_duration_elapsed": 32
+      }
+    },
+    "head_tb3_2": {
+      "passed": true,
+      "observer": "tb3_2",
+      "configured_replay_checks": 400,
+      "control_replay_checks": 380,
+      "maximum_residual": 1.1102230246251565e-16,
+      "summary": {
+        "0": {
+          "raw_b": {
+            "min": 0.15540629660271663,
+            "median": 0.1860998786684211,
+            "max": 0.2235862139704024
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.005849787921513722,
+            "max": 0.030800519993847225
+          },
+          "position_inflation": {
+            "min": 0.015174253223859563,
+            "median": 0.017734789843355032,
+            "max": 0.03561199221619531
+          },
+          "shape_inflation": {
+            "min": 0.026078700103562804,
+            "median": 0.02708970240454129,
+            "max": 0.03340887939121284
+          },
+          "reaction_margin": {
+            "min": 0.037580685149410535,
+            "median": 0.04095616344885218,
+            "max": 0.04553137012564426
+          },
+          "occupied_b": {
+            "min": 0.2603124679006995,
+            "median": 0.2764603367613071,
+            "max": 0.3403790793521511
+          },
+          "exclusion_b": {
+            "min": 0.3803124679006995,
+            "median": 0.3964603367613071,
+            "max": 0.4603790793521511
+          }
+        },
+        "10": {
+          "raw_b": {
+            "min": 0.15540629660271663,
+            "median": 0.1860998786684211,
+            "max": 0.2235862139704024
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.005849787921513722,
+            "max": 0.030800519993847225
+          },
+          "position_inflation": {
+            "min": 0.04938721390593025,
+            "median": 0.05204199659487765,
+            "max": 0.07253467391174419
+          },
+          "shape_inflation": {
+            "min": 0.03744460707620747,
+            "median": 0.03815562837088803,
+            "max": 0.04287368915986361
+          },
+          "reaction_margin": {
+            "min": 0.037580685149410535,
+            "median": 0.04095616344885218,
+            "max": 0.04553137012564426
+          },
+          "occupied_b": {
+            "min": 0.3050659086619185,
+            "median": 0.3218637158814681,
+            "max": 0.3857480711549435
+          },
+          "exclusion_b": {
+            "min": 0.4250659086619185,
+            "median": 0.4418637158814681,
+            "max": 0.5057480711549435
+          }
+        }
+      },
+      "phase_counts": {
+        "activation_inactive": 294,
+        "side_shift_hold": 53,
+        "return": 53,
+        "returned_to_timed_path": 1
+      },
+      "scope": "Offline layer accounting using actual forecast return locals and saved inputs.\n\nNo controller patch, truth input, covariance change or counterfactual motion.\nThe additive accounting is for the minor-axis radial barrier, not an ellipse\nMinkowski sum or probabilistic safety certificate. Runs single-threaded only.\n",
+      "coordination_counts": {
+        "local_return": 53,
+        "cohort_hold": 4,
+        "return_while_cohort_hold": 4,
+        "local_return_candidates_qualified": 53,
+        "cohort_return": 49,
+        "local_return_duration_elapsed": 22
+      }
+    },
+    "head_tb3_3": {
+      "passed": true,
+      "observer": "tb3_3",
+      "configured_replay_checks": 390,
+      "control_replay_checks": 379,
+      "maximum_residual": 1.1102230246251565e-16,
+      "summary": {
+        "0": {
+          "raw_b": {
+            "min": 0.16657062681159684,
+            "median": 0.18718304299985702,
+            "max": 0.2309477047602466
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.00605668030504089,
+            "max": 0.03479462919714635
+          },
+          "position_inflation": {
+            "min": 0.01519069839346095,
+            "median": 0.01768350727835731,
+            "max": 0.03877326313886958
+          },
+          "shape_inflation": {
+            "min": 0.026085729810778575,
+            "median": 0.027060370464681634,
+            "max": 0.03339520346272033
+          },
+          "reaction_margin": {
+            "min": 0.0358478270961298,
+            "median": 0.04090013310173443,
+            "max": 0.047206131089538264
+          },
+          "occupied_b": {
+            "min": 0.2623630767826631,
+            "median": 0.27774180752579847,
+            "max": 0.35762170447581904
+          },
+          "exclusion_b": {
+            "min": 0.38236307678266307,
+            "median": 0.39774180752579846,
+            "max": 0.47762170447581903
+          }
+        },
+        "10": {
+          "raw_b": {
+            "min": 0.16657062681159684,
+            "median": 0.18718304299985702,
+            "max": 0.2309477047602466
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.00605668030504089,
+            "max": 0.03479462919714635
+          },
+          "position_inflation": {
+            "min": 0.049399895358989115,
+            "median": 0.0519638051061132,
+            "max": 0.07620871412077498
+          },
+          "shape_inflation": {
+            "min": 0.03744950333129856,
+            "median": 0.038134808898444006,
+            "max": 0.0428630331908101
+          },
+          "reaction_margin": {
+            "min": 0.0358478270961298,
+            "median": 0.04090013310173443,
+            "max": 0.047206131089538264
+          },
+          "occupied_b": {
+            "min": 0.3078513370084989,
+            "median": 0.3232114582222404,
+            "max": 0.4030286224103535
+          },
+          "exclusion_b": {
+            "min": 0.4278513370084989,
+            "median": 0.4432114582222404,
+            "max": 0.5230286224103535
+          }
+        }
+      },
+      "phase_counts": {
+        "activation_inactive": 296,
+        "side_shift_hold": 59,
+        "return": 45,
+        "returned_to_timed_path": 1
+      },
+      "scope": "Offline layer accounting using actual forecast return locals and saved inputs.\n\nNo controller patch, truth input, covariance change or counterfactual motion.\nThe additive accounting is for the minor-axis radial barrier, not an ellipse\nMinkowski sum or probabilistic safety certificate. Runs single-threaded only.\n",
+      "coordination_counts": {
+        "local_return": 45,
+        "cohort_none": 45,
+        "local_return_candidates_qualified": 45
+      }
+    },
+    "head_tb3_4": {
+      "passed": true,
+      "observer": "tb3_4",
+      "configured_replay_checks": 349,
+      "control_replay_checks": 324,
+      "maximum_residual": 1.1102230246251565e-16,
+      "summary": {
+        "0": {
+          "raw_b": {
+            "min": 0.15615648929676174,
+            "median": 0.18322224976935664,
+            "max": 0.2168978937546659
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.0057531826491284965,
+            "max": 0.04100383014508305
+          },
+          "position_inflation": {
+            "min": 0.01519212549049366,
+            "median": 0.017742973293147345,
+            "max": 0.09047175528033438
+          },
+          "shape_inflation": {
+            "min": 0.026088848864821348,
+            "median": 0.0270692999052187,
+            "max": 0.07663742538536227
+          },
+          "reaction_margin": {
+            "min": 0.02,
+            "median": 0.041055040836485965,
+            "max": 0.04556401425330558
+          },
+          "occupied_b": {
+            "min": 0.2559748708564814,
+            "median": 0.2759182180725941,
+            "max": 0.35745260186164013
+          },
+          "exclusion_b": {
+            "min": 0.3759748708564814,
+            "median": 0.3959182180725941,
+            "max": 0.4774526018616401
+          }
+        },
+        "10": {
+          "raw_b": {
+            "min": 0.15615648929676174,
+            "median": 0.18322224976935664,
+            "max": 0.2168978937546659
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.0057531826491284965,
+            "max": 0.04100383014508305
+          },
+          "position_inflation": {
+            "min": 0.04940266733344807,
+            "median": 0.052081427467017515,
+            "max": 0.23977341303719354
+          },
+          "shape_inflation": {
+            "min": 0.0374516759984315,
+            "median": 0.03814114572687445,
+            "max": 0.08121142142394115
+          },
+          "reaction_margin": {
+            "min": 0.02,
+            "median": 0.041055040836485965,
+            "max": 0.04556401425330558
+          },
+          "occupied_b": {
+            "min": 0.30153737798036956,
+            "median": 0.3214745667135569,
+            "max": 0.5113282556570783
+          },
+          "exclusion_b": {
+            "min": 0.42153737798036955,
+            "median": 0.4414745667135569,
+            "max": 0.6313282556570783
+          }
+        }
+      },
+      "phase_counts": {
+        "activation_inactive": 288,
+        "side_shift_hold": 49,
+        "return": 64
+      },
+      "scope": "Offline layer accounting using actual forecast return locals and saved inputs.\n\nNo controller patch, truth input, covariance change or counterfactual motion.\nThe additive accounting is for the minor-axis radial barrier, not an ellipse\nMinkowski sum or probabilistic safety certificate. Runs single-threaded only.\n",
+      "coordination_counts": {
+        "local_return": 64,
+        "cohort_hold": 36,
+        "return_while_cohort_hold": 36,
+        "local_return_candidates_qualified": 64,
+        "cohort_return": 28,
+        "local_return_duration_elapsed": 3
+      }
+    },
+    "over_tb3_0": {
+      "passed": true,
+      "observer": "tb3_0",
+      "configured_replay_checks": 429,
+      "control_replay_checks": 402,
+      "maximum_residual": 1.1102230246251565e-16,
+      "summary": {
+        "0": {
+          "raw_b": {
+            "min": 0.16459914703271847,
+            "median": 0.18885489213366305,
+            "max": 0.23614839580177635
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.004995044665071238,
+            "max": 0.031108946045833447
+          },
+          "position_inflation": {
+            "min": 0.014757420147108064,
+            "median": 0.017424390466182882,
+            "max": 0.027853449873272523
+          },
+          "shape_inflation": {
+            "min": 0.025833979916011333,
+            "median": 0.026997114004329997,
+            "max": 0.028307735095592704
+          },
+          "reaction_margin": {
+            "min": 0.03130423846901705,
+            "median": 0.037598427196159766,
+            "max": 0.04144453256447688
+          },
+          "occupied_b": {
+            "min": 0.2643248021893265,
+            "median": 0.2747022395929265,
+            "max": 0.3442116872953217
+          },
+          "exclusion_b": {
+            "min": 0.3843248021893265,
+            "median": 0.3947022395929265,
+            "max": 0.4642116872953217
+          }
+        },
+        "10": {
+          "raw_b": {
+            "min": 0.16459914703271847,
+            "median": 0.18885489213366305,
+            "max": 0.23614839580177635
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.004995044665071238,
+            "max": 0.031108946045833447
+          },
+          "position_inflation": {
+            "min": 0.04899973749890341,
+            "median": 0.05171108374324569,
+            "max": 0.06343908651456061
+          },
+          "shape_inflation": {
+            "min": 0.037274582738118976,
+            "median": 0.038089948341964136,
+            "max": 0.03902983302862377
+          },
+          "reaction_margin": {
+            "min": 0.03130423846901705,
+            "median": 0.037598427196159766,
+            "max": 0.04144453256447688
+          },
+          "occupied_b": {
+            "min": 0.30999486834688217,
+            "median": 0.3201492997965626,
+            "max": 0.38947355504303016
+          },
+          "exclusion_b": {
+            "min": 0.42999486834688216,
+            "median": 0.4401492997965626,
+            "max": 0.5094735550430302
+          }
+        }
+      },
+      "phase_counts": {
+        "side_shift_hold": 175,
+        "return": 45,
+        "returned_to_timed_path": 1,
+        "nominal_preview_clear": 9,
+        "activation_inactive": 171
+      },
+      "scope": "Offline layer accounting using actual forecast return locals and saved inputs.\n\nNo controller patch, truth input, covariance change or counterfactual motion.\nThe additive accounting is for the minor-axis radial barrier, not an ellipse\nMinkowski sum or probabilistic safety certificate. Runs single-threaded only.\n",
+      "coordination_counts": {
+        "local_return": 45,
+        "cohort_none": 45,
+        "local_return_candidates_qualified": 45
+      }
+    },
+    "over_tb3_1": {
+      "passed": true,
+      "observer": "tb3_1",
+      "configured_replay_checks": 324,
+      "control_replay_checks": 308,
+      "maximum_residual": 1.1102230246251565e-16,
+      "summary": {
+        "0": {
+          "raw_b": {
+            "min": 0.14128042661691795,
+            "median": 0.1853443009777305,
+            "max": 0.219975086744839
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.0059355254909087,
+            "max": 0.031723152191377585
+          },
+          "position_inflation": {
+            "min": 0.015266867062665748,
+            "median": 0.017675611215533193,
+            "max": 0.03807574660952544
+          },
+          "shape_inflation": {
+            "min": 0.02611473887453473,
+            "median": 0.027051757591639407,
+            "max": 0.07476811465923806
+          },
+          "reaction_margin": {
+            "min": 0.02,
+            "median": 0.037502931893831776,
+            "max": 0.042998077881234956
+          },
+          "occupied_b": {
+            "min": 0.24483293042477258,
+            "median": 0.2733550867561634,
+            "max": 0.3281695434523478
+          },
+          "exclusion_b": {
+            "min": 0.3648329304247726,
+            "median": 0.3933550867561634,
+            "max": 0.4481695434523478
+          }
+        },
+        "10": {
+          "raw_b": {
+            "min": 0.14128042661691795,
+            "median": 0.1853443009777305,
+            "max": 0.219975086744839
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.0059355254909087,
+            "max": 0.031723152191377585
+          },
+          "position_inflation": {
+            "min": 0.04947143710508474,
+            "median": 0.051995611596524695,
+            "max": 0.18057187623733897
+          },
+          "shape_inflation": {
+            "min": 0.03746971559119625,
+            "median": 0.03812869770654146,
+            "max": 0.07944980157116172
+          },
+          "reaction_margin": {
+            "min": 0.02,
+            "median": 0.037502931893831776,
+            "max": 0.042998077881234956
+          },
+          "occupied_b": {
+            "min": 0.29182792541010855,
+            "median": 0.31910343457201773,
+            "max": 0.45255943008414795
+          },
+          "exclusion_b": {
+            "min": 0.41182792541010854,
+            "median": 0.4391034345720177,
+            "max": 0.5725594300841479
+          }
+        }
+      },
+      "phase_counts": {
+        "activation_inactive": 202,
+        "side_shift_hold": 96,
+        "return": 101,
+        "returned_to_timed_path": 1
+      },
+      "scope": "Offline layer accounting using actual forecast return locals and saved inputs.\n\nNo controller patch, truth input, covariance change or counterfactual motion.\nThe additive accounting is for the minor-axis radial barrier, not an ellipse\nMinkowski sum or probabilistic safety certificate. Runs single-threaded only.\n",
+      "coordination_counts": {
+        "local_return": 101,
+        "cohort_hold": 60,
+        "return_while_cohort_hold": 60,
+        "local_return_candidates_qualified": 101,
+        "local_return_duration_elapsed": 45,
+        "cohort_return": 41
+      }
+    },
+    "over_tb3_2": {
+      "passed": true,
+      "observer": "tb3_2",
+      "configured_replay_checks": 424,
+      "control_replay_checks": 400,
+      "maximum_residual": 1.1102230246251565e-16,
+      "summary": {
+        "0": {
+          "raw_b": {
+            "min": 0.16408575615989993,
+            "median": 0.18895893321965254,
+            "max": 0.21936377919119662
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.00538713980349638,
+            "max": 0.022681348666638373
+          },
+          "position_inflation": {
+            "min": 0.014899460463438853,
+            "median": 0.017489047165116723,
+            "max": 0.02877343657761721
+          },
+          "shape_inflation": {
+            "min": 0.02591791855092433,
+            "median": 0.027002855316658074,
+            "max": 0.04754764856052254
+          },
+          "reaction_margin": {
+            "min": 0.029318387547109193,
+            "median": 0.0375483600377583,
+            "max": 0.040923102623295786
+          },
+          "occupied_b": {
+            "min": 0.24907383556077953,
+            "median": 0.2757756162495978,
+            "max": 0.3139517832160157
+          },
+          "exclusion_b": {
+            "min": 0.36907383556077955,
+            "median": 0.3957756162495978,
+            "max": 0.4339517832160157
+          }
+        },
+        "10": {
+          "raw_b": {
+            "min": 0.16408575615989993,
+            "median": 0.18895893321965254,
+            "max": 0.21936377919119662
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.00538713980349638,
+            "max": 0.022681348666638373
+          },
+          "position_inflation": {
+            "min": 0.049140064093483996,
+            "median": 0.05179745807865318,
+            "max": 0.14144391185111804
+          },
+          "shape_inflation": {
+            "min": 0.037332807314912,
+            "median": 0.038094017840762995,
+            "max": 0.05461482292963114
+          },
+          "reaction_margin": {
+            "min": 0.029318387547109193,
+            "median": 0.0375483600377583,
+            "max": 0.040923102623295786
+          },
+          "occupied_b": {
+            "min": 0.3018820712438449,
+            "median": 0.321521676744702,
+            "max": 0.402976284711067
+          },
+          "exclusion_b": {
+            "min": 0.4218820712438449,
+            "median": 0.441521676744702,
+            "max": 0.522976284711067
+          }
+        }
+      },
+      "phase_counts": {
+        "activation_inactive": 218,
+        "side_shift_hold": 105,
+        "return": 61,
+        "returned_to_timed_path": 1,
+        "nominal_preview_clear": 16
+      },
+      "scope": "Offline layer accounting using actual forecast return locals and saved inputs.\n\nNo controller patch, truth input, covariance change or counterfactual motion.\nThe additive accounting is for the minor-axis radial barrier, not an ellipse\nMinkowski sum or probabilistic safety certificate. Runs single-threaded only.\n",
+      "coordination_counts": {
+        "local_return": 61,
+        "cohort_hold": 4,
+        "return_while_cohort_hold": 4,
+        "local_return_candidates_qualified": 58,
+        "cohort_return": 45,
+        "cohort_none": 12,
+        "local_return_duration_elapsed": 1
+      }
+    },
+    "over_tb3_3": {
+      "passed": true,
+      "observer": "tb3_3",
+      "configured_replay_checks": 425,
+      "control_replay_checks": 401,
+      "maximum_residual": 1.1102230246251565e-16,
+      "summary": {
+        "0": {
+          "raw_b": {
+            "min": 0.171059083229059,
+            "median": 0.18871458322428986,
+            "max": 0.21563642672898511
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.004929445915286379,
+            "max": 0.023786919476900426
+          },
+          "position_inflation": {
+            "min": 0.015267591083237992,
+            "median": 0.017784472563202928,
+            "max": 0.027972643927166963
+          },
+          "shape_inflation": {
+            "min": 0.026120478339398057,
+            "median": 0.026687241442769294,
+            "max": 0.027152205219655584
+          },
+          "reaction_margin": {
+            "min": 0.03432137961276585,
+            "median": 0.0376444394645898,
+            "max": 0.04276641328350134
+          },
+          "occupied_b": {
+            "min": 0.26449788972971355,
+            "median": 0.27542617590231677,
+            "max": 0.32772667764717206
+          },
+          "exclusion_b": {
+            "min": 0.38449788972971355,
+            "median": 0.39542617590231677,
+            "max": 0.44772667764717206
+          }
+        },
+        "10": {
+          "raw_b": {
+            "min": 0.171059083229059,
+            "median": 0.18871458322428986,
+            "max": 0.21563642672898511
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.004929445915286379,
+            "max": 0.023786919476900426
+          },
+          "position_inflation": {
+            "min": 0.04947144873634493,
+            "median": 0.052085972928022625,
+            "max": 0.06353214586870364
+          },
+          "shape_inflation": {
+            "min": 0.03747371597105047,
+            "median": 0.037872040135287555,
+            "max": 0.03820002942787206
+          },
+          "reaction_margin": {
+            "min": 0.03432137961276585,
+            "median": 0.0376444394645898,
+            "max": 0.04276641328350134
+          },
+          "occupied_b": {
+            "min": 0.3100738728957096,
+            "median": 0.3208544601693158,
+            "max": 0.3730692852394093
+          },
+          "exclusion_b": {
+            "min": 0.4300738728957096,
+            "median": 0.4408544601693158,
+            "max": 0.4930692852394093
+          }
+        }
+      },
+      "phase_counts": {
+        "activation_inactive": 198,
+        "side_shift_hold": 142,
+        "return": 45,
+        "returned_to_timed_path": 1,
+        "nominal_preview_clear": 14
+      },
+      "scope": "Offline layer accounting using actual forecast return locals and saved inputs.\n\nNo controller patch, truth input, covariance change or counterfactual motion.\nThe additive accounting is for the minor-axis radial barrier, not an ellipse\nMinkowski sum or probabilistic safety certificate. Runs single-threaded only.\n",
+      "coordination_counts": {
+        "local_return": 45,
+        "cohort_none": 45,
+        "local_return_candidates_qualified": 45
+      }
+    },
+    "over_tb3_4": {
+      "passed": true,
+      "observer": "tb3_4",
+      "configured_replay_checks": 343,
+      "control_replay_checks": 331,
+      "maximum_residual": 1.1102230246251565e-16,
+      "summary": {
+        "0": {
+          "raw_b": {
+            "min": 0.11426195955023738,
+            "median": 0.18643294959568593,
+            "max": 0.21319017726034387
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.005025867670970324,
+            "max": 0.054225304549318176
+          },
+          "position_inflation": {
+            "min": 0.01489904748453571,
+            "median": 0.017551997195502246,
+            "max": 0.05414020614743032
+          },
+          "shape_inflation": {
+            "min": 0.02591517373165948,
+            "median": 0.02701251992958598,
+            "max": 0.07422051582747839
+          },
+          "reaction_margin": {
+            "min": 0.02,
+            "median": 0.03754598915951859,
+            "max": 0.04442960483137589
+          },
+          "occupied_b": {
+            "min": 0.25036795244009596,
+            "median": 0.2741957107476494,
+            "max": 0.310881511041632
+          },
+          "exclusion_b": {
+            "min": 0.37036795244009596,
+            "median": 0.3941957107476494,
+            "max": 0.43088151104163197
+          }
+        },
+        "10": {
+          "raw_b": {
+            "min": 0.11426195955023738,
+            "median": 0.18643294959568593,
+            "max": 0.21319017726034387
+          },
+          "shape_completion": {
+            "min": 0.0,
+            "median": 0.005025867670970324,
+            "max": 0.054225304549318176
+          },
+          "position_inflation": {
+            "min": 0.04913419436552363,
+            "median": 0.051848716317419476,
+            "max": 0.1636166270679752
+          },
+          "shape_inflation": {
+            "min": 0.03733090180456525,
+            "median": 0.03810086918885552,
+            "max": 0.07893468800025102
+          },
+          "reaction_margin": {
+            "min": 0.02,
+            "median": 0.03754598915951859,
+            "max": 0.04442960483137589
+          },
+          "occupied_b": {
+            "min": 0.29582837120215605,
+            "median": 0.3195987998895914,
+            "max": 0.43674373680523226
+          },
+          "exclusion_b": {
+            "min": 0.41582837120215604,
+            "median": 0.4395987998895914,
+            "max": 0.5567437368052323
+          }
+        }
+      },
+      "phase_counts": {
+        "activation_inactive": 163,
+        "side_shift_hold": 92,
+        "return": 145,
+        "returned_to_timed_path": 1
+      },
+      "scope": "Offline layer accounting using actual forecast return locals and saved inputs.\n\nNo controller patch, truth input, covariance change or counterfactual motion.\nThe additive accounting is for the minor-axis radial barrier, not an ellipse\nMinkowski sum or probabilistic safety certificate. Runs single-threaded only.\n",
+      "coordination_counts": {
+        "local_return": 145,
+        "cohort_hold": 107,
+        "return_while_cohort_hold": 107,
+        "local_return_candidates_qualified": 145,
+        "local_return_duration_elapsed": 82,
+        "cohort_return": 38
+      }
+    }
+  },
+  "scope": "Historical three scenes, all five observers. No new closed-loop outcome. Each component median is marginal, not necessarily summable; scan+control forecasts are mixed and repeated times are intentional. Minor-axis accounting only; raw includes padded geometry, not bare actor radius."
+}
