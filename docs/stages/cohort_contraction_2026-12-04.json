@@ -1,0 +1,217 @@
+{
+  "phase": "cohort-contraction-2026-12-04",
+  "parent": "026621daf88a211761ad4e436840824985f21e2a",
+  "frozen": "c028fbc",
+  "unit_checks": 347,
+  "actual": 4,
+  "completed": 4,
+  "passed": 4,
+  "default_entry_replaced": false,
+  "peer_radius": 0.16,
+  "ego_margin": 0.12,
+  "counts": {
+    "V1_r016_aligned211": {},
+    "V1_r016_head211": {
+      "applied": 1,
+      "reference_adopted": 1
+    },
+    "V1_r016_over211": {
+      "applied": 4,
+      "reference_adopted": 4
+    },
+    "V1_r016_repeat211": {
+      "applied": 3,
+      "reference_adopted": 3
+    }
+  },
+  "cases": {
+    "V1_r016_aligned211": {
+      "passed": true,
+      "width": 1.9715953860908078,
+      "instant_width": 1.8319504052201225,
+      "minimum_speed": 0.10745923704859539,
+      "maximum_stop": 0.0,
+      "faults": 0,
+      "final_pair": 0.0030298904494557703,
+      "peer_gap": 0.16029428626372666,
+      "actor_gap": 0.2022069201606233,
+      "publish_max_ms": 23.837265005568042,
+      "lateral_error_integral": 12.846224739675636,
+      "lateral_settle_times_035": [
+        19.880000000000003,
+        19.823999999999998,
+        19.823999999999998,
+        18.308999999999997,
+        19.262
+      ]
+    },
+    "V1_r016_head211": {
+      "passed": true,
+      "width": 1.7415180213834647,
+      "instant_width": 1.7222953423172231,
+      "minimum_speed": 0.10378303737412065,
+      "maximum_stop": 0.05799999999999983,
+      "faults": 0,
+      "final_pair": 0.0033261504598973545,
+      "peer_gap": 0.18474852609732406,
+      "actor_gap": 0.20683345961222904,
+      "publish_max_ms": 33.11966499313712,
+      "lateral_error_integral": 15.087768495835324,
+      "lateral_settle_times_035": [
+        16.988999999999997,
+        22.340000000000003,
+        22.340000000000003,
+        20.886000000000003,
+        21.490000000000002
+      ]
+    },
+    "V1_r016_over211": {
+      "passed": true,
+      "width": 1.7526865831652856,
+      "instant_width": 1.6252289437210252,
+      "minimum_speed": 0.10504416317912746,
+      "maximum_stop": 0.0,
+      "faults": 0,
+      "final_pair": 0.0026525949194887008,
+      "peer_gap": 0.1697196009425896,
+      "actor_gap": 0.19762688636722064,
+      "publish_max_ms": 23.83594200364314,
+      "lateral_error_integral": 31.157855587439222,
+      "lateral_settle_times_035": [
+        20.925,
+        28.273,
+        29.282,
+        29.56,
+        29.002
+      ]
+    },
+    "V1_r016_repeat211": {
+      "passed": true,
+      "width": 1.9691530063147333,
+      "instant_width": 1.8473115604172876,
+      "minimum_speed": 0.10647863606054608,
+      "maximum_stop": 0.0,
+      "faults": 0,
+      "final_pair": 0.0015042678312069855,
+      "peer_gap": 0.15618328561395362,
+      "actor_gap": 0.21132001286264057,
+      "publish_max_ms": 41.325533005874604,
+      "lateral_error_integral": 12.483591075379314,
+      "lateral_settle_times_035": [
+        19.481,
+        19.481,
+        19.481,
+        18.42,
+        19.371000000000002
+      ]
+    }
+  },
+  "comparison": {
+    "aligned211": {
+      "historical_old": {
+        "width": 1.9803127280356645,
+        "lateral_error_integral": 12.172021654542702,
+        "lateral_settle_times_035": [
+          18.694000000000003,
+          18.639,
+          18.639,
+          18.303,
+          19.369
+        ]
+      },
+      "new": {
+        "passed": true,
+        "width": 1.9715953860908078,
+        "instant_width": 1.8319504052201225,
+        "minimum_speed": 0.10745923704859539,
+        "maximum_stop": 0.0,
+        "faults": 0,
+        "final_pair": 0.0030298904494557703,
+        "peer_gap": 0.16029428626372666,
+        "actor_gap": 0.2022069201606233,
+        "publish_max_ms": 23.837265005568042,
+        "lateral_error_integral": 12.846224739675636,
+        "lateral_settle_times_035": [
+          19.880000000000003,
+          19.823999999999998,
+          19.823999999999998,
+          18.308999999999997,
+          19.262
+        ]
+      }
+    },
+    "head211": {
+      "historical_old": {
+        "width": 1.7454172849680238,
+        "lateral_error_integral": 15.153739885627875,
+        "lateral_settle_times_035": [
+          16.852999999999998,
+          22.41,
+          22.467,
+          20.761,
+          21.177
+        ]
+      },
+      "new": {
+        "passed": true,
+        "width": 1.7415180213834647,
+        "instant_width": 1.7222953423172231,
+        "minimum_speed": 0.10378303737412065,
+        "maximum_stop": 0.05799999999999983,
+        "faults": 0,
+        "final_pair": 0.0033261504598973545,
+        "peer_gap": 0.18474852609732406,
+        "actor_gap": 0.20683345961222904,
+        "publish_max_ms": 33.11966499313712,
+        "lateral_error_integral": 15.087768495835324,
+        "lateral_settle_times_035": [
+          16.988999999999997,
+          22.340000000000003,
+          22.340000000000003,
+          20.886000000000003,
+          21.490000000000002
+        ]
+      }
+    },
+    "over211": {
+      "historical_old": {
+        "width": 1.7442538745259277,
+        "lateral_error_integral": 32.2229022483105,
+        "lateral_settle_times_035": [
+          20.747,
+          28.76,
+          29.212,
+          29.717000000000002,
+          30.389
+        ]
+      },
+      "new": {
+        "passed": true,
+        "width": 1.7526865831652856,
+        "instant_width": 1.6252289437210252,
+        "minimum_speed": 0.10504416317912746,
+        "maximum_stop": 0.0,
+        "faults": 0,
+        "final_pair": 0.0026525949194887008,
+        "peer_gap": 0.1697196009425896,
+        "actor_gap": 0.19762688636722064,
+        "publish_max_ms": 23.83594200364314,
+        "lateral_error_integral": 31.157855587439222,
+        "lateral_settle_times_035": [
+          20.925,
+          28.273,
+          29.282,
+          29.56,
+          29.002
+        ]
+      }
+    }
+  },
+  "first_steps": 8035,
+  "full_current": 8008,
+  "one_step": 27,
+  "replayed_scans": 7129,
+  "replayed_control": 6808,
+  "cohort_curves": 1203,
+  "scope": "Finite independent executions and historical baseline; not statistical success rate or isolated causal proof. New soft-reference candidate only; hard model and uncertainty unchanged. No GUI/hardware trial. Lateral integral uses truth, window4\u201339s; settle is last exit from +/- .035m, not a formal convergence time."
+}
