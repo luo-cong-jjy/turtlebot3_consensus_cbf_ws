@@ -1339,6 +1339,16 @@ def spatial_pass_guidance(state,goals,obstacles,config,memory):
     return result
 
 
+def earlier_return_index(descriptors, qualified, scores, old_index, now):
+    """Only already qualified, no-worse-score returns finishing >=0.5 s earlier."""
+    old=descriptors[old_index]
+    if not old['returning'] or now-old['start']<.5:return None
+    deadline=old['start']+old['duration']-.5
+    candidates=[j for j in qualified if descriptors[j]['start']+descriptors[j]['duration']<=deadline+1e-9
+                and scores[j]<=scores[old_index]+1e-12]
+    return min(candidates,key=lambda j:scores[j]) if candidates else None
+
+
 def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     """Early bounded side-shift/hold/return candidates for CV dynamic scenes.
 
@@ -1459,11 +1469,17 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
             target = old['target'] + float(np.clip(requested-old['target'], -.06*elapsed, .06*elapsed))
             contracted_index = len(descriptors)
             descriptors.append(dict(old, target=target))
+    retime=bool(config.get('intent_return_retime',False))
+    return_y,return_dy=y0,dy0
+    if retime and was_returning:
+        packet=[1,0,now,0,0,0,2,old['start'],old['duration'],old['y0'],old['dy0'],old['target']]
+        sampled_y,sampled_dy=sample_formation_intent(packet,np.array([now]))
+        return_y,return_dy=float(sampled_y[0]),float(sampled_dy[0])
     return_indices=[]
     if predictive_return and old is not None and return_gate['eligible']:
         for length in spatial_return_durations(config):
             return_indices.append(len(descriptors))
-            descriptors.append(dict(name=obs['name'],start=now,y0=y0,dy0=dy0,
+            descriptors.append(dict(name=obs['name'],start=now,y0=return_y,dy0=return_dy,
                 target=0.,duration=float(length),returning=True,side=old['side']))
     if old is not None:
         descriptors.append(old)
@@ -1552,6 +1568,8 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     score = np.mean(np.sum(error**2, axis=2), axis=1) + .2*np.sum(error[:, -1]**2, axis=1)
     score += .02*np.sum(np.diff(controls[:, :, 1], axis=1)**2, axis=1)
     qualified_returns=[j for j in return_indices if valid[j] and full_valid[j]]
+    retimed_index=(earlier_return_index(descriptors,qualified_returns,score,count-1,now)
+        if retime and was_returning and valid[-1] else None)
     if qualified_returns:
         chosen=(count-1 if was_returning and valid[-1] else
                 min(qualified_returns,key=lambda j:score[j]))
@@ -1559,6 +1577,7 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         chosen = contracted_index
     else:
         chosen = count-1 if old is not None and valid[-1] else int(np.argmin(np.where(valid, score, np.inf)))
+    if retimed_index is not None:chosen=retimed_index
     selected = descriptors[chosen]
     if formation_prefix is not None:
         if not selected['returning']:
@@ -1587,7 +1606,7 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         hard_prefix_mean_speed=float(np.abs(prefix[:,0]).mean()),
         extended_preview_min_h=float(soft_h[:,chosen].min()),
         side_changed=old is not None and selected['side']!=old['side'],
-        section_geometry=section,
+        section_geometry=section,return_retimed=retimed_index is not None,
         return_gate=return_gate,return_candidates=len(return_indices),
         return_full_qualified=len(qualified_returns),
         selected_return_qualified=bool(selected['returning'] and full_valid[chosen]),
@@ -1805,14 +1824,14 @@ def cohort_return_reference(state,goals,previous,compatible,clock,config,memory,
                 curve['start'],curve['duration'],curve['y0'],curve['dy0'],curve['target']]
         return sample_formation_intent(packet,np.asarray(times))
 
-    def start(target,is_return):
+    def start(target,is_return,initial_duration=None):
         if old is None:
             y=float((state[:2]-goals[0,:2])@normal)
             rate=float(previous[0]*np.dot([np.cos(state[2]),np.sin(state[2])],normal))
         else:
             y0,dy0=sample(old,[now]);y,rate=float(y0[0]),float(dy0[0])
         if abs(rate)>cap+1e-10:return None
-        duration=4.5 if is_return else 3.
+        duration=(4.5 if is_return else 3.) if initial_duration is None else initial_duration
         while duration<=30.:
             peak=quintic_peak_rate(target-y,rate,duration)
             if peak<=cap+1e-10:
@@ -1839,11 +1858,18 @@ def cohort_return_reference(state,goals,previous,compatible,clock,config,memory,
     elif not old['returning'] and now-old['last_outbound']>=.45:
         candidate=start(0.,True)
         if candidate is not None:old=candidate
+    retimed=False
+    if (config.get('intent_return_retime',False) and not outbound and old['returning']
+            and now-old['start']>=.5):
+        candidate=start(0.,True,3.)
+        if candidate is not None and candidate['start']+candidate['duration']<=old['start']+old['duration']-.5+1e-9:
+            old=candidate;retimed=True
     if old['returning'] and now>=old['start']+old['duration'] and abs(float((state[:2]-goals[0,:2])@normal))<.035:
         memory.pop('intent_cohort_curve',None);return None
     memory['intent_cohort_curve']=old
     summary['phase_cohort']=dict(mode='return' if old['returning'] else 'hold',curve=dict(old),
         outbound_sources=[i for i,_ in outbound],request_scope='soft_demand_not_execution_promise')
+    if config.get('intent_return_retime',False):summary['phase_cohort']['return_retimed']=retimed
     if config.get('intent_cohort_contraction',False):
         summary['phase_cohort']['contraction']=dict(applied=contracted,
             request_floor=float(target) if outbound else None,threshold=.035,minimum_phase_age=.5)
@@ -2450,6 +2476,8 @@ class MPCSolverManager:
             raise ValueError('Current direction requires formation intent support')
         if config.get('intent_qualified_publish',False) and not config.get('formation_intent_support',False):
             raise ValueError('Qualified request publication requires formation intent support')
+        if config.get('intent_return_retime',False) and not (config.get('spatial_predictive_return',False) and config.get('intent_cohort_return',False)):
+            raise ValueError('Return retiming requires predictive return and cohort coordination')
         if config.get('intent_cohort_contraction',False) and not config.get('intent_cohort_return',False):
             raise ValueError('Cohort contraction requires cohort return coordination')
         if config.get('intent_cohort_return',False) and (not config.get('formation_intent_support',False)
