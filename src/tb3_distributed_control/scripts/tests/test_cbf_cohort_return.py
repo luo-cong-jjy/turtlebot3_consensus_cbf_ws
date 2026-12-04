@@ -39,6 +39,32 @@ class CohortReturnChecks(unittest.TestCase):
             self.assertAlmostEqual(y[0],expected_y[0]);self.assertAlmostEqual(dy[0],expected_dy[0])
             self.assertLessEqual(summary['phase_cohort']['curve']['peak_rate'],np.sqrt(.22**2-.12**2)+1e-10)
 
+    def test_decreasing_request_contracts_c1_with_original_rate_budget_on_both_sides(self):
+        for side in [1.,-1.]:
+            c,x,g,m,t,r=fixture();c['intent_cohort_contraction']=True
+            x[1]*=side
+            for _,packet in r:packet[9:12]*=side
+            summary=dict(side=side)
+            cohort_return_reference(x,g,m['progress_previous'],r,t,c,m,summary)
+            old=copy.deepcopy(m['intent_cohort_curve'])
+            packet=[1,0,10,0,0,0,1,old['start'],old['duration'],old['y0'],old['dy0'],old['target']]
+            before=sample_formation_intent(packet,np.array([11.]))
+            r[1][1][11]=side*.3;r[1][1][2]=11.
+            y,dy=cohort_return_reference(x,g,m['progress_previous'],r,t+1,c,m,summary)
+            self.assertTrue(summary['phase_cohort']['contraction']['applied'])
+            self.assertAlmostEqual(m['intent_cohort_curve']['target'],side*.3)
+            np.testing.assert_allclose([y[0],dy[0]],[before[0][0],before[1][0]],atol=1e-12)
+            self.assertLessEqual(m['intent_cohort_curve']['peak_rate'],np.sqrt(.22**2-.12**2)+1e-10)
+
+    def test_contraction_is_opt_in_and_debounced_and_respects_all_outbound_requests(self):
+        for enabled,age,other,expected in [(False,1.,False,.6),(True,.4,False,.6),(True,1.,True,.55)]:
+            c,x,g,m,t,r=fixture();c['intent_cohort_contraction']=enabled
+            cohort_return_reference(x,g,m['progress_previous'],r,t,c,m,dict(side=1.))
+            r[1][1][11]=.3
+            if other:r.append((4,np.array([1,1,11,0,0,0,1,11,3.,.2,0,.55])))
+            cohort_return_reference(x,g,m['progress_previous'],r,t+age,c,m,dict(side=1.))
+            self.assertAlmostEqual(m['intent_cohort_curve']['target'],expected)
+
     def test_single_outbound_without_overlap_keeps_original_reference(self):
         c,x,g,m,t,r=fixture();self.assertIsNone(cohort_return_reference(x,g,m['progress_previous'],r[1:],t,c,m,{}))
         self.assertNotIn('intent_cohort_curve',m)

@@ -1823,14 +1823,18 @@ def cohort_return_reference(state,goals,previous,compatible,clock,config,memory,
             duration*=1.25
         return None
 
+    contracted=False
     if outbound:
         target=side*max(max(side*p[9],side*p[11]) for _,p in outbound)
-        if old is None or old['returning'] or side*(target-old['target'])>.035:
+        shrinking=(bool(config.get('intent_cohort_contraction',False)) and old is not None
+            and not old['returning'] and side*(old['target']-target)>.035
+            and now-old['start']>=.5)
+        if old is None or old['returning'] or side*(target-old['target'])>.035 or shrinking:
             candidate=start(target,False)
-            if candidate is None:
+            if candidate is None and not shrinking:
                 summary['phase_cohort']=dict(mode='boundary_or_duration_unavailable',rate_cap=cap)
                 return None
-            old=candidate
+            if candidate is not None:old=candidate;contracted=bool(shrinking)
         old['last_outbound']=max(old['last_outbound'],max(float(p[2]) for _,p in outbound))
     elif not old['returning'] and now-old['last_outbound']>=.45:
         candidate=start(0.,True)
@@ -1840,6 +1844,9 @@ def cohort_return_reference(state,goals,previous,compatible,clock,config,memory,
     memory['intent_cohort_curve']=old
     summary['phase_cohort']=dict(mode='return' if old['returning'] else 'hold',curve=dict(old),
         outbound_sources=[i for i,_ in outbound],request_scope='soft_demand_not_execution_promise')
+    if config.get('intent_cohort_contraction',False):
+        summary['phase_cohort']['contraction']=dict(applied=contracted,
+            request_floor=float(target) if outbound else None,threshold=.035,minimum_phase_age=.5)
     return sample(old,clock)
 
 
@@ -2443,6 +2450,8 @@ class MPCSolverManager:
             raise ValueError('Current direction requires formation intent support')
         if config.get('intent_qualified_publish',False) and not config.get('formation_intent_support',False):
             raise ValueError('Qualified request publication requires formation intent support')
+        if config.get('intent_cohort_contraction',False) and not config.get('intent_cohort_return',False):
+            raise ValueError('Cohort contraction requires cohort return coordination')
         if config.get('intent_cohort_return',False) and (not config.get('formation_intent_support',False)
                 or config.get('intent_qualified_publish',False)):
             raise ValueError('Cohort return requires intent support and original request publication')
