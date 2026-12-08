@@ -1,4 +1,6 @@
 <launch>
+  <arg name="return_retime_scope" default="both" />
+  <param name="/cbf/mpc/intent_return_retime_scope" value="$(arg return_retime_scope)" type="str" />
   <arg name="intent_return_retime" default="true" />
   <param name="/cbf/mpc/intent_return_retime" value="$(arg intent_return_retime)" type="bool" />
   <arg name="intent_cohort_contraction" default="true" />

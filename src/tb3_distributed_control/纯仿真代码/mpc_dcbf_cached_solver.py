@@ -1469,7 +1469,7 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
             target = old['target'] + float(np.clip(requested-old['target'], -.06*elapsed, .06*elapsed))
             contracted_index = len(descriptors)
             descriptors.append(dict(old, target=target))
-    retime=bool(config.get('intent_return_retime',False))
+    retime=bool(config.get('intent_return_retime',False)) and config.get('intent_return_retime_scope','both')!='cohort'
     return_y,return_dy=y0,dy0
     if retime and was_returning:
         packet=[1,0,now,0,0,0,2,old['start'],old['duration'],old['y0'],old['dy0'],old['target']]
@@ -1859,7 +1859,7 @@ def cohort_return_reference(state,goals,previous,compatible,clock,config,memory,
         candidate=start(0.,True)
         if candidate is not None:old=candidate
     retimed=False
-    if (config.get('intent_return_retime',False) and not outbound and old['returning']
+    if (config.get('intent_return_retime',False) and config.get('intent_return_retime_scope','both')!='local' and not outbound and old['returning']
             and now-old['start']>=.5):
         candidate=start(0.,True,3.)
         if candidate is not None and candidate['start']+candidate['duration']<=old['start']+old['duration']-.5+1e-9:
@@ -2476,6 +2476,8 @@ class MPCSolverManager:
             raise ValueError('Current direction requires formation intent support')
         if config.get('intent_qualified_publish',False) and not config.get('formation_intent_support',False):
             raise ValueError('Qualified request publication requires formation intent support')
+        if config.get('intent_return_retime_scope','both') not in ('both','local','cohort'):
+            raise ValueError('Unknown return retime scope')
         if config.get('intent_return_retime',False) and not (config.get('spatial_predictive_return',False) and config.get('intent_cohort_return',False)):
             raise ValueError('Return retiming requires predictive return and cohort coordination')
         if config.get('intent_cohort_contraction',False) and not config.get('intent_cohort_return',False):

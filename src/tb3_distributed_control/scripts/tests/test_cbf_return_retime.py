@@ -25,6 +25,13 @@ class ReturnRetimeChecks(unittest.TestCase):
             curve=s['phase_cohort']['curve'];self.assertLessEqual(curve['start']+curve['duration'],15.5)
             self.assertLessEqual(curve['peak_rate'],np.sqrt(.22**2-.12**2)+1e-10)
 
+    def test_local_scope_keeps_cohort_timing(self):
+        c,x,g,m,t,r=fixture();c.update(intent_return_retime=True,intent_return_retime_scope='local')
+        old=dict(returning=True,start=10.,duration=6.,y0=.15,dy0=0.,target=0.,side=1.,last_outbound=9.)
+        m['intent_cohort_curve']=copy.deepcopy(old)
+        cohort_return_reference(x,g,m['progress_previous'],[],t+.5,c,m,dict(side=1.))
+        self.assertEqual(m['intent_cohort_curve'],old)
+
     def test_disabled_or_late_return_keeps_original_curve(self):
         for enabled,age in [(False,.5),(True,4.)]:
             c,x,g,m,t,r=fixture();c['intent_return_retime']=enabled
