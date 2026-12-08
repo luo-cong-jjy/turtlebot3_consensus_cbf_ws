@@ -1888,6 +1888,14 @@ def cohort_return_reference(state,goals,previous,compatible,clock,config,memory,
     return sample(old,clock)
 
 
+def return_heading_feedforward(lateral_rates,forward_speed,dt):
+    """Interval-average tangent turn rate for a straight nominal path."""
+    rates=np.asarray(lateral_rates,float)
+    if rates.ndim!=1 or len(rates)<2 or not np.isfinite(rates).all() or not np.isfinite(forward_speed) or forward_speed<=0 or not np.isfinite(dt) or dt<=0:
+        raise ValueError('Invalid reference tangent inputs')
+    return np.diff(np.arctan2(rates,forward_speed))/dt
+
+
 def formation_intent_guidance(state,goals,obstacles,config,memory,base):
     """Directed lateral support from bounded peer requests, with original hard check.
 
@@ -1970,6 +1978,16 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
     if config.get('intent_cohort_return',False):
         coordinated=cohort_return_reference(state,goals,previous,compatible if requests else [],clock,config,memory,summary)
         if coordinated is not None:desired,derivative=coordinated
+    return_ff=np.zeros(n)
+    if config.get('intent_return_curvature_ff',False):
+        # A single coordinated quintic avoids differentiating switched maxima
+        # of peer requests. Curved/variable nominal paths keep original logic.
+        segment=np.diff(goals[:,:2],axis=0)/dt
+        active=bool(summary.get('phase_cohort',{}).get('mode')=='return'
+            and np.max(abs(segment-feed))<1e-6)
+        if active:return_ff=return_heading_feedforward(derivative,speed,dt)
+        summary['return_curvature_ff']=dict(active=active,angular_rates=return_ff.tolist(),
+            guide_angular_cap=min(.9,config['omega_max']),scope='coordinated_return_straight_nominal_path')
     states=np.empty((n+1,3));states[0]=state;controls=np.empty((n,2));last=previous.copy()
     bounds=memory.get('progress_bounds',[-.22,.22]);reverse=bool(memory.get('intent_reverse',False))
     current_direction=bool(config.get('intent_current_direction',False))
@@ -1994,7 +2012,7 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
         angle=math.atan2(math.sin(heading-states[j,2]),math.cos(heading-states[j,2]))
         vmax=min(.22,-bounds[0] if reverse else bounds[1])
         command=np.array([(-1. if reverse else 1.)*min(vmax,np.linalg.norm(velocity))*max(math.cos(angle),0.),
-                          np.clip(3.*angle,-min(.9,config['omega_max']),min(.9,config['omega_max']))])
+                          np.clip(return_ff[j]+3.*angle,-min(.9,config['omega_max']),min(.9,config['omega_max']))])
         control=last+dt/(.2+dt)*(command-last)
         control=np.clip(control,[bounds[0],-config['omega_max']],[bounds[1],config['omega_max']])
         if config['delta_limit']:control=np.clip(control,last-[config['delta_v'],config['delta_w']],last+[config['delta_v'],config['delta_w']])
@@ -2496,6 +2514,8 @@ class MPCSolverManager:
             raise ValueError('Current direction requires formation intent support')
         if config.get('intent_qualified_publish',False) and not config.get('formation_intent_support',False):
             raise ValueError('Qualified request publication requires formation intent support')
+        if config.get('intent_return_curvature_ff',False) and (not config.get('formation_intent_support',False) or not config.get('intent_cohort_return',False) or config.get('intent_return_retime',False) or config.get('intent_cohort_contraction',False)):
+            raise ValueError('Return curvature FF requires original cohort timing and intent support')
         if config.get('intent_single_return_owner',False) and not (config.get('intent_return_retime',False) and config.get('intent_return_retime_scope','both')=='both'):
             raise ValueError('Return ownership requires both-layer retiming')
         if config.get('intent_return_retime_scope','both') not in ('both','local','cohort'):
