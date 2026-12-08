@@ -1,0 +1,1679 @@
+{
+  "cases": 7,
+  "robots": 35,
+  "total_robot_seconds": 1225,
+  "known_outside_robot_seconds": 630.826,
+  "duration_robot_seconds": {
+    "nominal_band": 572.562,
+    "local_before_qualified_return": 162.859,
+    "coordinated_outward_support": 188.267,
+    "coordinated_hold": 161.89999999999998,
+    "return_reference": 116.8,
+    "unresolved": 21.611999999999973,
+    "near_nominal_reference": 0.20000000000000107,
+    "other_reference": 0.8000000000000078
+  },
+  "subduration_robot_seconds": {
+    "gate_closed": 150.459,
+    "hold_without_local_witness": 248.96700000000004,
+    "hold_local_witness": 101.2,
+    "hold_outbound_not_linked_or_grace": 4.900000000000002,
+    "tracking_reference_band": 103.30000000000003,
+    "behind_auxiliary": 12.29999999999999,
+    "large_aux_error_small_model_residual": 13.699999999999982,
+    "no_qualified_candidate_recorded": 12.400000000000011,
+    "other_auxiliary_deviation": 1.3999999999999915
+  },
+  "known_outside_percentages": {
+    "local_before_qualified_return": 25.816786245335482,
+    "coordinated_outward_support": 29.844521310155258,
+    "coordinated_hold": 25.66476334203092,
+    "return_reference": 18.515406784121136,
+    "near_nominal_reference": 0.03170446367144047,
+    "other_reference": 0.12681785468576245
+  },
+  "input_files_matched_to_immutable_archive": 119,
+  "return_residual_samples": 1170,
+  "return_residuals": {
+    "actual_minus_model": {
+      "mean_abs": 0.00038909352811107773,
+      "p95_abs": 0.0010997756334491786
+    },
+    "model_minus_plan": {
+      "mean_abs": 0.013370552621176639,
+      "p95_abs": 0.022172047594240657
+    },
+    "plan_minus_auxiliary": {
+      "mean_abs": 0.03627432352993207,
+      "p95_abs": 0.08471303081813143
+    }
+  },
+  "ready_support_source_contexts": [
+    {
+      "source_mode": "side_shift_hold",
+      "source_gate_eligible": false,
+      "source_return_qualified": 0,
+      "receiver_robot_seconds": 80.29999999999991
+    },
+    {
+      "source_mode": "side_shift_hold",
+      "source_gate_eligible": true,
+      "source_return_qualified": 0,
+      "receiver_robot_seconds": 7.600000000000012
+    },
+    {
+      "source_mode": "no_valid_spatial_reference",
+      "source_gate_eligible": null,
+      "source_return_qualified": 0,
+      "receiver_robot_seconds": 8.8
+    }
+  ],
+  "maximum_identity_error": 3.469446951953614e-18,
+  "maximum_plan_metric_difference": 0.0,
+  "scope": "Seven historical runs, five enabled and two disabled including the failed control. Context durations, NOT causal necessity or obstacle infeasibility. One-tick nominal model residuals do not certify entire-horizon tracking; repeated samples not independent. Unknown duration retained. Source root paths may be restored from immutable archives.",
+  "phase": "return-time-decomposition-2026-12-08",
+  "parent": "116d3eddb2a4f0cbab01a5b9e39b695f6be072cf",
+  "production_changed": false,
+  "new_closed_loop_runs": 0,
+  "new_unit_checks": 5,
+  "sensitivity": {
+    "band0.02": {
+      "cases": 7,
+      "known_outside_robot_seconds": 649.426,
+      "support_percentage": 54.42760222103826,
+      "local_before_qualification_percentage": 26.06286166553233,
+      "return_percentage": 19.386350407898664
+    },
+    "band0.05": {
+      "cases": 7,
+      "known_outside_robot_seconds": 615.926,
+      "support_percentage": 56.21892889730259,
+      "local_before_qualification_percentage": 25.61330419563389,
+      "return_percentage": 18.037881174037132
+    }
+  },
+  "subsets": {
+    "all": {
+      "cases": 7,
+      "support_percentage": 55.50928465218617,
+      "local_percentage": 25.81678624533547,
+      "return_percentage": 18.54711124779258
+    },
+    "motion_passed": {
+      "cases": 6,
+      "support_percentage": 54.75215719608986,
+      "local_percentage": 27.258853646723928,
+      "return_percentage": 17.988989157186204
+    },
+    "ff_enabled": {
+      "cases": 5,
+      "support_percentage": 54.24984905921827,
+      "local_percentage": 27.04339176308731,
+      "return_percentage": 18.706759177694423
+    }
+  },
+  "per_case_robot_summaries": {
+    "V2_r016_head211": {
+      "0": {
+        "duration_seconds": {
+          "nominal_band": 25.465000000000003,
+          "unresolved": 0.8359999999999976,
+          "local_before_qualified_return": 5.099000000000004,
+          "return_reference": 3.5999999999999943,
+          "coordinated_hold": 0.0,
+          "coordinated_outward_support": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 5.099000000000004,
+          "tracking_reference_band": 1.7000000000000028,
+          "behind_auxiliary": 1.8999999999999915,
+          "large_aux_error_small_model_residual": 1.8999999999999915
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.5360000000000023,
+          "worker_not_accepted": 0.2999999999999954
+        },
+        "dominant_outbound_source_seconds": {},
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 36,
+            "mean_abs": 0.02599959070076018,
+            "p95_abs": 0.04168261888794463
+          },
+          "model_minus_plan": {
+            "samples": 36,
+            "mean_abs": 0.009131823825767986,
+            "p95_abs": 0.01856152442570314
+          },
+          "actual_minus_model": {
+            "samples": 36,
+            "mean_abs": 0.0006111748563186173,
+            "p95_abs": 0.001672963973043928
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "1": {
+        "duration_seconds": {
+          "nominal_band": 22.680000000000014,
+          "coordinated_outward_support": 5.499999999999998,
+          "coordinated_hold": 2.6999999999999993,
+          "return_reference": 4.099999999999998,
+          "unresolved": 0.019999999999988916,
+          "local_before_qualified_return": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "hold_without_local_witness": 6.899999999999997,
+          "hold_local_witness": 1.3000000000000007,
+          "hold_outbound_not_linked_or_grace": 0.10000000000000497,
+          "other_auxiliary_deviation": 0.20000000000000284,
+          "large_aux_error_small_model_residual": 0.20000000000000284,
+          "tracking_reference_band": 3.899999999999995
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.019999999999988916
+        },
+        "dominant_outbound_source_seconds": {
+          "0": 4.499999999999998,
+          "2": 3.5999999999999943
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 41,
+            "mean_abs": 0.03540693955489706,
+            "p95_abs": 0.059912409785731535
+          },
+          "model_minus_plan": {
+            "samples": 41,
+            "mean_abs": 0.012908184381700093,
+            "p95_abs": 0.02708183975306555
+          },
+          "actual_minus_model": {
+            "samples": 41,
+            "mean_abs": 0.0002948094975711552,
+            "p95_abs": 0.0009327176153804961
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "2": {
+        "duration_seconds": {
+          "nominal_band": 22.599999999999998,
+          "coordinated_outward_support": 5.5,
+          "coordinated_hold": 2.8000000000000043,
+          "return_reference": 4.099999999999991,
+          "unresolved": 7.105427357601002e-15,
+          "local_before_qualified_return": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "hold_without_local_witness": 7.900000000000002,
+          "hold_local_witness": 0.40000000000000213,
+          "hold_outbound_not_linked_or_grace": 0.40000000000000213,
+          "other_auxiliary_deviation": 0.09999999999999076,
+          "large_aux_error_small_model_residual": 0.09999999999999076,
+          "tracking_reference_band": 4.0
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 7.105427357601002e-15
+        },
+        "dominant_outbound_source_seconds": {
+          "0": 4.5,
+          "2": 3.400000000000002
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 41,
+            "mean_abs": 0.033243289459566075,
+            "p95_abs": 0.05180258637457125
+          },
+          "model_minus_plan": {
+            "samples": 41,
+            "mean_abs": 0.012713254033888913,
+            "p95_abs": 0.02585113494954472
+          },
+          "actual_minus_model": {
+            "samples": 41,
+            "mean_abs": 0.0002607141211016253,
+            "p95_abs": 0.0008428375590869841
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "3": {
+        "duration_seconds": {
+          "nominal_band": 27.507000000000005,
+          "local_before_qualified_return": 4.4999999999999964,
+          "unresolved": 0.19299999999999784,
+          "return_reference": 2.8000000000000007,
+          "coordinated_hold": 0.0,
+          "coordinated_outward_support": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 4.4999999999999964,
+          "tracking_reference_band": 2.8000000000000007
+        },
+        "unresolved_reasons_seconds": {
+          "not_full_issued_command": 0.10000000000000142,
+          "pose_not_in_action_interval": 0.09299999999999642
+        },
+        "dominant_outbound_source_seconds": {},
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 28,
+            "mean_abs": 0.019252102912617468,
+            "p95_abs": 0.02293602152338067
+          },
+          "model_minus_plan": {
+            "samples": 28,
+            "mean_abs": 0.015407676021613869,
+            "p95_abs": 0.018983575078920196
+          },
+          "actual_minus_model": {
+            "samples": 28,
+            "mean_abs": 0.00022940025746063877,
+            "p95_abs": 0.0003755343819564799
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "4": {
+        "duration_seconds": {
+          "nominal_band": 25.940000000000005,
+          "coordinated_outward_support": 1.9999999999999982,
+          "coordinated_hold": 4.0,
+          "return_reference": 3.0,
+          "unresolved": 0.05999999999999517,
+          "local_before_qualified_return": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "hold_without_local_witness": 1.9999999999999982,
+          "hold_local_witness": 4.0,
+          "hold_outbound_not_linked_or_grace": 0.2000000000000064,
+          "tracking_reference_band": 3.0
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.05999999999999517
+        },
+        "dominant_outbound_source_seconds": {
+          "3": 5.799999999999992
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 30,
+            "mean_abs": 0.02732647786974705,
+            "p95_abs": 0.032503653514490326
+          },
+          "model_minus_plan": {
+            "samples": 30,
+            "mean_abs": 0.015140271138946807,
+            "p95_abs": 0.021587464494008328
+          },
+          "actual_minus_model": {
+            "samples": 30,
+            "mean_abs": 0.00037099481073274985,
+            "p95_abs": 0.0007356847438348134
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      }
+    },
+    "V2_r016_over733": {
+      "0": {
+        "duration_seconds": {
+          "local_before_qualified_return": 13.336000000000002,
+          "unresolved": 0.26399999999999935,
+          "return_reference": 3.200000000000003,
+          "nominal_band": 18.199999999999996,
+          "coordinated_hold": 0.0,
+          "coordinated_outward_support": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 12.236000000000004,
+          "no_qualified_candidate_recorded": 1.0999999999999979,
+          "tracking_reference_band": 3.200000000000003
+        },
+        "unresolved_reasons_seconds": {
+          "worker_not_accepted": 0.1999999999999993,
+          "pose_not_in_action_interval": 0.06400000000000006
+        },
+        "dominant_outbound_source_seconds": {},
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 32,
+            "mean_abs": 0.019397460009201166,
+            "p95_abs": 0.029215581438711693
+          },
+          "model_minus_plan": {
+            "samples": 32,
+            "mean_abs": 0.011486545847872655,
+            "p95_abs": 0.01819471055773097
+          },
+          "actual_minus_model": {
+            "samples": 32,
+            "mean_abs": 0.00016780734794557563,
+            "p95_abs": 0.0003486599921519895
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "1": {
+        "duration_seconds": {
+          "coordinated_outward_support": 12.479999999999993,
+          "coordinated_hold": 9.600000000000001,
+          "return_reference": 3.2000000000000064,
+          "nominal_band": 9.699999999999996,
+          "unresolved": 0.020000000000003126,
+          "local_before_qualified_return": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "hold_without_local_witness": 14.18,
+          "hold_local_witness": 7.899999999999995,
+          "hold_outbound_not_linked_or_grace": 0.19999999999999574,
+          "tracking_reference_band": 3.2000000000000064
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.020000000000003126
+        },
+        "dominant_outbound_source_seconds": {
+          "0": 5.880000000000001,
+          "1": 6.499999999999998,
+          "2": 9.5
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 32,
+            "mean_abs": 0.03146600113769483,
+            "p95_abs": 0.03862587574086952
+          },
+          "model_minus_plan": {
+            "samples": 32,
+            "mean_abs": 0.010010926434631473,
+            "p95_abs": 0.021331892828733982
+          },
+          "actual_minus_model": {
+            "samples": 32,
+            "mean_abs": 0.000282351405165842,
+            "p95_abs": 0.0006364062487135169
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "2": {
+        "duration_seconds": {
+          "coordinated_outward_support": 12.537999999999997,
+          "coordinated_hold": 9.600000000000001,
+          "return_reference": 3.200000000000003,
+          "nominal_band": 9.599999999999994,
+          "unresolved": 0.06200000000000472,
+          "local_before_qualified_return": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "hold_without_local_witness": 21.738,
+          "hold_local_witness": 0.3999999999999986,
+          "hold_outbound_not_linked_or_grace": 0.3999999999999986,
+          "tracking_reference_band": 3.200000000000003
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.06200000000000472
+        },
+        "dominant_outbound_source_seconds": {
+          "0": 11.137999999999998,
+          "2": 10.600000000000001
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 32,
+            "mean_abs": 0.030210558046955938,
+            "p95_abs": 0.038653330961124714
+          },
+          "model_minus_plan": {
+            "samples": 32,
+            "mean_abs": 0.009988700055204792,
+            "p95_abs": 0.021363997018253013
+          },
+          "actual_minus_model": {
+            "samples": 32,
+            "mean_abs": 0.0003099696985273022,
+            "p95_abs": 0.0007068107631148789
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "3": {
+        "duration_seconds": {
+          "unresolved": 0.12000000000000188,
+          "nominal_band": 19.579999999999995,
+          "local_before_qualified_return": 13.3,
+          "return_reference": 2.0000000000000036,
+          "coordinated_hold": 0.0,
+          "coordinated_outward_support": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 12.499999999999993,
+          "no_qualified_candidate_recorded": 0.8000000000000078,
+          "tracking_reference_band": 2.0000000000000036
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.020000000000000462,
+          "not_full_issued_command": 0.10000000000000142
+        },
+        "dominant_outbound_source_seconds": {},
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 20,
+            "mean_abs": 0.021836289514014798,
+            "p95_abs": 0.025109626123904827
+          },
+          "model_minus_plan": {
+            "samples": 20,
+            "mean_abs": 0.016565310697024983,
+            "p95_abs": 0.017376645035762688
+          },
+          "actual_minus_model": {
+            "samples": 20,
+            "mean_abs": 8.42750885575394e-05,
+            "p95_abs": 0.0001322110346089922
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "4": {
+        "duration_seconds": {
+          "nominal_band": 13.37100000000001,
+          "near_nominal_reference": 0.1000000000000032,
+          "local_before_qualified_return": 3.0,
+          "coordinated_outward_support": 3.599999999999996,
+          "coordinated_hold": 11.900000000000002,
+          "return_reference": 3.0,
+          "unresolved": 0.028999999999989257,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "tracking_reference_band": 3.100000000000003,
+          "gate_closed": 3.0,
+          "hold_without_local_witness": 3.599999999999996,
+          "hold_local_witness": 11.900000000000002,
+          "hold_outbound_not_linked_or_grace": 0.10000000000000142
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.028999999999989257
+        },
+        "dominant_outbound_source_seconds": {
+          "3": 15.399999999999997
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 31,
+            "mean_abs": 0.026607558482243675,
+            "p95_abs": 0.03188598306855328
+          },
+          "model_minus_plan": {
+            "samples": 31,
+            "mean_abs": 0.014801074430073865,
+            "p95_abs": 0.021741573785581836
+          },
+          "actual_minus_model": {
+            "samples": 31,
+            "mean_abs": 0.00039214593372332055,
+            "p95_abs": 0.0007953904127792621
+          }
+        },
+        "accounted_window_seconds": 34.99999999999999,
+        "intervals": 351
+      }
+    },
+    "V2_r016_controlrepeat211": {
+      "0": {
+        "duration_seconds": {
+          "local_before_qualified_return": 14.002,
+          "unresolved": 0.3000000000000025,
+          "return_reference": 2.8999999999999986,
+          "nominal_band": 17.798,
+          "coordinated_hold": 0.0,
+          "coordinated_outward_support": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 12.802,
+          "no_qualified_candidate_recorded": 1.200000000000001,
+          "tracking_reference_band": 2.8999999999999986
+        },
+        "unresolved_reasons_seconds": {
+          "worker_not_accepted": 0.20000000000000284,
+          "not_full_issued_command": 0.09999999999999964
+        },
+        "dominant_outbound_source_seconds": {},
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 29,
+            "mean_abs": 0.018729309191378378,
+            "p95_abs": 0.02673725410242469
+          },
+          "model_minus_plan": {
+            "samples": 29,
+            "mean_abs": 0.012111149581690319,
+            "p95_abs": 0.016289026184097853
+          },
+          "actual_minus_model": {
+            "samples": 29,
+            "mean_abs": 0.00029584101918108513,
+            "p95_abs": 0.000495873170903205
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "1": {
+        "duration_seconds": {
+          "nominal_band": 14.721999999999987,
+          "near_nominal_reference": 0.09999999999999787,
+          "local_before_qualified_return": 3.3000000000000007,
+          "coordinated_outward_support": 3.3000000000000114,
+          "unresolved": 0.17800000000000438,
+          "coordinated_hold": 10.399999999999995,
+          "return_reference": 3.0000000000000036,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "tracking_reference_band": 3.1000000000000014,
+          "gate_closed": 3.3000000000000007,
+          "hold_without_local_witness": 3.3000000000000114,
+          "hold_local_witness": 10.399999999999995,
+          "hold_outbound_not_linked_or_grace": 0.1999999999999993
+        },
+        "unresolved_reasons_seconds": {
+          "worker_not_accepted": 0.09999999999999432,
+          "pose_not_in_action_interval": 0.07800000000001006
+        },
+        "dominant_outbound_source_seconds": {
+          "2": 13.500000000000007
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 31,
+            "mean_abs": 0.020965347879408985,
+            "p95_abs": 0.03430088603443643
+          },
+          "model_minus_plan": {
+            "samples": 31,
+            "mean_abs": 0.014368775712066252,
+            "p95_abs": 0.022057029020594254
+          },
+          "actual_minus_model": {
+            "samples": 31,
+            "mean_abs": 0.00017897536228632518,
+            "p95_abs": 0.00040063856753974614
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "2": {
+        "duration_seconds": {
+          "nominal_band": 20.60999999999999,
+          "local_before_qualified_return": 11.300000000000011,
+          "unresolved": 0.28999999999999915,
+          "return_reference": 2.8000000000000007,
+          "coordinated_hold": 0.0,
+          "coordinated_outward_support": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 10.400000000000006,
+          "no_qualified_candidate_recorded": 0.9000000000000057,
+          "tracking_reference_band": 2.8000000000000007
+        },
+        "unresolved_reasons_seconds": {
+          "not_full_issued_command": 0.19999999999998863,
+          "pose_not_in_action_interval": 0.09000000000001052
+        },
+        "dominant_outbound_source_seconds": {},
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 28,
+            "mean_abs": 0.019904354040089244,
+            "p95_abs": 0.024782164393640546
+          },
+          "model_minus_plan": {
+            "samples": 28,
+            "mean_abs": 0.016527914708645536,
+            "p95_abs": 0.01988770976366244
+          },
+          "actual_minus_model": {
+            "samples": 28,
+            "mean_abs": 8.921174941677443e-05,
+            "p95_abs": 0.0001542910258954033
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "3": {
+        "duration_seconds": {
+          "coordinated_outward_support": 14.600000000000001,
+          "coordinated_hold": 7.399999999999999,
+          "return_reference": 2.6000000000000014,
+          "unresolved": 0.7000000000000064,
+          "nominal_band": 9.699999999999992,
+          "local_before_qualified_return": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "hold_without_local_witness": 21.6,
+          "hold_local_witness": 0.3999999999999986,
+          "hold_outbound_not_linked_or_grace": 0.3999999999999986,
+          "tracking_reference_band": 2.6000000000000014
+        },
+        "unresolved_reasons_seconds": {
+          "worker_not_accepted": 0.3000000000000007,
+          "no_adopted_coordination_reference": 0.3999999999999986,
+          "pose_not_in_action_interval": 7.105427357601002e-15
+        },
+        "dominant_outbound_source_seconds": {
+          "0": 13.000000000000004,
+          "3": 8.599999999999998
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 26,
+            "mean_abs": 0.01539795252471353,
+            "p95_abs": 0.03374111223139106
+          },
+          "model_minus_plan": {
+            "samples": 26,
+            "mean_abs": 0.015145456465216338,
+            "p95_abs": 0.021993866290627592
+          },
+          "actual_minus_model": {
+            "samples": 26,
+            "mean_abs": 0.0007641271131092283,
+            "p95_abs": 0.0020405007277744386
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "4": {
+        "duration_seconds": {
+          "coordinated_outward_support": 14.530999999999999,
+          "coordinated_hold": 7.5,
+          "return_reference": 4.0,
+          "nominal_band": 8.900000000000006,
+          "unresolved": 0.06899999999999551,
+          "local_before_qualified_return": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "hold_without_local_witness": 15.831,
+          "hold_local_witness": 6.199999999999999,
+          "hold_outbound_not_linked_or_grace": 0.1999999999999993,
+          "tracking_reference_band": 4.0
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.06899999999999551
+        },
+        "dominant_outbound_source_seconds": {
+          "0": 10.431000000000001,
+          "4": 3.7999999999999936,
+          "3": 7.600000000000005
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 40,
+            "mean_abs": 0.02609184303447861,
+            "p95_abs": 0.03954917465177205
+          },
+          "model_minus_plan": {
+            "samples": 40,
+            "mean_abs": 0.011976151141313339,
+            "p95_abs": 0.021779489732366774
+          },
+          "actual_minus_model": {
+            "samples": 40,
+            "mean_abs": 0.00042766580515157945,
+            "p95_abs": 0.0009733629415640536
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      }
+    },
+    "V2_r016_aligned211": {
+      "0": {
+        "duration_seconds": {
+          "nominal_band": 23.455999999999996,
+          "local_before_qualified_return": 3.3000000000000007,
+          "coordinated_outward_support": 1.1000000000000032,
+          "coordinated_hold": 4.299999999999997,
+          "return_reference": 2.8000000000000043,
+          "unresolved": 0.04399999999999693,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 3.3000000000000007,
+          "hold_without_local_witness": 1.1000000000000032,
+          "hold_local_witness": 4.299999999999997,
+          "hold_outbound_not_linked_or_grace": 0.19999999999999574,
+          "tracking_reference_band": 2.8000000000000043
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.04399999999999693
+        },
+        "dominant_outbound_source_seconds": {
+          "0": 1.1000000000000032,
+          "3": 4.100000000000001
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 28,
+            "mean_abs": 0.025870661284058738,
+            "p95_abs": 0.02688362023061166
+          },
+          "model_minus_plan": {
+            "samples": 28,
+            "mean_abs": 0.01684162426243953,
+            "p95_abs": 0.021549940333865175
+          },
+          "actual_minus_model": {
+            "samples": 28,
+            "mean_abs": 0.00011144497910906588,
+            "p95_abs": 0.0002289782633089099
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "1": {
+        "duration_seconds": {
+          "nominal_band": 23.529,
+          "coordinated_outward_support": 4.5,
+          "coordinated_hold": 4.099999999999998,
+          "return_reference": 2.8000000000000043,
+          "unresolved": 0.07099999999999795,
+          "local_before_qualified_return": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "hold_without_local_witness": 8.599999999999998,
+          "hold_outbound_not_linked_or_grace": 0.10000000000000142,
+          "tracking_reference_band": 2.8000000000000043
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.07099999999999795
+        },
+        "dominant_outbound_source_seconds": {
+          "0": 4.5,
+          "3": 3.9999999999999964
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 28,
+            "mean_abs": 0.02701603233968256,
+            "p95_abs": 0.028699893203570696
+          },
+          "model_minus_plan": {
+            "samples": 28,
+            "mean_abs": 0.017160615723233356,
+            "p95_abs": 0.02195774529447647
+          },
+          "actual_minus_model": {
+            "samples": 28,
+            "mean_abs": 0.00013110199188816538,
+            "p95_abs": 0.00026347618547256093
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "2": {
+        "duration_seconds": {
+          "nominal_band": 23.511000000000003,
+          "coordinated_outward_support": 4.5,
+          "coordinated_hold": 4.099999999999994,
+          "return_reference": 2.8000000000000043,
+          "unresolved": 0.08899999999999864,
+          "local_before_qualified_return": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "hold_without_local_witness": 8.599999999999994,
+          "hold_outbound_not_linked_or_grace": 0.10000000000000142,
+          "tracking_reference_band": 2.8000000000000043
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.08899999999999864
+        },
+        "dominant_outbound_source_seconds": {
+          "0": 4.5,
+          "3": 3.999999999999993
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 28,
+            "mean_abs": 0.026021405338380328,
+            "p95_abs": 0.02731604638813456
+          },
+          "model_minus_plan": {
+            "samples": 28,
+            "mean_abs": 0.017160145225038743,
+            "p95_abs": 0.022107161365457158
+          },
+          "actual_minus_model": {
+            "samples": 28,
+            "mean_abs": 0.00012590201393637107,
+            "p95_abs": 0.00026968930302847524
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "3": {
+        "duration_seconds": {
+          "nominal_band": 28.81900000000001,
+          "local_before_qualified_return": 3.299999999999999,
+          "return_reference": 2.6000000000000014,
+          "unresolved": 0.2809999999999917,
+          "coordinated_hold": 0.0,
+          "coordinated_outward_support": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 3.299999999999999,
+          "tracking_reference_band": 2.6000000000000014
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.2809999999999917
+        },
+        "dominant_outbound_source_seconds": {},
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 26,
+            "mean_abs": 0.02249186327358004,
+            "p95_abs": 0.024378258654237622
+          },
+          "model_minus_plan": {
+            "samples": 26,
+            "mean_abs": 0.016602876768134715,
+            "p95_abs": 0.0179851849889933
+          },
+          "actual_minus_model": {
+            "samples": 26,
+            "mean_abs": 4.486260431969813e-05,
+            "p95_abs": 0.00010206560964271666
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "4": {
+        "duration_seconds": {
+          "nominal_band": 25.150999999999993,
+          "local_before_qualified_return": 6.400000000000002,
+          "unresolved": 0.24900000000000233,
+          "return_reference": 3.200000000000003,
+          "coordinated_hold": 0.0,
+          "coordinated_outward_support": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 6.400000000000002,
+          "tracking_reference_band": 0.8000000000000043,
+          "behind_auxiliary": 2.3999999999999986,
+          "large_aux_error_small_model_residual": 2.3999999999999986
+        },
+        "unresolved_reasons_seconds": {
+          "not_full_issued_command": 0.09999999999999787,
+          "worker_not_accepted": 0.09999999999999787,
+          "pose_not_in_action_interval": 0.049000000000006594
+        },
+        "dominant_outbound_source_seconds": {},
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 32,
+            "mean_abs": 0.08425618274391186,
+            "p95_abs": 0.15993709346822876
+          },
+          "model_minus_plan": {
+            "samples": 32,
+            "mean_abs": 0.006807482390132642,
+            "p95_abs": 0.02013826472502232
+          },
+          "actual_minus_model": {
+            "samples": 32,
+            "mean_abs": 0.0011809093742200967,
+            "p95_abs": 0.0023787035369670193
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      }
+    },
+    "V2_r016_control211": {
+      "0": {
+        "duration_seconds": {
+          "local_before_qualified_return": 10.966000000000001,
+          "unresolved": 3.9340000000000046,
+          "other_reference": 0.6999999999999993,
+          "return_reference": 5.499999999999986,
+          "nominal_band": 10.5,
+          "coordinated_outward_support": 3.4000000000000092,
+          "coordinated_hold": 0.0,
+          "near_nominal_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 9.266000000000002,
+          "no_qualified_candidate_recorded": 1.6999999999999993,
+          "tracking_reference_band": 3.8999999999999915,
+          "hold_without_local_witness": 3.4000000000000092,
+          "behind_auxiliary": 1.5999999999999943,
+          "large_aux_error_small_model_residual": 1.5999999999999943
+        },
+        "unresolved_reasons_seconds": {
+          "not_full_issued_command": 1.299999999999999,
+          "no_adopted_coordination_reference": 0.9999999999999982,
+          "worker_not_accepted": 1.6000000000000085,
+          "pose_not_in_action_interval": 0.03399999999999892
+        },
+        "dominant_outbound_source_seconds": {
+          "4": 3.4000000000000092
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 55,
+            "mean_abs": 0.03230429120759425,
+            "p95_abs": 0.07844425877540893
+          },
+          "model_minus_plan": {
+            "samples": 55,
+            "mean_abs": 0.012932627162418308,
+            "p95_abs": 0.0322792843449774
+          },
+          "actual_minus_model": {
+            "samples": 55,
+            "mean_abs": 0.0004818357117563157,
+            "p95_abs": 0.001346604218515973
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "1": {
+        "duration_seconds": {
+          "nominal_band": 6.386999999999999,
+          "local_before_qualified_return": 2.700000000000001,
+          "coordinated_outward_support": 4.400000000000006,
+          "coordinated_hold": 14.500000000000004,
+          "return_reference": 5.700000000000003,
+          "unresolved": 1.3129999999999882,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 1.700000000000001,
+          "hold_without_local_witness": 5.800000000000011,
+          "hold_local_witness": 13.099999999999998,
+          "hold_outbound_not_linked_or_grace": 0.19999999999999218,
+          "tracking_reference_band": 3.6000000000000014,
+          "no_qualified_candidate_recorded": 1.0,
+          "behind_auxiliary": 2.1000000000000014,
+          "large_aux_error_small_model_residual": 2.1000000000000014
+        },
+        "unresolved_reasons_seconds": {
+          "no_adopted_coordination_reference": 1.29999999999999,
+          "pose_not_in_action_interval": 0.012999999999998124
+        },
+        "dominant_outbound_source_seconds": {
+          "0": 1.0,
+          "2": 9.599999999999998,
+          "4": 8.10000000000002
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 57,
+            "mean_abs": 0.10577799470510796,
+            "p95_abs": 0.3870294516297385
+          },
+          "model_minus_plan": {
+            "samples": 57,
+            "mean_abs": 0.011477607389928866,
+            "p95_abs": 0.02203061944154161
+          },
+          "actual_minus_model": {
+            "samples": 57,
+            "mean_abs": 0.0013712233510627474,
+            "p95_abs": 0.008671105215722957
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "2": {
+        "duration_seconds": {
+          "nominal_band": 10.767999999999986,
+          "local_before_qualified_return": 7.899999999999999,
+          "unresolved": 0.632000000000005,
+          "coordinated_outward_support": 3.6999999999999957,
+          "coordinated_hold": 6.599999999999994,
+          "return_reference": 5.40000000000002,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 7.899999999999999,
+          "hold_without_local_witness": 4.399999999999999,
+          "hold_local_witness": 5.8999999999999915,
+          "hold_outbound_not_linked_or_grace": 0.1999999999999993,
+          "tracking_reference_band": 3.000000000000007,
+          "behind_auxiliary": 2.400000000000013,
+          "large_aux_error_small_model_residual": 2.400000000000013
+        },
+        "unresolved_reasons_seconds": {
+          "worker_not_accepted": 0.10000000000000142,
+          "not_full_issued_command": 0.10000000000000142,
+          "no_adopted_coordination_reference": 0.3999999999999986,
+          "pose_not_in_action_interval": 0.03200000000000358
+        },
+        "dominant_outbound_source_seconds": {
+          "4": 8.299999999999994,
+          "1": 1.7999999999999972
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 54,
+            "mean_abs": 0.09285726844587919,
+            "p95_abs": 0.2958527307646054
+          },
+          "model_minus_plan": {
+            "samples": 54,
+            "mean_abs": 0.011592981529764802,
+            "p95_abs": 0.019453694971000447
+          },
+          "actual_minus_model": {
+            "samples": 54,
+            "mean_abs": 0.0005143058458188326,
+            "p95_abs": 0.002144822674408921
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "3": {
+        "duration_seconds": {
+          "coordinated_outward_support": 16.045,
+          "return_reference": 6.300000000000001,
+          "unresolved": 3.555000000000005,
+          "coordinated_hold": 3.0999999999999943,
+          "nominal_band": 6.0,
+          "local_before_qualified_return": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "hold_without_local_witness": 18.74499999999999,
+          "tracking_reference_band": 5.200000000000003,
+          "hold_local_witness": 0.40000000000000213,
+          "hold_outbound_not_linked_or_grace": 0.40000000000000213,
+          "other_auxiliary_deviation": 1.0999999999999979,
+          "large_aux_error_small_model_residual": 1.0999999999999979
+        },
+        "unresolved_reasons_seconds": {
+          "no_adopted_coordination_reference": 3.5000000000000053,
+          "pose_not_in_action_interval": 0.054999999999999716
+        },
+        "dominant_outbound_source_seconds": {
+          "0": 14.244999999999996,
+          "3": 2.699999999999992,
+          "4": 1.8000000000000043
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 63,
+            "mean_abs": 0.04247721509908544,
+            "p95_abs": 0.13552300219532087
+          },
+          "model_minus_plan": {
+            "samples": 63,
+            "mean_abs": 0.017187934339684782,
+            "p95_abs": 0.03511949075353125
+          },
+          "actual_minus_model": {
+            "samples": 63,
+            "mean_abs": 0.0004692424801660033,
+            "p95_abs": 0.0010844279345117223
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "4": {
+        "duration_seconds": {
+          "coordinated_outward_support": 14.45000000000002,
+          "local_before_qualified_return": 3.3999999999999844,
+          "unresolved": 4.849999999999984,
+          "coordinated_hold": 6.9999999999999964,
+          "return_reference": 3.099999999999998,
+          "nominal_band": 2.1000000000000085,
+          "other_reference": 0.10000000000000853,
+          "near_nominal_reference": 0.0
+        },
+        "subduration_seconds": {
+          "hold_without_local_witness": 21.450000000000017,
+          "no_qualified_candidate_recorded": 2.9999999999999876,
+          "gate_closed": 0.3999999999999968,
+          "hold_outbound_not_linked_or_grace": 0.20000000000000284,
+          "tracking_reference_band": 3.099999999999998
+        },
+        "unresolved_reasons_seconds": {
+          "no_adopted_coordination_reference": 4.699999999999992,
+          "not_full_issued_command": 0.09999999999998721,
+          "pose_not_in_action_interval": 0.05000000000000426
+        },
+        "dominant_outbound_source_seconds": {
+          "0": 14.05000000000001,
+          "4": 2.499999999999991,
+          "3": 4.599999999999998,
+          "1": 0.10000000000001563
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 31,
+            "mean_abs": 0.032578435297772594,
+            "p95_abs": 0.050393084631536744
+          },
+          "model_minus_plan": {
+            "samples": 31,
+            "mean_abs": 0.011684781583460958,
+            "p95_abs": 0.023980293865527524
+          },
+          "actual_minus_model": {
+            "samples": 31,
+            "mean_abs": 0.0002522356615044268,
+            "p95_abs": 0.0006173160199113292
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      }
+    },
+    "V2_r016_repeat211": {
+      "0": {
+        "duration_seconds": {
+          "local_before_qualified_return": 13.277000000000005,
+          "unresolved": 0.32300000000000395,
+          "return_reference": 3.2999999999999936,
+          "nominal_band": 18.099999999999998,
+          "coordinated_hold": 0.0,
+          "coordinated_outward_support": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 12.276999999999997,
+          "no_qualified_candidate_recorded": 1.000000000000007,
+          "tracking_reference_band": 3.2999999999999936
+        },
+        "unresolved_reasons_seconds": {
+          "worker_not_accepted": 0.1999999999999993,
+          "not_full_issued_command": 0.10000000000000142,
+          "pose_not_in_action_interval": 0.02300000000000324
+        },
+        "dominant_outbound_source_seconds": {},
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 33,
+            "mean_abs": 0.02309025705110808,
+            "p95_abs": 0.03191326316985809
+          },
+          "model_minus_plan": {
+            "samples": 33,
+            "mean_abs": 0.011918516688148644,
+            "p95_abs": 0.018926593789610764
+          },
+          "actual_minus_model": {
+            "samples": 33,
+            "mean_abs": 0.00016733192232697987,
+            "p95_abs": 0.00038090795351267137
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "1": {
+        "duration_seconds": {
+          "coordinated_outward_support": 13.797,
+          "coordinated_hold": 7.600000000000005,
+          "return_reference": 4.099999999999994,
+          "nominal_band": 9.5,
+          "unresolved": 0.0030000000000001137,
+          "local_before_qualified_return": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "hold_without_local_witness": 15.597000000000001,
+          "hold_local_witness": 5.800000000000004,
+          "hold_outbound_not_linked_or_grace": 0.10000000000000497,
+          "tracking_reference_band": 4.099999999999994
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.0030000000000001137
+        },
+        "dominant_outbound_source_seconds": {
+          "0": 10.697000000000003,
+          "1": 4.299999999999997,
+          "2": 6.300000000000001
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 41,
+            "mean_abs": 0.03325403516772,
+            "p95_abs": 0.0393445763079282
+          },
+          "model_minus_plan": {
+            "samples": 41,
+            "mean_abs": 0.01244356114374607,
+            "p95_abs": 0.021609089084462463
+          },
+          "actual_minus_model": {
+            "samples": 41,
+            "mean_abs": 0.00016264303574664438,
+            "p95_abs": 0.0003739523324616245
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "2": {
+        "duration_seconds": {
+          "coordinated_outward_support": 13.716999999999995,
+          "coordinated_hold": 7.700000000000006,
+          "return_reference": 2.0999999999999908,
+          "unresolved": 1.5830000000000126,
+          "nominal_band": 9.899999999999995,
+          "local_before_qualified_return": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "hold_without_local_witness": 21.017000000000003,
+          "hold_local_witness": 0.3999999999999986,
+          "hold_outbound_not_linked_or_grace": 0.3999999999999986,
+          "tracking_reference_band": 1.5999999999999979,
+          "behind_auxiliary": 0.4999999999999929,
+          "large_aux_error_small_model_residual": 0.4999999999999929
+        },
+        "unresolved_reasons_seconds": {
+          "worker_not_accepted": 0.30000000000000426,
+          "no_adopted_coordination_reference": 1.2000000000000028,
+          "pose_not_in_action_interval": 0.08300000000000551
+        },
+        "dominant_outbound_source_seconds": {
+          "0": 11.916999999999991,
+          "2": 9.100000000000012
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 21,
+            "mean_abs": 0.03133777386473144,
+            "p95_abs": 0.037898768987447595
+          },
+          "model_minus_plan": {
+            "samples": 21,
+            "mean_abs": 0.013488464068981229,
+            "p95_abs": 0.021689074228873784
+          },
+          "actual_minus_model": {
+            "samples": 21,
+            "mean_abs": 0.00045796800753074497,
+            "p95_abs": 0.0009628293503063379
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "3": {
+        "duration_seconds": {
+          "nominal_band": 20.137000000000004,
+          "local_before_qualified_return": 13.8,
+          "return_reference": 1.0,
+          "unresolved": 0.06299999999999528,
+          "coordinated_hold": 0.0,
+          "coordinated_outward_support": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 13.8,
+          "tracking_reference_band": 1.0
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.06299999999999528
+        },
+        "dominant_outbound_source_seconds": {},
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 10,
+            "mean_abs": 0.01937062680115837,
+            "p95_abs": 0.021439273004359587
+          },
+          "model_minus_plan": {
+            "samples": 10,
+            "mean_abs": 0.015651998484380324,
+            "p95_abs": 0.016102722969197607
+          },
+          "actual_minus_model": {
+            "samples": 10,
+            "mean_abs": 0.00010106598144474788,
+            "p95_abs": 0.00019326103724970616
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "4": {
+        "duration_seconds": {
+          "unresolved": 0.009999999999999787,
+          "nominal_band": 13.29,
+          "local_before_qualified_return": 2.7999999999999954,
+          "coordinated_outward_support": 3.1999999999999993,
+          "coordinated_hold": 12.700000000000003,
+          "return_reference": 3.0000000000000036,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 2.7999999999999954,
+          "hold_without_local_witness": 3.1999999999999993,
+          "hold_local_witness": 12.700000000000003,
+          "hold_outbound_not_linked_or_grace": 0.09999999999999787,
+          "tracking_reference_band": 3.0000000000000036
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.009999999999999787
+        },
+        "dominant_outbound_source_seconds": {
+          "3": 15.800000000000004
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 30,
+            "mean_abs": 0.027958104735666577,
+            "p95_abs": 0.03195629097317469
+          },
+          "model_minus_plan": {
+            "samples": 30,
+            "mean_abs": 0.015138744188630723,
+            "p95_abs": 0.021760943327113213
+          },
+          "actual_minus_model": {
+            "samples": 30,
+            "mean_abs": 0.00042885911943879953,
+            "p95_abs": 0.0007919151370362476
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      }
+    },
+    "V2_r016_over211": {
+      "0": {
+        "duration_seconds": {
+          "local_before_qualified_return": 13.579000000000008,
+          "unresolved": 0.12099999999999866,
+          "return_reference": 3.0,
+          "nominal_band": 18.299999999999994,
+          "coordinated_hold": 0.0,
+          "coordinated_outward_support": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 12.179000000000004,
+          "no_qualified_candidate_recorded": 1.400000000000004,
+          "tracking_reference_band": 3.0
+        },
+        "unresolved_reasons_seconds": {
+          "not_full_issued_command": 0.09999999999999787,
+          "pose_not_in_action_interval": 0.021000000000000796
+        },
+        "dominant_outbound_source_seconds": {},
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 30,
+            "mean_abs": 0.019115371268839877,
+            "p95_abs": 0.027002827163413123
+          },
+          "model_minus_plan": {
+            "samples": 30,
+            "mean_abs": 0.011423638577305512,
+            "p95_abs": 0.016999099446488218
+          },
+          "actual_minus_model": {
+            "samples": 30,
+            "mean_abs": 0.00012930250412571145,
+            "p95_abs": 0.0002936104433364922
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "1": {
+        "duration_seconds": {
+          "coordinated_outward_support": 13.966999999999999,
+          "coordinated_hold": 7.299999999999997,
+          "return_reference": 3.200000000000003,
+          "nominal_band": 10.5,
+          "unresolved": 0.03300000000000125,
+          "local_before_qualified_return": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "hold_without_local_witness": 15.567,
+          "hold_local_witness": 5.699999999999996,
+          "hold_outbound_not_linked_or_grace": 0.19999999999999218,
+          "tracking_reference_band": 3.200000000000003
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.03300000000000125
+        },
+        "dominant_outbound_source_seconds": {
+          "0": 13.466999999999999,
+          "1": 2.1000000000000014,
+          "2": 5.5000000000000036
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 32,
+            "mean_abs": 0.03144298453360156,
+            "p95_abs": 0.038436616656397915
+          },
+          "model_minus_plan": {
+            "samples": 32,
+            "mean_abs": 0.010334077671114878,
+            "p95_abs": 0.021510711906387092
+          },
+          "actual_minus_model": {
+            "samples": 32,
+            "mean_abs": 0.0002548924164835747,
+            "p95_abs": 0.0005327987186964589
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "2": {
+        "duration_seconds": {
+          "coordinated_outward_support": 13.942,
+          "coordinated_hold": 7.400000000000002,
+          "return_reference": 2.6000000000000014,
+          "unresolved": 1.2579999999999885,
+          "nominal_band": 9.800000000000008,
+          "local_before_qualified_return": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "hold_without_local_witness": 20.942,
+          "hold_local_witness": 0.40000000000000213,
+          "hold_outbound_not_linked_or_grace": 0.40000000000000213,
+          "tracking_reference_band": 1.2000000000000028,
+          "behind_auxiliary": 1.3999999999999986,
+          "large_aux_error_small_model_residual": 1.3999999999999986
+        },
+        "unresolved_reasons_seconds": {
+          "worker_not_accepted": 0.9999999999999929,
+          "no_adopted_coordination_reference": 0.20000000000000284,
+          "pose_not_in_action_interval": 0.057999999999992724
+        },
+        "dominant_outbound_source_seconds": {
+          "0": 13.942,
+          "2": 7.0
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 26,
+            "mean_abs": 0.04600234231740215,
+            "p95_abs": 0.0827183136277381
+          },
+          "model_minus_plan": {
+            "samples": 26,
+            "mean_abs": 0.013657425073614124,
+            "p95_abs": 0.02172246721881299
+          },
+          "actual_minus_model": {
+            "samples": 26,
+            "mean_abs": 0.0006263822209639011,
+            "p95_abs": 0.001299182522664366
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "3": {
+        "duration_seconds": {
+          "nominal_band": 20.150999999999993,
+          "local_before_qualified_return": 11.0,
+          "return_reference": 3.8000000000000007,
+          "unresolved": 0.049000000000006594,
+          "coordinated_hold": 0.0,
+          "coordinated_outward_support": 0.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 10.7,
+          "no_qualified_candidate_recorded": 0.3000000000000007,
+          "tracking_reference_band": 3.8000000000000007
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.049000000000006594
+        },
+        "dominant_outbound_source_seconds": {},
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 38,
+            "mean_abs": 0.022226091529077806,
+            "p95_abs": 0.02447565968746445
+          },
+          "model_minus_plan": {
+            "samples": 38,
+            "mean_abs": 0.017269342202537355,
+            "p95_abs": 0.020373541327790606
+          },
+          "actual_minus_model": {
+            "samples": 38,
+            "mean_abs": 0.00012531695505659627,
+            "p95_abs": 0.00022834114968098558
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      },
+      "4": {
+        "duration_seconds": {
+          "unresolved": 0.010000000000000675,
+          "nominal_band": 16.289999999999996,
+          "local_before_qualified_return": 2.5999999999999996,
+          "coordinated_outward_support": 3.4999999999999982,
+          "coordinated_hold": 9.600000000000005,
+          "return_reference": 3.0,
+          "near_nominal_reference": 0.0,
+          "other_reference": 0.0
+        },
+        "subduration_seconds": {
+          "gate_closed": 2.5999999999999996,
+          "hold_without_local_witness": 3.4999999999999982,
+          "hold_local_witness": 9.600000000000005,
+          "hold_outbound_not_linked_or_grace": 0.10000000000000497,
+          "tracking_reference_band": 3.0
+        },
+        "unresolved_reasons_seconds": {
+          "pose_not_in_action_interval": 0.010000000000000675
+        },
+        "dominant_outbound_source_seconds": {
+          "3": 12.999999999999998
+        },
+        "residuals": {
+          "plan_minus_auxiliary": {
+            "samples": 30,
+            "mean_abs": 0.028270162061543327,
+            "p95_abs": 0.03239514091547466
+          },
+          "model_minus_plan": {
+            "samples": 30,
+            "mean_abs": 0.014930129468502912,
+            "p95_abs": 0.021708739336251413
+          },
+          "actual_minus_model": {
+            "samples": 30,
+            "mean_abs": 0.00044291330929043806,
+            "p95_abs": 0.000807827366336461
+          }
+        },
+        "accounted_window_seconds": 35.0,
+        "intervals": 351
+      }
+    }
+  },
+  "preparation_failures": [
+    "Initial tool incorrectly required a broadcast record for a local self-request; corrected to local proposal link, failed source/log preserved.",
+    "Initial plot input-archive lookup used wrong ancestor; corrected with explicit manifest option and automatic discovery, failed source/log preserved."
+  ]
+}
