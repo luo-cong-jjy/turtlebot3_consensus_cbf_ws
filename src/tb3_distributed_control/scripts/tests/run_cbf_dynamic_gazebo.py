@@ -205,6 +205,9 @@ def main():
     env.update(ROS_MASTER_URI='http://127.0.0.1:'+str(free_port()),ROS_IP='127.0.0.1',
         GAZEBO_MASTER_URI='http://127.0.0.1:'+str(free_port()),ROS_HOME=str(out/'ros'),ROS_LOG_DIR=str(out/'roslog'),
         GAZEBO_MODEL_DATABASE_URI='',OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MPLBACKEND='Agg')
+    # update() alone does not remove inherited ROS_HOSTNAME/ROS_NAMESPACE.
+    # Parent evaluator must advertise the same loopback interface as children.
+    os.environ.pop('ROS_HOSTNAME',None);os.environ.pop('ROS_NAMESPACE',None)
     os.environ.update(env);processes=[];streams=[];truth=[];begins=[];completed=[];last={};audit={};seed_info={}
     marker_messages=[];peer_marker_messages=[];capture_error=None;captured=False
     def launch(command,name):
