@@ -291,7 +291,9 @@ def main():
         if args.return_retime:
             name='five_turtlebot3_cbf_return_retime.launch'
             delta_args+=['intent_return_retime:=true','return_retime_scope:='+args.return_retime_scope]
-        if args.single_return_owner:name='five_turtlebot3_cbf_return_owner.launch'
+        if args.single_return_owner:
+            name='five_turtlebot3_cbf_return_owner.launch'
+            delta_args+=['single_return_owner:=true']
         process=launch(['roslaunch','tb3_distributed_control',name,'gui:=false','open_rviz:='+str(args.open_rviz or args.capture_rviz).lower(),
             'scenario:='+args.scenario,'total_time:='+str(args.duration),'output_dir:='+str(out),'active_experiment:='+str(active).lower(),'local_reference_mode:='+args.local_reference_mode,'spatial_pass:='+args.spatial_pass,'spatial_lateral_extras:='+args.spatial_lateral_extras,'spatial_shift_durations:='+args.spatial_shift_durations,'spatial_predictive_return:='+args.spatial_predictive_return,'spatial_activation_threshold:='+str(args.spatial_activation_threshold),'spatial_activation_preview_seconds:='+str(args.spatial_activation_preview_seconds),'spatial_compiled_rollout:='+args.spatial_compiled_rollout,'spatial_timeout_carry:='+args.spatial_timeout_carry,'spatial_runtime_guard:='+args.spatial_runtime_guard,'spatial_prefix_retention:='+args.spatial_prefix_retention,
             'gazebo_seed:='+('' if args.gazebo_seed is None else str(args.gazebo_seed)),

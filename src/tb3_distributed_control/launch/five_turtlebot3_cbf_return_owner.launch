@@ -1,8 +1,9 @@
 <launch>
-  <param name="/cbf/mpc/intent_single_return_owner" value="true" type="bool" />
+  <arg name="single_return_owner" default="false" />
+  <param name="/cbf/mpc/intent_single_return_owner" value="$(arg single_return_owner)" type="bool" />
   <arg name="return_retime_scope" default="both" />
   <param name="/cbf/mpc/intent_return_retime_scope" value="$(arg return_retime_scope)" type="str" />
-  <arg name="intent_return_retime" default="true" />
+  <arg name="intent_return_retime" default="false" />
   <param name="/cbf/mpc/intent_return_retime" value="$(arg intent_return_retime)" type="bool" />
   <arg name="intent_cohort_contraction" default="true" />
   <param name="/cbf/mpc/intent_cohort_contraction" value="$(arg intent_cohort_contraction)" type="bool" />

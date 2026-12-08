@@ -1,0 +1,191 @@
+{
+  "phase": "return-owner-2026-12-08",
+  "parent": "b9b4a3524363db795cd79014dee82b7bb445325d",
+  "frozen_algorithm": "694f101",
+  "frozen_batch2": "7fda468",
+  "unit_checks": 354,
+  "attempts": 6,
+  "recorded_complete": 5,
+  "excluded_connection_attempts": [
+    "V1_r016_over211"
+  ],
+  "all_model_audits_passed": true,
+  "cases": {
+    "V2_r016_aligned211": {
+      "passed": true,
+      "width": 2.013904737197163,
+      "instant_width": 1.7643372347391233,
+      "minimum_speed": 0.10829792387626536,
+      "maximum_stop": 0.0,
+      "faults": 0,
+      "final_pair": 0.0032640254727095293,
+      "peer_gap": 0.1255672086251926,
+      "actor_gap": 0.22324676960882606,
+      "publish_max_ms": 24.471316020935774,
+      "lateral_error_integral": 11.732679161116446,
+      "lateral_settle_times_035": [
+        18.413,
+        18.293,
+        18.413,
+        18.458000000000002,
+        19.240000000000002
+      ]
+    },
+    "V2_r016_control211": {
+      "passed": true,
+      "width": 1.7516880201407654,
+      "instant_width": 1.6554501113761886,
+      "minimum_speed": 0.10478671838488252,
+      "maximum_stop": 0.0,
+      "faults": 0,
+      "final_pair": 0.0031133757353571023,
+      "peer_gap": 0.17318934019630988,
+      "actor_gap": 0.1978687176178504,
+      "publish_max_ms": 29.770545952487737,
+      "lateral_error_integral": 32.228226190007405,
+      "lateral_settle_times_035": [
+        21.453000000000003,
+        29.011000000000003,
+        29.176000000000002,
+        29.344,
+        30.462000000000003
+      ]
+    },
+    "V2_r016_head211": {
+      "passed": true,
+      "width": 1.730115757312644,
+      "instant_width": 1.6807540910264873,
+      "minimum_speed": 0.10770103607143477,
+      "maximum_stop": 0.0,
+      "faults": 0,
+      "final_pair": 0.0024528665936789863,
+      "peer_gap": 0.17285851167168675,
+      "actor_gap": 0.2090399398580205,
+      "publish_max_ms": 32.53864700673148,
+      "lateral_error_integral": 13.462626812744878,
+      "lateral_settle_times_035": [
+        17.293,
+        21.145,
+        20.863,
+        20.693,
+        20.581
+      ]
+    },
+    "V2_r016_over211": {
+      "passed": true,
+      "width": 1.7414851393545636,
+      "instant_width": 1.676813832982855,
+      "minimum_speed": 0.10139416046243888,
+      "maximum_stop": 0.0,
+      "faults": 0,
+      "final_pair": 0.0028442204955459655,
+      "peer_gap": 0.1775548270692524,
+      "actor_gap": 0.19449183017177102,
+      "publish_max_ms": 19.404949969612062,
+      "lateral_error_integral": 33.16377782164755,
+      "lateral_settle_times_035": [
+        21.139000000000003,
+        29.244,
+        29.466,
+        29.975,
+        31.722
+      ]
+    },
+    "V2_r016_repeat211": {
+      "passed": true,
+      "width": 1.9547792586096118,
+      "instant_width": 1.8482416326143616,
+      "minimum_speed": 0.104302458412727,
+      "maximum_stop": 0.0,
+      "faults": 0,
+      "final_pair": 0.003381903698756145,
+      "peer_gap": 0.18080625836267944,
+      "actor_gap": 0.2058153120989532,
+      "publish_max_ms": 25.838713045231998,
+      "lateral_error_integral": 35.2728173842814,
+      "lateral_settle_times_035": [
+        21.580000000000002,
+        31.832,
+        30.21,
+        30.878,
+        29.264000000000003
+      ]
+    }
+  },
+  "retimes": {
+    "V2_r016_aligned211": {
+      "local_selected": 0,
+      "cohort_selected": 3,
+      "cohort_reference_adopted": 3
+    },
+    "V2_r016_control211": {
+      "local_selected": 0,
+      "cohort_selected": 1,
+      "cohort_reference_adopted": 1
+    },
+    "V2_r016_head211": {
+      "local_selected": 0,
+      "cohort_selected": 1,
+      "cohort_reference_adopted": 1
+    },
+    "V2_r016_over211": {
+      "local_selected": 0,
+      "cohort_selected": 1,
+      "cohort_reference_adopted": 1
+    },
+    "V2_r016_repeat211": {
+      "local_selected": 0,
+      "cohort_selected": 1,
+      "cohort_reference_adopted": 1
+    }
+  },
+  "owner_audits": {
+    "V2_r016_aligned211": {
+      "passed": true,
+      "counts": {
+        "local": 1745,
+        "cohort": 260
+      }
+    },
+    "V2_r016_control211": {
+      "passed": true,
+      "counts": {}
+    },
+    "V2_r016_head211": {
+      "passed": true,
+      "counts": {
+        "local": 1780,
+        "cohort": 224
+      }
+    },
+    "V2_r016_over211": {
+      "passed": true,
+      "counts": {
+        "local": 1573,
+        "cohort": 432
+      }
+    },
+    "V2_r016_repeat211": {
+      "passed": true,
+      "counts": {
+        "local": 1553,
+        "cohort": 451
+      }
+    }
+  },
+  "completed_motion_passes": 5,
+  "enabled_motion_passes": 4,
+  "first_steps": 10048,
+  "full_current": 10024,
+  "one_step": 24,
+  "cohort_curves": 1783,
+  "scan_replay_checks": 9344,
+  "control_replay_checks": 8898,
+  "default_old_entries_unchanged": true,
+  "remote_pushed": false,
+  "scope": "Auxiliary-reference retiming ownership only, not a single geometric curve, global time sync or executed control feedback. One excluded evaluator connection attempt retained. Independent finite trials and control, not statistical success rate or causal proof. Gaussian noise, sampled safety model and motion thresholds retained.",
+  "recommended_default": false,
+  "closed_loop_benefit_demonstrated": false,
+  "closed_loop_local_retime_count": 0,
+  "final_entry_owner_and_retime_default_off": true
+}
