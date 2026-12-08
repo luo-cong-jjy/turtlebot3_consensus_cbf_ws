@@ -1896,6 +1896,19 @@ def return_heading_feedforward(lateral_rates,forward_speed,dt):
     return np.diff(np.arctan2(rates,forward_speed))/dt
 
 
+def return_tangent_feedforward(lateral_rates,nominal_velocities,normal,dt):
+    """Discrete tangent increments of nominal velocity + lateral reference rate."""
+    rates=np.asarray(lateral_rates,float);v=np.asarray(nominal_velocities,float);n=np.asarray(normal,float)
+    if (rates.ndim!=1 or len(rates)<2 or v.shape!=(len(rates),2) or n.shape!=(2,)
+            or not np.isfinite(rates).all() or not np.isfinite(v).all() or not np.isfinite(n).all()
+            or abs(np.linalg.norm(n)-1)>1e-9 or not np.isfinite(dt) or dt<=0):
+        raise ValueError('Invalid vector tangent inputs')
+    tangent=v+rates[:,None]*n
+    if np.min(np.linalg.norm(tangent,axis=1))<=.02:raise ValueError('Reference tangent too small')
+    heading=np.unwrap(np.arctan2(tangent[:,1],tangent[:,0]))
+    return np.diff(heading)/dt
+
+
 def formation_intent_guidance(state,goals,obstacles,config,memory,base):
     """Directed lateral support from bounded peer requests, with original hard check.
 
@@ -1980,14 +1993,17 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
         if coordinated is not None:desired,derivative=coordinated
     return_ff=np.zeros(n)
     if config.get('intent_return_curvature_ff',False):
-        # A single coordinated quintic avoids differentiating switched maxima
-        # of peer requests. Curved/variable nominal paths keep original logic.
+        # Nominal goal velocities may vary under the distributed observer.
+        # Forward differences define node velocities; hold the last endpoint.
         segment=np.diff(goals[:,:2],axis=0)/dt
+        nominal=np.vstack((segment,segment[-1]))
+        tangent=nominal+derivative[:,None]*normal
         active=bool(summary.get('phase_cohort',{}).get('mode')=='return'
-            and np.max(abs(segment-feed))<1e-6)
-        if active:return_ff=return_heading_feedforward(derivative,speed,dt)
+            and np.min(np.linalg.norm(tangent,axis=1))>.02)
+        if active:return_ff=return_tangent_feedforward(derivative,nominal,normal,dt)
         summary['return_curvature_ff']=dict(active=active,angular_rates=return_ff.tolist(),
-            guide_angular_cap=min(.9,config['omega_max']),scope='coordinated_return_straight_nominal_path')
+            construction='nominal_vector_tangent',guide_angular_cap=min(.9,config['omega_max']),
+            scope='coordinated_return')
     states=np.empty((n+1,3));states[0]=state;controls=np.empty((n,2));last=previous.copy()
     bounds=memory.get('progress_bounds',[-.22,.22]);reverse=bool(memory.get('intent_reverse',False))
     current_direction=bool(config.get('intent_current_direction',False))

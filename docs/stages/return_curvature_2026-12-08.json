@@ -1,0 +1,347 @@
+{
+  "phase": "return-curvature-2026-12-08",
+  "parent": "d099c5a2203d662e52567a72011a46474f8e282d",
+  "frozen": "3595a37",
+  "unit_checks": 357,
+  "actual": 5,
+  "completed": 5,
+  "passed": 5,
+  "default_entry_replaced": false,
+  "peer_radius": 0.16,
+  "ego_margin": 0.12,
+  "counts": {
+    "V1_r016_aligned211": {
+      "passed": true,
+      "enabled": true,
+      "checked_reference_sequences": 647,
+      "active_sequences": 8,
+      "adopted_active_sequences": 8,
+      "maximum_numeric_difference": 0.0,
+      "nominal_curve_sampled_peak_omega_max": 0.43329046020244416,
+      "error_count": 0,
+      "first_error": null,
+      "scope": "Bind saved curvature hints to generated references, without changing control.\n\nInitial reverse-chart memory is not saved in the legacy mode; try both binary\ninitialisations and disclose this scope instead of fabricating its value.\n Nominal curve sampling is diagnostic only, not exact tracking or future safety proof."
+    },
+    "V1_r016_control211": {
+      "passed": true,
+      "enabled": false,
+      "checked_reference_sequences": 0,
+      "active_sequences": 0,
+      "adopted_active_sequences": 0,
+      "maximum_numeric_difference": 0.0,
+      "nominal_curve_sampled_peak_omega_max": null,
+      "error_count": 0,
+      "first_error": null,
+      "scope": "Bind saved curvature hints to generated references, without changing control.\n\nInitial reverse-chart memory is not saved in the legacy mode; try both binary\ninitialisations and disclose this scope instead of fabricating its value.\n Nominal curve sampling is diagnostic only, not exact tracking or future safety proof."
+    },
+    "V1_r016_head211": {
+      "passed": true,
+      "enabled": true,
+      "checked_reference_sequences": 639,
+      "active_sequences": 1,
+      "adopted_active_sequences": 1,
+      "maximum_numeric_difference": 0.0,
+      "nominal_curve_sampled_peak_omega_max": 0.6666026226780896,
+      "error_count": 0,
+      "first_error": null,
+      "scope": "Bind saved curvature hints to generated references, without changing control.\n\nInitial reverse-chart memory is not saved in the legacy mode; try both binary\ninitialisations and disclose this scope instead of fabricating its value.\n Nominal curve sampling is diagnostic only, not exact tracking or future safety proof."
+    },
+    "V1_r016_over211": {
+      "passed": true,
+      "enabled": true,
+      "checked_reference_sequences": 1281,
+      "active_sequences": 1,
+      "adopted_active_sequences": 1,
+      "maximum_numeric_difference": 0.0,
+      "nominal_curve_sampled_peak_omega_max": 0.829966485625582,
+      "error_count": 0,
+      "first_error": null,
+      "scope": "Bind saved curvature hints to generated references, without changing control.\n\nInitial reverse-chart memory is not saved in the legacy mode; try both binary\ninitialisations and disclose this scope instead of fabricating its value.\n Nominal curve sampling is diagnostic only, not exact tracking or future safety proof."
+    },
+    "V1_r016_repeat211": {
+      "passed": true,
+      "enabled": true,
+      "checked_reference_sequences": 1265,
+      "active_sequences": 1,
+      "adopted_active_sequences": 1,
+      "maximum_numeric_difference": 0.0,
+      "nominal_curve_sampled_peak_omega_max": 0.7885436333935992,
+      "error_count": 0,
+      "first_error": null,
+      "scope": "Bind saved curvature hints to generated references, without changing control.\n\nInitial reverse-chart memory is not saved in the legacy mode; try both binary\ninitialisations and disclose this scope instead of fabricating its value.\n Nominal curve sampling is diagnostic only, not exact tracking or future safety proof."
+    }
+  },
+  "cases": {
+    "V1_r016_aligned211": {
+      "passed": true,
+      "width": 1.971143127076899,
+      "instant_width": 1.7987719978674206,
+      "minimum_speed": 0.1104369534292271,
+      "maximum_stop": 0.0,
+      "faults": 0,
+      "final_pair": 0.0023795706386106263,
+      "peer_gap": 0.1470256410808647,
+      "actor_gap": 0.2275155775558071,
+      "publish_max_ms": 23.14283500891179,
+      "lateral_error_integral": 12.4867186311888,
+      "lateral_settle_times_035": [
+        19.481,
+        19.424,
+        19.481,
+        18.527,
+        19.538
+      ]
+    },
+    "V1_r016_control211": {
+      "passed": true,
+      "width": 1.750660325394512,
+      "instant_width": 1.6841524248032458,
+      "minimum_speed": 0.10489607184364491,
+      "maximum_stop": 0.0,
+      "faults": 0,
+      "final_pair": 0.0020493002821848167,
+      "peer_gap": 0.17901873488411058,
+      "actor_gap": 0.20230919983651868,
+      "publish_max_ms": 26.386285026092082,
+      "lateral_error_integral": 33.145329966997394,
+      "lateral_settle_times_035": [
+        21.869999999999997,
+        28.546,
+        29.343999999999998,
+        29.398999999999997,
+        29.904999999999998
+      ]
+    },
+    "V1_r016_head211": {
+      "passed": true,
+      "width": 1.769191241412795,
+      "instant_width": 1.7408994330968404,
+      "minimum_speed": 0.10547622088769382,
+      "maximum_stop": 0.0,
+      "faults": 0,
+      "final_pair": 0.0026985276319923856,
+      "peer_gap": 0.18119808191543996,
+      "actor_gap": 0.20941125255166487,
+      "publish_max_ms": 22.05342601519078,
+      "lateral_error_integral": 14.117105023049124,
+      "lateral_settle_times_035": [
+        18.157,
+        21.371000000000002,
+        21.371000000000002,
+        20.833000000000002,
+        21.597
+      ]
+    },
+    "V1_r016_over211": {
+      "passed": true,
+      "width": 1.7552856109617025,
+      "instant_width": 1.706853038089504,
+      "minimum_speed": 0.10142870938314252,
+      "maximum_stop": 0.0,
+      "faults": 0,
+      "final_pair": 0.0036382917305549764,
+      "peer_gap": 0.1618245935035727,
+      "actor_gap": 0.20159183781739692,
+      "publish_max_ms": 17.159631999675184,
+      "lateral_error_integral": 33.671036215229634,
+      "lateral_settle_times_035": [
+        21.564999999999998,
+        29.723999999999997,
+        30.510000000000005,
+        29.444000000000003,
+        30.005000000000003
+      ]
+    },
+    "V1_r016_repeat211": {
+      "passed": true,
+      "width": 1.7709678452598603,
+      "instant_width": 1.7333091649365995,
+      "minimum_speed": 0.10525945112989765,
+      "maximum_stop": 0.0,
+      "faults": 0,
+      "final_pair": 0.0031582687799876293,
+      "peer_gap": 0.1774198396854208,
+      "actor_gap": 0.20157064130736757,
+      "publish_max_ms": 21.308369003236294,
+      "lateral_error_integral": 32.84282079473151,
+      "lateral_settle_times_035": [
+        20.971999999999998,
+        30.093999999999998,
+        29.421,
+        29.477999999999998,
+        29.197
+      ]
+    }
+  },
+  "comparison": {
+    "aligned211": {
+      "historical_old": {
+        "width": 1.9803127280356645,
+        "lateral_error_integral": 12.172021654542702,
+        "lateral_settle_times_035": [
+          18.694000000000003,
+          18.639,
+          18.639,
+          18.303,
+          19.369
+        ]
+      },
+      "new": {
+        "passed": true,
+        "width": 1.971143127076899,
+        "instant_width": 1.7987719978674206,
+        "minimum_speed": 0.1104369534292271,
+        "maximum_stop": 0.0,
+        "faults": 0,
+        "final_pair": 0.0023795706386106263,
+        "peer_gap": 0.1470256410808647,
+        "actor_gap": 0.2275155775558071,
+        "publish_max_ms": 23.14283500891179,
+        "lateral_error_integral": 12.4867186311888,
+        "lateral_settle_times_035": [
+          19.481,
+          19.424,
+          19.481,
+          18.527,
+          19.538
+        ]
+      }
+    },
+    "head211": {
+      "historical_old": {
+        "width": 1.7454172849680238,
+        "lateral_error_integral": 15.153739885627875,
+        "lateral_settle_times_035": [
+          16.852999999999998,
+          22.41,
+          22.467,
+          20.761,
+          21.177
+        ]
+      },
+      "new": {
+        "passed": true,
+        "width": 1.769191241412795,
+        "instant_width": 1.7408994330968404,
+        "minimum_speed": 0.10547622088769382,
+        "maximum_stop": 0.0,
+        "faults": 0,
+        "final_pair": 0.0026985276319923856,
+        "peer_gap": 0.18119808191543996,
+        "actor_gap": 0.20941125255166487,
+        "publish_max_ms": 22.05342601519078,
+        "lateral_error_integral": 14.117105023049124,
+        "lateral_settle_times_035": [
+          18.157,
+          21.371000000000002,
+          21.371000000000002,
+          20.833000000000002,
+          21.597
+        ]
+      }
+    },
+    "over211": {
+      "historical_old": {
+        "width": 1.7442538745259277,
+        "lateral_error_integral": 32.2229022483105,
+        "lateral_settle_times_035": [
+          20.747,
+          28.76,
+          29.212,
+          29.717000000000002,
+          30.389
+        ]
+      },
+      "new": {
+        "passed": true,
+        "width": 1.7552856109617025,
+        "instant_width": 1.706853038089504,
+        "minimum_speed": 0.10142870938314252,
+        "maximum_stop": 0.0,
+        "faults": 0,
+        "final_pair": 0.0036382917305549764,
+        "peer_gap": 0.1618245935035727,
+        "actor_gap": 0.20159183781739692,
+        "publish_max_ms": 17.159631999675184,
+        "lateral_error_integral": 33.671036215229634,
+        "lateral_settle_times_035": [
+          21.564999999999998,
+          29.723999999999997,
+          30.510000000000005,
+          29.444000000000003,
+          30.005000000000003
+        ]
+      }
+    }
+  },
+  "first_steps": 10044,
+  "full_current": 10014,
+  "one_step": 30,
+  "replayed_scans": 9354,
+  "replayed_control": 8921,
+  "cohort_curves": 1730,
+  "scope": "Finite independent executions and historical baseline; not statistical success rate or isolated causal proof. New soft-reference candidate only; hard model and uncertainty unchanged. No GUI/hardware trial. Lateral integral uses truth, window4\u201339s; settle is last exit from +/- .035m, not a formal convergence time.",
+  "all_model_audits_passed": true,
+  "same_code_control": {
+    "enabled": {
+      "passed": true,
+      "width": 1.7552856109617025,
+      "instant_width": 1.706853038089504,
+      "minimum_speed": 0.10142870938314252,
+      "maximum_stop": 0.0,
+      "faults": 0,
+      "final_pair": 0.0036382917305549764,
+      "peer_gap": 0.1618245935035727,
+      "actor_gap": 0.20159183781739692,
+      "publish_max_ms": 17.159631999675184,
+      "lateral_error_integral": 33.671036215229634,
+      "lateral_settle_times_035": [
+        21.564999999999998,
+        29.723999999999997,
+        30.510000000000005,
+        29.444000000000003,
+        30.005000000000003
+      ]
+    },
+    "repeat": {
+      "passed": true,
+      "width": 1.7709678452598603,
+      "instant_width": 1.7333091649365995,
+      "minimum_speed": 0.10525945112989765,
+      "maximum_stop": 0.0,
+      "faults": 0,
+      "final_pair": 0.0031582687799876293,
+      "peer_gap": 0.1774198396854208,
+      "actor_gap": 0.20157064130736757,
+      "publish_max_ms": 21.308369003236294,
+      "lateral_error_integral": 32.84282079473151,
+      "lateral_settle_times_035": [
+        20.971999999999998,
+        30.093999999999998,
+        29.421,
+        29.477999999999998,
+        29.197
+      ]
+    },
+    "disabled": {
+      "passed": true,
+      "width": 1.750660325394512,
+      "instant_width": 1.6841524248032458,
+      "minimum_speed": 0.10489607184364491,
+      "maximum_stop": 0.0,
+      "faults": 0,
+      "final_pair": 0.0020493002821848167,
+      "peer_gap": 0.17901873488411058,
+      "actor_gap": 0.20230919983651868,
+      "publish_max_ms": 26.386285026092082,
+      "lateral_error_integral": 33.145329966997394,
+      "lateral_settle_times_035": [
+        21.869999999999997,
+        28.546,
+        29.343999999999998,
+        29.398999999999997,
+        29.904999999999998
+      ]
+    }
+  }
+}

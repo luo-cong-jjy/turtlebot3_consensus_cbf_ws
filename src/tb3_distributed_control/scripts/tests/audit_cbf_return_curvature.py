@@ -22,7 +22,10 @@ def audit(directory):
             snap=r['input_snapshot'];cfg=snap['config'];dt=cfg['dt'];g=np.asarray(snap['goals']);states=np.asarray(s['reference_states']);u=np.asarray(s['reference_controls'])
             v=(g[-1,:2]-g[-2,:2])/dt;speed=float(np.linalg.norm(v));f=v/speed;n=np.array([-f[1],f[0]])
             d=np.asarray(s['requested_displacement']);rate=np.asarray(s['requested_rate']);a=np.asarray(hint['angular_rates'])
-            expected=np.diff(np.arctan2(rate,speed))/dt if hint['active'] else np.zeros(cfg['horizon'])
+            if hint['active'] and hint.get('construction')=='nominal_vector_tangent':
+                seg=np.diff(g[:,:2],axis=0)/dt;vel=np.vstack((seg,seg[-1]))+rate[:,None]*n
+                expected=np.diff(np.unwrap(np.arctan2(vel[:,1],vel[:,0])))/dt
+            else:expected=np.diff(np.arctan2(rate,speed))/dt if hint['active'] else np.zeros(cfg['horizon'])
             err=float(np.max(abs(a-expected)));max_error=max(max_error,err)
             if err>1e-10:errors.append(dict(error='Tangent feedforward mismatch',robot=file.stem,sequence=seq))
             residuals=[]
