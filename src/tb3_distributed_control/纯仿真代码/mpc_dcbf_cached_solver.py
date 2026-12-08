@@ -1339,6 +1339,14 @@ def spatial_pass_guidance(state,goals,obstacles,config,memory):
     return result
 
 
+def local_return_retime_allowed(config,memory):
+    return (bool(config.get('intent_return_retime',False))
+        and config.get('intent_return_retime_scope','both')!='cohort'
+        and not (config.get('intent_single_return_owner',False)
+                 and memory.get('intent_return_owner')=='cohort'
+                 and memory.get('intent_cohort_curve') is not None))
+
+
 def earlier_return_index(descriptors, qualified, scores, old_index, now):
     """Only already qualified, no-worse-score returns finishing >=0.5 s earlier."""
     old=descriptors[old_index]
@@ -1469,7 +1477,7 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
             target = old['target'] + float(np.clip(requested-old['target'], -.06*elapsed, .06*elapsed))
             contracted_index = len(descriptors)
             descriptors.append(dict(old, target=target))
-    retime=bool(config.get('intent_return_retime',False)) and config.get('intent_return_retime_scope','both')!='cohort'
+    retime=local_return_retime_allowed(config,memory)
     return_y,return_dy=y0,dy0
     if retime and was_returning:
         packet=[1,0,now,0,0,0,2,old['start'],old['duration'],old['y0'],old['dy0'],old['target']]
@@ -1577,7 +1585,9 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         chosen = contracted_index
     else:
         chosen = count-1 if old is not None and valid[-1] else int(np.argmin(np.where(valid, score, np.inf)))
-    if retimed_index is not None:chosen=retimed_index
+    if retimed_index is not None:
+        chosen=retimed_index
+        if config.get('intent_single_return_owner',False):memory['return_local_retimed_this_cycle']=True
     selected = descriptors[chosen]
     if formation_prefix is not None:
         if not selected['returning']:
@@ -1859,7 +1869,8 @@ def cohort_return_reference(state,goals,previous,compatible,clock,config,memory,
         candidate=start(0.,True)
         if candidate is not None:old=candidate
     retimed=False
-    if (config.get('intent_return_retime',False) and config.get('intent_return_retime_scope','both')!='local' and not outbound and old['returning']
+    owner_blocked=bool(config.get('intent_single_return_owner',False) and memory.get('return_local_retimed_this_cycle',False))
+    if (not owner_blocked and config.get('intent_return_retime',False) and config.get('intent_return_retime_scope','both')!='local' and not outbound and old['returning']
             and now-old['start']>=.5):
         candidate=start(0.,True,3.)
         if candidate is not None and candidate['start']+candidate['duration']<=old['start']+old['duration']-.5+1e-9:
@@ -1870,6 +1881,7 @@ def cohort_return_reference(state,goals,previous,compatible,clock,config,memory,
     summary['phase_cohort']=dict(mode='return' if old['returning'] else 'hold',curve=dict(old),
         outbound_sources=[i for i,_ in outbound],request_scope='soft_demand_not_execution_promise')
     if config.get('intent_return_retime',False):summary['phase_cohort']['return_retimed']=retimed
+    if config.get('intent_single_return_owner',False):summary['phase_cohort']['blocked_by_local_retime']=owner_blocked
     if config.get('intent_cohort_contraction',False):
         summary['phase_cohort']['contraction']=dict(applied=contracted,
             request_floor=float(target) if outbound else None,threshold=.035,minimum_phase_age=.5)
@@ -1889,6 +1901,10 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
     now=max((float(o.get('coordination_stamp',0.)) for o in peers),default=0.)
     summary=dict(mode='inactive',stamp=now,sources=[],hard_steps=n)
     memory['intent_summary']=summary
+    if config.get('intent_single_return_owner',False):
+        summary['previous_return_owner']=memory.get('intent_return_owner','local')
+        memory['intent_return_owner']='local'
+        summary['return_clock_owner']='local'
     if speed<.02 or now<=0:return base
     forward=feed/speed;normal=np.array([-forward[1],forward[0]]);yaw=math.atan2(feed[1],feed[0])
     previous=np.asarray(memory.get('progress_previous',np.zeros(2)),float)
@@ -2002,10 +2018,14 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
         summary['direction_hint_updated']=True
     memory['progress_plan']=dict(candidate,mode='formation_intent')
     summary['adopted_reference']=True
+    if config.get('intent_single_return_owner',False) and 'curve' in summary.get('phase_cohort',{}):
+        memory['intent_return_owner']='cohort'
+        summary['return_clock_owner']='cohort'
     return vectors,1.,states[1:,2].copy()
 
 
 def continuous_guidance(state,goals,obstacles,config,memory):
+    if config.get('intent_single_return_owner',False):memory['return_local_retimed_this_cycle']=False
     if config.get('suppress_guidance',False):
         memory.pop('progress_plan',None);memory.pop('guide_index',None)
         memory.pop('progress_decision',None)
@@ -2476,6 +2496,8 @@ class MPCSolverManager:
             raise ValueError('Current direction requires formation intent support')
         if config.get('intent_qualified_publish',False) and not config.get('formation_intent_support',False):
             raise ValueError('Qualified request publication requires formation intent support')
+        if config.get('intent_single_return_owner',False) and not (config.get('intent_return_retime',False) and config.get('intent_return_retime_scope','both')=='both'):
+            raise ValueError('Return ownership requires both-layer retiming')
         if config.get('intent_return_retime_scope','both') not in ('both','local','cohort'):
             raise ValueError('Unknown return retime scope')
         if config.get('intent_return_retime',False) and not (config.get('spatial_predictive_return',False) and config.get('intent_cohort_return',False)):
