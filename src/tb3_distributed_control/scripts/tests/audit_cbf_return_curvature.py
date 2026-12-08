@@ -9,7 +9,7 @@ import numpy as np
 
 
 def audit(directory):
-    root=Path(directory);checked=active=adopted=0;max_error=0.;curves=[];errors=[]
+    root=Path(directory);checked=active=adopted=stale=0;max_error=0.;curves=[];errors=[]
     for file in root.glob('tb3_*_solver_trace.jsonl'):
         seen=set()
         for e in map(json.loads,file.open()):
@@ -19,7 +19,9 @@ def audit(directory):
             if r.get('spatial_timeout_carry'):continue
             s=r.get('formation_intent',{});hint=s.get('return_curvature_ff')
             if hint is None:continue
-            snap=r['input_snapshot'];cfg=snap['config'];dt=cfg['dt'];g=np.asarray(snap['goals']);states=np.asarray(s['reference_states']);u=np.asarray(s['reference_controls'])
+            snap=r['input_snapshot'];current=max((o.get('coordination_stamp',0.) for o in snap['obstacles'] if o.get('peer',False)),default=0.)
+            if abs(current-s['stamp'])>1e-8:stale+=1;continue
+            cfg=snap['config'];dt=cfg['dt'];g=np.asarray(snap['goals']);states=np.asarray(s['reference_states']);u=np.asarray(s['reference_controls'])
             v=(g[-1,:2]-g[-2,:2])/dt;speed=float(np.linalg.norm(v));f=v/speed;n=np.array([-f[1],f[0]])
             d=np.asarray(s['requested_displacement']);rate=np.asarray(s['requested_rate']);a=np.asarray(hint['angular_rates'])
             if hint['active'] and hint.get('construction')=='nominal_vector_tangent':
@@ -50,4 +52,4 @@ def audit(directory):
                 dy=v0+aa*q*q+bb*q**3+cc*q**4;ddy=(2*aa*q+3*bb*q*q+4*cc*q**3)/T
                 curves.append(float(np.max(abs(speed*ddy/(speed*speed+dy*dy)))))
     enabled=json.loads((root/'run_metadata.json').read_text()).get('intent_return_curvature_ff',False)
-    return dict(passed=not errors and (checked>0 if enabled else checked==0),enabled=enabled,checked_reference_sequences=checked,active_sequences=active,adopted_active_sequences=adopted,maximum_numeric_difference=max_error,nominal_curve_sampled_peak_omega_max=max(curves) if curves else None,error_count=len(errors),first_error=errors[0] if errors else None,scope=__doc__+' Nominal curve sampling is diagnostic only, not exact tracking or future safety proof.')
+    return dict(passed=not errors and (checked>0 if enabled else checked==0),enabled=enabled,stale_diagnostics_skipped=stale,checked_reference_sequences=checked,active_sequences=active,adopted_active_sequences=adopted,maximum_numeric_difference=max_error,nominal_curve_sampled_peak_omega_max=max(curves) if curves else None,error_count=len(errors),first_error=errors[0] if errors else None,scope=__doc__+' Nominal curve sampling is diagnostic only, not exact tracking or future safety proof.')
