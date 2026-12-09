@@ -1,0 +1,115 @@
+{
+  "cases": [
+    {
+      "scenario": "active_head_on",
+      "seed": 733,
+      "method": "cv_spatial",
+      "case": "active_head_on_cv_spatial_733",
+      "completed": true,
+      "passed": true,
+      "failure": null,
+      "base_passed": true,
+      "profile_passed": true,
+      "failed_checks": [],
+      "minimum_rolling_speed": 0.10831831248164425,
+      "total_standstill_seconds": 0.0,
+      "longest_standstill_seconds": 0.0,
+      "final_position_error": 0.0014558014287042445,
+      "proxy_clearance_min": 0.20454641506156324,
+      "fault_stop_count": 0,
+      "timing_p95_ms": 61.956777004525065,
+      "timing_max_ms": 75.7008389919065,
+      "position_rmse": 0.16140936031981584,
+      "peak_lateral_error": 0.46808631980661475,
+      "omega_total_variation": 8.693913406748504,
+      "excluded_measurement_intervals": 0
+    },
+    {
+      "scenario": "active_head_on",
+      "seed": 733,
+      "method": "cv_dcbf",
+      "case": "active_head_on_cv_dcbf_733",
+      "completed": true,
+      "passed": false,
+      "failure": null,
+      "base_passed": false,
+      "profile_passed": true,
+      "failed_checks": [
+        "sampled_proxy_clearance_positive",
+        "linear_swept_proxy_clearance_positive",
+        "no_sustained_standstill",
+        "total_standstill_within_measurement_tolerance",
+        "no_crawling_time_avoidance",
+        "tracking_recovered",
+        "no_fault_stop"
+      ],
+      "minimum_rolling_speed": 7.628912345047922e-05,
+      "total_standstill_seconds": 9.924000000000003,
+      "longest_standstill_seconds": 6.173000000000002,
+      "final_position_error": 3.8889396133611775,
+      "proxy_clearance_min": -0.09066652243392007,
+      "fault_stop_count": 162,
+      "timing_p95_ms": 77.5061736901989,
+      "timing_max_ms": 86.77160798106343,
+      "position_rmse": 2.2314540983101963,
+      "peak_lateral_error": 0.2708736815222148,
+      "omega_total_variation": 18.247136375091436,
+      "excluded_measurement_intervals": 0
+    },
+    {
+      "scenario": "active_head_on",
+      "seed": 733,
+      "method": "current_position",
+      "case": "active_head_on_current_position_733",
+      "completed": false
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "seed": 211,
+      "method": "current_position",
+      "case": "active_oblique_crossing_current_position_211",
+      "completed": false
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "seed": 211,
+      "method": "cv_dcbf",
+      "case": "active_oblique_crossing_cv_dcbf_211",
+      "completed": false
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "seed": 211,
+      "method": "cv_spatial",
+      "case": "active_oblique_crossing_cv_spatial_211",
+      "completed": false
+    }
+  ],
+  "interpretation": "Six predeclared Gazebo pilots, sequential and independently archived.\n\nThe three variants share the auxiliary-variable MPC. They isolate prediction\nand local guidance; none is a full reproduction of an external paper.\n",
+  "limitations": [
+    "One development run per scene/method; no statistical superiority claim",
+    "Closed-loop sensor inputs vary with robot motion",
+    "Shared auxiliary-variable MPC, not complete external methods",
+    "Safety proxy, continuous-motion acceptance and task recovery reported separately"
+  ],
+  "actual_source_commit": "7abf85b",
+  "display_commit": "287b634",
+  "tests": 376,
+  "actual_attempts": 2,
+  "completed": 2,
+  "not_run": 4,
+  "stopped_reason": "Second pilot has proxy overlap; predeclared stop, no retuning",
+  "first_failure": {
+    "cycle_id": 118,
+    "time": 10.601999999999999,
+    "maximum_first_step_residual": -0.0022596654368441244,
+    "initial_h": 0.0634315910948838,
+    "scope": "One-step recorded circular model with original input bounds and increments"
+  },
+  "adopted_first_step_audit": {
+    "checked": 639,
+    "passed": true,
+    "uncertified_failure_stops": 162
+  },
+  "metrics_audit_passed": true
+}

@@ -1,7 +1,9 @@
 import argparse
 import unittest
+import numpy as np
 
 from cbf_single_comparison import METHODS, configure, check_metadata, PROTOCOL_VERSION
+from diagnose_cbf_single_comparison import circular_first_step_maximum
 
 
 class SingleComparisonTest(unittest.TestCase):
@@ -38,3 +40,27 @@ class SingleComparisonTest(unittest.TestCase):
                           ('return_admission',True),('local_mpc_worker',True)]:
             args=self.args('cv_spatial');setattr(args,key,value)
             with self.assertRaises(ValueError):configure(args)
+
+    def test_circle_extrema_bound_independent_dense_geometry_with_signed_controls(self):
+        for angle,previous in [(0.,[.17,0.]),(3.12,[-.15,2.]),(-3.12,[0.,-2.])]:
+            s=dict(state=[0.,0.,angle],previous=previous,bounds=[-.22,.22],
+                   config=dict(dt=.1,margin=.12,gamma=.3,omega_max=2.84,
+                               delta_limit=True,delta_v=.06,delta_w=.5),
+                   obstacles=[dict(center=[.45,.1],a=.2,b=.2,theta=0.,
+                                   prediction_centers=[[.45,.1],[.44,.1]],
+                                   prediction_axes=[[.2,.2],[.205,.205]])])
+            result=circular_first_step_maximum(s)
+            lo,hi=np.asarray(result['relaxed_control_lower']),np.asarray(result['relaxed_control_upper'])
+            v,w=np.meshgrid(np.linspace(lo[0],hi[0],201),np.linspace(lo[1],hi[1],501))
+            positions=.1*v[...,None]*np.stack((np.cos(angle+.1*w),np.sin(angle+.1*w)),axis=-1)
+            h0=np.sqrt(.45**2+.1**2+.2**2*1e-12)-.2-.12
+            h1=np.sqrt(np.sum((positions-[.44,.1])**2,axis=-1)+.205**2*1e-12)-.205-.12
+            grid_max=float(np.max(h1-.7*h0))
+            self.assertLessEqual(grid_max,result['maximum_residual']+1e-12)
+            self.assertLess(result['maximum_residual']-grid_max,1e-6)
+
+    def test_circle_certificate_rejects_even_slightly_elliptic_geometry(self):
+        snapshot=dict(state=[0.,0.,0.],previous=[0.,0.],bounds=[-.22,.22],
+            config=dict(dt=.1,margin=.12,gamma=.3,omega_max=2.84,delta_limit=False),
+            obstacles=[dict(center=[.5,0.],a=.2,b=.2000000000001,theta=0.)])
+        self.assertFalse(circular_first_step_maximum(snapshot)['applicable'])

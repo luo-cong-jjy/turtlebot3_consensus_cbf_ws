@@ -86,12 +86,14 @@ def plot(output):
     import numpy as np
     fig, axes=plt.subplots(2,3,figsize=(16,8),constrained_layout=True)
     for i, scene in enumerate(('active_head_on','active_oblique_crossing')):
+        plotted=0
         for j, method in enumerate(METHODS):
             case=next(c for c in plan() if c['scenario']==scene and c['method']==method)
             directory=output/case['case'];file=directory/'tb3_0.csv'
             if not file.exists():continue
             with file.open() as f: rows=list(csv.DictReader(f))
             if not rows:continue
+            plotted+=1
             col=lambda name:np.array([float(r[name]) for r in rows])
             t=col('evaluation_time');selected=(t>=0)&(t<=40)
             color=f'C{j}';label=LABELS[method]
@@ -106,6 +108,10 @@ def plot(output):
         axes[i,2].axhline(.22,color='.5',ls='--',lw=.8)
         axes[i,2].axhline(-.22,color='.5',ls='--',lw=.8)
         for ax in axes[i]:ax.grid(alpha=.25)
+        if not plotted:
+            for ax in axes[i]:
+                ax.text(.5,.5,'Not run: pilot batch stopped',ha='center',va='center',
+                        transform=ax.transAxes,color='.4')
     axes[0,0].legend(fontsize=8)
     fig.suptitle('Matched single-robot mechanism pilots (not external-paper reproductions)')
     fig.savefig(output/'comparison.png',dpi=180)
