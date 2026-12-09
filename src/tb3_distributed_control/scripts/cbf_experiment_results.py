@@ -639,6 +639,7 @@ class ExperimentRecorder:
             spatial_activation_preview_seconds=rospy.get_param('/cbf/mpc/spatial_activation_preview_seconds',1.),
             spatial_section_candidates=rospy.get_param('/cbf/mpc/spatial_section_candidates',False),
             spatial_lateral_extras=rospy.get_param('/cbf/mpc/spatial_lateral_extras',[.12,.22,.32]),
+            spatial_return_stability=rospy.get_param('/cbf/mpc/spatial_return_stability',False),
             spatial_return_admission=rospy.get_param('/cbf/mpc/spatial_return_admission',False),
             intent_return_curvature_ff=rospy.get_param('/cbf/mpc/intent_return_curvature_ff',False),
             intent_single_return_owner=rospy.get_param('/cbf/mpc/intent_single_return_owner',False),

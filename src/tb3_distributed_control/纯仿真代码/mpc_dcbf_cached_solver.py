@@ -6,6 +6,7 @@ inputs, not refitted here. The nominal target and hard safety constraints are
 unchanged. Optional tangential guidance adds soft velocity/heading costs.
 """
 import time
+from copy import deepcopy
 from collections import deque,namedtuple
 import math
 import multiprocessing
@@ -1327,6 +1328,7 @@ def spatial_pass_guidance(state,goals,obstacles,config,memory):
     gate.update(active=latched,latched=latched and not gate['triggered'])
     if not latched:
         memory.pop('return_admission_previous',None)
+        memory.pop('return_admission_external',None)
         memory.pop('progress_plan',None);memory['guide_index']=None
         memory['guide_level']=0.;memory.pop('guide_vector',None)
         memory['spatial_summary']=dict(mode='activation_inactive',activation=gate)
@@ -1358,6 +1360,32 @@ def earlier_return_index(descriptors, qualified, scores, old_index, now):
     return min(candidates,key=lambda j:scores[j]) if candidates else None
 
 
+def return_forecast_stability(states, current_values, active, previous, stamp, config):
+    """Reserve the magnitude of the last aligned external-model update."""
+    if previous is None:
+        return dict(assessed=False, reason='missing_previous_external_model')
+    elapsed = stamp - previous['stamp']
+    dt = config['dt']
+    if not 0 < elapsed <= 1.5 * dt + 1e-8:
+        return dict(assessed=False, reason='forecast_timestamps_not_consecutive')
+    old_by_name = {o['name']: o for o in previous['obstacles']}
+    if set(old_by_name) != {o['name'] for o in active}:
+        return dict(assessed=False, reason='external_track_set_changed')
+    times = np.arange(states.shape[1]) * dt
+    overlap = times + elapsed <= times[-1] + 1e-8
+    old_extended = progress_obstacles([old_by_name[o['name']] for o in active],
+                                      times[overlap] + elapsed, config)
+    old_batch = obstacle_batch(old_extended, int(overlap.sum()), config['gamma'])
+    old_values = np.stack([_batch_values(path[overlap, :2], old_batch, config['margin'])
+                           for path in states], axis=1)
+    current_overlap = current_values[:, :, overlap]
+    reserved = np.minimum(current_values.min(axis=(0, 2)),
+                          (current_overlap - np.abs(current_overlap-old_values)).min(axis=(0, 2)))
+    return dict(assessed=True, reserved_min_h=reserved.tolist(),
+                overlap_nodes=int(overlap.sum()), overlap_end=float(times[overlap][-1]),
+                elapsed=float(elapsed))
+
+
 def persistent_return_durations(previous, current, dt):
     """Intersect qualified durations across consecutive inputs of the same encounter."""
     if not previous or previous['key'] != current['key']:
@@ -1376,6 +1404,7 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     prefix is screened here and revalidated by the MPC/backup manager.
     """
     previous_probe = memory.pop('return_admission_previous', None)
+    previous_external = memory.pop('return_admission_external', None)
     n, dt = config['horizon'], config['dt']
     extra_levels=spatial_lateral_extras(config)
     shift_durations=spatial_shift_durations(config)
@@ -1553,8 +1582,24 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         current_probe = dict(key=[obs['name'], old['side']], sequence=sequence,
                              stamp=source_stamp, qualified=qualified)
         admitted = persistent_return_durations(previous_probe, current_probe, dt)
+        model_persistent = admitted.copy()
+        stability = None
+        if config.get('spatial_return_stability', False):
+            if admitted:
+                _check_preview_budget(config)
+                stability = return_forecast_stability(states[return_indices], soft_h[:, return_indices],
+                    active, previous_external, source_stamp, config)
+                if stability['assessed']:
+                    admitted = [length for k, length in enumerate(spatial_return_durations(config))
+                                if length in admitted and stability['reserved_min_h'][k] >= .01]
+                else:
+                    admitted = []
+            memory['return_admission_external'] = dict(stamp=source_stamp, obstacles=deepcopy(active))
+            _check_preview_budget(config)
         memory['return_admission_previous'] = current_probe
         admission = dict(current=current_probe, previous=previous_probe, admitted=admitted)
+        if config.get('spatial_return_stability', False):
+            admission.update(model_persistent=model_persistent, forecast_stability=stability)
         for j in return_indices:
             valid[j] = descriptors[j]['duration'] in admitted
     full_valid=valid.copy()
@@ -2574,6 +2619,8 @@ class MPCSolverManager:
             raise ValueError('Current direction requires formation intent support')
         if config.get('intent_qualified_publish',False) and not config.get('formation_intent_support',False):
             raise ValueError('Qualified request publication requires formation intent support')
+        if config.get('spatial_return_stability', False) and not config.get('spatial_return_admission', False):
+            raise ValueError('Forecast stability requires return admission')
         if config.get('spatial_return_admission', False):
             required = ('spatial_pass', 'spatial_predictive_return', 'formation_intent_support')
             incompatible = ('formation_prefix_side', 'spatial_rear_preference', 'intent_return_retime')
@@ -2918,6 +2965,7 @@ class MPCSolverManager:
         try:guidance=continuous_guidance(state,goals,obstacles,preview_config,memory)
         except PreviewBudgetExceeded:
             memory.pop('return_admission_previous',None)
+            memory.pop('return_admission_external',None)
             memory.pop('progress_plan',None)
             if cfg.get('rear_pass',False):memory['rear_summary']=dict(mode='budget_abstain')
             if cfg.get('spatial_pass',False):memory['spatial_summary']=dict(mode='budget_abstain')
