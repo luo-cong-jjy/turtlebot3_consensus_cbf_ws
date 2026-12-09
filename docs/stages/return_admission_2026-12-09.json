@@ -1,0 +1,191 @@
+{
+  "phase": "return-admission-2026-12-09",
+  "frozen": "682e7ccf3becbef31440c11e3c82fbce886c0acd",
+  "unit_checks": 369,
+  "original_validator_kept": true,
+  "cases": {
+    "V1_r016_aligned211": {
+      "preview_p95_ms": 4.806164363981225,
+      "worker_preview_records": 2000,
+      "worker_preview_budget_hits": 0,
+      "completed": true,
+      "enabled": true,
+      "passed": true,
+      "minimum_rolling_speed": 0.09544965877065081,
+      "maximum_stop": 0.0,
+      "fault_stops": 0,
+      "peer_proxy_clearance": 0.056346279599034876,
+      "actor_proxy_clearance": 0.21467055792133666,
+      "final_pair_error": 0.003068208305243775,
+      "width": 2.0282574215230884,
+      "cumulative_lateral_error": 12.010374275970115,
+      "lateral_settle_times": [
+        16.68,
+        16.624000000000002,
+        16.624000000000002,
+        18.023000000000003,
+        20.774
+      ],
+      "maximum_publish_ms": 30.194699997082353,
+      "admission": {
+        "probes": 94,
+        "probes_with_qualified_candidate": 6,
+        "probes_with_persistent_candidate": 3,
+        "linked_previous_source": 91,
+        "selected_local_return": 3,
+        "selected_worker_accepted": 3,
+        "selected_request_sent": 3
+      }
+    },
+    "V1_r016_control211": {
+      "preview_p95_ms": 8.566823590081185,
+      "worker_preview_records": 1999,
+      "worker_preview_budget_hits": 0,
+      "completed": true,
+      "enabled": false,
+      "passed": true,
+      "minimum_rolling_speed": 0.09094814760234193,
+      "maximum_stop": 0.0,
+      "fault_stops": 0,
+      "peer_proxy_clearance": 0.18710328341481353,
+      "actor_proxy_clearance": 0.19245524617831478,
+      "final_pair_error": 0.002586529456248939,
+      "width": 1.7649854791553854,
+      "cumulative_lateral_error": 33.3333825637987,
+      "lateral_settle_times": [
+        20.996000000000002,
+        32.24,
+        29.838,
+        29.279000000000003,
+        29.838
+      ],
+      "maximum_publish_ms": 52.86500800866634,
+      "admission": {}
+    },
+    "V1_r016_head211": {
+      "completed": false,
+      "failure": "Native simulation process crashed (segmentation fault); see preserved launch log"
+    },
+    "V1_r016_head211_retry": {
+      "completed": false,
+      "failure": "Native simulation process crashed (segmentation fault); see preserved launch log"
+    },
+    "V1_r016_head733": {
+      "preview_p95_ms": 6.576393567956984,
+      "worker_preview_records": 2005,
+      "worker_preview_budget_hits": 0,
+      "completed": true,
+      "enabled": true,
+      "passed": true,
+      "minimum_rolling_speed": 0.08938006558297218,
+      "maximum_stop": 0.0,
+      "fault_stops": 0,
+      "peer_proxy_clearance": 0.1842343891178468,
+      "actor_proxy_clearance": 0.20137712987327416,
+      "final_pair_error": 0.001820836993028676,
+      "width": 1.7781165240537375,
+      "cumulative_lateral_error": 12.56673225078925,
+      "lateral_settle_times": [
+        18.555,
+        19.394000000000002,
+        20.286,
+        20.063,
+        19.893
+      ],
+      "maximum_publish_ms": 32.65688504325226,
+      "admission": {
+        "probes": 127,
+        "probes_with_qualified_candidate": 12,
+        "probes_with_persistent_candidate": 5,
+        "linked_previous_source": 122,
+        "selected_local_return": 5,
+        "selected_worker_accepted": 5,
+        "selected_request_sent": 1
+      }
+    },
+    "V1_r016_over211": {
+      "preview_p95_ms": 4.954298969823866,
+      "worker_preview_records": 2000,
+      "worker_preview_budget_hits": 0,
+      "completed": true,
+      "enabled": true,
+      "passed": true,
+      "minimum_rolling_speed": 0.09828432690095168,
+      "maximum_stop": 0.0,
+      "fault_stops": 0,
+      "peer_proxy_clearance": 0.17126467922602856,
+      "actor_proxy_clearance": 0.20468631366306955,
+      "final_pair_error": 0.002925961874744967,
+      "width": 2.1073576840713066,
+      "cumulative_lateral_error": 36.964074169011674,
+      "lateral_settle_times": [
+        21.087000000000003,
+        32.261,
+        29.905,
+        29.397,
+        29.397
+      ],
+      "maximum_publish_ms": 26.376538968179375,
+      "admission": {
+        "probes": 442,
+        "probes_with_qualified_candidate": 10,
+        "probes_with_persistent_candidate": 4,
+        "linked_previous_source": 432,
+        "selected_local_return": 4,
+        "selected_worker_accepted": 4,
+        "selected_request_sent": 1
+      }
+    },
+    "V1_r016_repeat211": {
+      "preview_p95_ms": 9.164661885006337,
+      "worker_preview_records": 1999,
+      "worker_preview_budget_hits": 0,
+      "completed": true,
+      "enabled": true,
+      "passed": true,
+      "minimum_rolling_speed": 0.09748397152873878,
+      "maximum_stop": 0.0,
+      "fault_stops": 0,
+      "peer_proxy_clearance": 0.15117806358153252,
+      "actor_proxy_clearance": 0.20202197112506565,
+      "final_pair_error": 0.003326075446101539,
+      "width": 1.8113161909067659,
+      "cumulative_lateral_error": 34.09262799753264,
+      "lateral_settle_times": [
+        21.306,
+        29.701999999999998,
+        29.095,
+        29.431,
+        29.924
+      ],
+      "maximum_publish_ms": 49.29680802160874,
+      "admission": {
+        "probes": 491,
+        "probes_with_qualified_candidate": 15,
+        "probes_with_persistent_candidate": 7,
+        "linked_previous_source": 479,
+        "selected_local_return": 7,
+        "selected_worker_accepted": 6,
+        "selected_request_sent": 4
+      }
+    }
+  },
+  "checks": {
+    "first_steps": 10030,
+    "full_current": 9994,
+    "one_step": 36,
+    "linked_worker": 10003,
+    "probes": 1154,
+    "probes_with_qualified_candidate": 43,
+    "probes_with_persistent_candidate": 19,
+    "linked_previous_source": 1124,
+    "selected_local_return": 19,
+    "selected_worker_accepted": 18,
+    "selected_request_sent": 9
+  },
+  "scope": "Independent 40 s Gazebo runs and retained infrastructure failures with original noisy scenes and fixed preceding curvature profile. Receiver coordination and original current foreground validation still apply. A local selected reference, worker adoption and an emitted request have separate counts.",
+  "default_admission": false,
+  "adoption": "Retained as an optional experiment. Overtaking return time varied and both enabled runs increased total lateral deviation relative to the contemporaneous control.",
+  "startup_failures": 2,
+  "local_return_to_outbound_within_five_source_cycles": 2
+}

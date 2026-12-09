@@ -1,5 +1,5 @@
 <launch>
-  <arg name="spatial_return_admission" default="true" />
+  <arg name="spatial_return_admission" default="false" />
   <param name="/cbf/mpc/spatial_return_admission" value="$(arg spatial_return_admission)" type="bool" />
   <arg name="return_curvature_ff" default="true" />
   <param name="/cbf/mpc/intent_return_curvature_ff" value="$(arg return_curvature_ff)" type="bool" />
