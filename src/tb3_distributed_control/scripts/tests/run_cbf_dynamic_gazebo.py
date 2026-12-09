@@ -19,10 +19,12 @@ from evaluate_cbf_active_motion import evaluate_run as evaluate_active_run
 from evaluate_cbf_team_motion import evaluate_team_run
 from evaluate_cbf_five_motion import evaluate_five_run
 from run_cbf_gazebo import free_port,stop
+from cbf_single_comparison import METHODS, configure as configure_single_comparison, check_metadata as check_single_comparison
 
 
 def main():
     parser=argparse.ArgumentParser()
+    parser.add_argument('--single-comparison-profile',choices=METHODS)
     parser.add_argument('--check-prediction-markers',action='store_true')
     parser.add_argument('--log-cluster-points',action='store_true',help='Local single-robot diagnostics only')
     parser.add_argument('--log-local-clusters',action='store_true',help='Per-controller files only; no raw-point ROS messages')
@@ -131,6 +133,9 @@ def main():
     parser.add_argument('--output',required=True)
     parser.add_argument('--wall-timeout',type=float,default=240.)
     args=parser.parse_args();out=Path(args.output).resolve()
+    if args.single_comparison_profile:
+        try:configure_single_comparison(args)
+        except ValueError as exc:parser.error(str(exc))
     if args.return_stability and not args.return_admission:parser.error('Return stability requires admission')
     if args.return_admission and not args.return_curvature_ff:parser.error('Return admission requires the curvature experiment profile')
     if args.return_curvature_ff and (not args.peer_radius_profile or args.return_retime or args.cohort_contraction):parser.error('Curvature FF requires stable peer profile without timing/contraction experiments')
@@ -147,9 +152,9 @@ def main():
     if args.leader_speed_profile and (not args.actuation_delta_profile or args.intent_current_direction or args.delta_limit=='false'):parser.error('Speed reserve requires original actuation profile with increments and no rejected direction variant')
     if args.intent_current_direction and not args.actuation_delta_profile:parser.error('Current direction validation requires the actuation profile')
     if args.actuation_delta_profile and (not args.nominal_mainline_profile or not args.formation_intent_support or args.robots!=5 or args.current_intent_repair or args.current_worker_projection or args.formation_prefix_side):parser.error('Actuation profile requires original five-robot intent control without rejected repair variants')
-    if not args.actuation_delta_profile and (args.delta_limit is not None or args.delta_v!=.06 or args.delta_w!=.5):parser.error('Delta overrides require explicit actuation profile')
+    if not args.actuation_delta_profile and not args.single_comparison_profile and (args.delta_limit is not None or args.delta_v!=.06 or args.delta_w!=.5):parser.error('Delta overrides require explicit actuation profile')
     if not np.isfinite([args.delta_v,args.delta_w]).all() or min(args.delta_v,args.delta_w)<=0:parser.error('Delta bounds must be positive finite values')
-    delta_enabled=bool(args.actuation_delta_profile and args.delta_limit!='false')
+    delta_enabled=bool((args.actuation_delta_profile or args.single_comparison_profile) and args.delta_limit!='false')
     if args.local_mpc_worker and not args.nominal_mainline_profile:parser.error('Local worker validation currently requires nominal mainline profile')
     if args.worker_delay_compensation and not args.local_mpc_worker:parser.error('Delay compensation requires local worker')
     if args.peer_recovery_corridor and not args.worker_delay_compensation:parser.error('Peer recovery candidate protocol requires compensated local worker')
@@ -207,6 +212,13 @@ def main():
             'launch/single_turtlebot3_cbf_trigger022.launch','launch/single_turtlebot3_cbf_motion_geometry.launch','rviz/tb3_cbf.rviz','rviz/tb3_cbf_single.rviz','scripts/tests/run_cbf_dynamic_gazebo.py']:
         p=package/relative;shutil.copy2(p,sources/p.name);manifest[relative]=hashlib.sha256(p.read_bytes()).hexdigest()
     (sources/'sha256.json').write_text(json.dumps(manifest,indent=2))
+    if args.single_comparison_profile:
+        for relative in ['launch/single_turtlebot3_cbf_matched_comparison.launch',
+                         'config/cbf_single_matched_protocol.yaml',
+                         'scripts/tests/cbf_single_comparison.py']:
+            p=package/relative;shutil.copy2(p,sources/p.name)
+            manifest[relative]=hashlib.sha256(p.read_bytes()).hexdigest()
+        (sources/'sha256.json').write_text(json.dumps(manifest,indent=2))
     env=os.environ.copy();env.pop('ROS_HOSTNAME',None);env.pop('ROS_NAMESPACE',None)
     env.update(ROS_MASTER_URI='http://127.0.0.1:'+str(free_port()),ROS_IP='127.0.0.1',
         GAZEBO_MASTER_URI='http://127.0.0.1:'+str(free_port()),ROS_HOME=str(out/'ros'),ROS_LOG_DIR=str(out/'roslog'),
@@ -307,6 +319,9 @@ def main():
         if args.return_stability:
             name='five_turtlebot3_cbf_return_stability.launch'
             delta_args+=['spatial_return_stability:=true']
+        if args.single_comparison_profile:
+            name='single_turtlebot3_cbf_matched_comparison.launch'
+            delta_args+=['method:='+args.single_comparison_profile]
         process=launch(['roslaunch','tb3_distributed_control',name,'gui:=false','open_rviz:='+str(args.open_rviz or args.capture_rviz).lower(),
             'scenario:='+args.scenario,'total_time:='+str(args.duration),'output_dir:='+str(out),'active_experiment:='+str(active).lower(),'local_reference_mode:='+args.local_reference_mode,'spatial_pass:='+args.spatial_pass,'spatial_lateral_extras:='+args.spatial_lateral_extras,'spatial_shift_durations:='+args.spatial_shift_durations,'spatial_predictive_return:='+args.spatial_predictive_return,'spatial_activation_threshold:='+str(args.spatial_activation_threshold),'spatial_activation_preview_seconds:='+str(args.spatial_activation_preview_seconds),'spatial_compiled_rollout:='+args.spatial_compiled_rollout,'spatial_timeout_carry:='+args.spatial_timeout_carry,'spatial_runtime_guard:='+args.spatial_runtime_guard,'spatial_prefix_retention:='+args.spatial_prefix_retention,
             'gazebo_seed:='+('' if args.gazebo_seed is None else str(args.gazebo_seed)),
@@ -461,7 +476,7 @@ def main():
     result['geometry_observer_configured']=(meta.get('geometry_observer','mvee')==args.motion_geometry_observer)
     result['return_configured']=(meta.get('spatial_predictive_return',False)==result['spatial_predictive_return'])
     result['shift_durations_configured']=(meta.get('spatial_shift_durations',[4.5,6.,7.5])==shift_durations)
-    result['lateral_extras_configured']=(meta.get('spatial_section_candidates',False)==args.section_clearance and meta.get('spatial_lateral_extras',[.12,.22,.32])==extras)
+    result['lateral_extras_configured']=(meta.get('spatial_section_candidates',False)==bool(args.section_clearance or args.single_comparison_profile) and meta.get('spatial_lateral_extras',[.12,.22,.32])==extras)
     result['activation_configured']=(meta.get('spatial_activation_threshold',-1.)==args.spatial_activation_threshold and meta.get('spatial_activation_preview_seconds',1.)==args.spatial_activation_preview_seconds)
     result['spatial_backend_configured']=(meta.get('spatial_compiled_rollout',False)==result['spatial_compiled_rollout'] and meta.get('spatial_timeout_carry',False)==result['spatial_timeout_carry'] and meta.get('spatial_prefix_retention',False)==result['spatial_prefix_retention'] and meta.get('spatial_runtime_guard',False)==result['spatial_runtime_guard'])
     result['seed_policy_configured']=(meta.get('pending_seed_with_backup')==result['pending_seed_with_backup'] and meta.get('log_mpc_inputs')==result['log_mpc_inputs'])
@@ -475,6 +490,8 @@ def main():
     result['bin_profile_configured']=not args.five_bin_profile or (meta.get('active_protocol',{}).get('version')==expected_version and bool(bin_specs) and all(s['radius']==.12 for s in bin_specs))
     result['own_scan_only']=all(sorted(topic for topic,members in audit.items()
         if '/tb3_controller_cbf_'+str(i) in members and topic.endswith('/scan'))==['/tb3_'+str(i)+'/scan'] for i in range(args.robots))
+    if args.single_comparison_profile:
+        result['single_comparison']=check_single_comparison(meta,args)
     result['passed']=(failure is None and bool(completed) and (out/'RESULTS_SAVED').exists()
         and (not args.check_prediction_markers or result['prediction_markers']['passed'])
         and (not args.capture_rviz or result['rviz_capture']['passed'])
@@ -484,6 +501,8 @@ def main():
         and all(s['last_time']>args.duration-.5 and s['dynamic_cycles']>0 and np.isfinite(s['window_final_error']) and s['window_final_error']<.25
                 for s in result['robot_statistics'].values()))
     if active:
+        if args.single_comparison_profile:
+            result['passed'] &= result['single_comparison']['passed']
         result['base_passed']=result['passed']
         try:continuous=(evaluate_team_run(out,base_passed=result['base_passed']) if args.robots==2
                         else evaluate_five_run(out,base_passed=result['base_passed']) if args.five_motion_profile

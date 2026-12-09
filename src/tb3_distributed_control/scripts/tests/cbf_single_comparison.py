@@ -1,0 +1,61 @@
+"""Matched single-robot mechanism comparison; not a paper reproduction."""
+
+METHODS = ('current_position', 'cv_dcbf', 'cv_spatial')
+PROTOCOL_VERSION = 'single_matched_v1_2026_12_09'
+
+
+def configure(args):
+    """Resolve a frozen profile before the existing harness checks/records it."""
+    method = args.single_comparison_profile
+    if method not in METHODS:
+        raise ValueError('Unknown single comparison method')
+    if args.robots != 1 or args.duration != 40 or args.scenario not in (
+            'active_head_on', 'active_oblique_crossing'):
+        raise ValueError('Comparison requires one robot, 40 s, head-on or oblique crossing')
+    if any((args.nominal_mainline_profile, args.actuation_delta_profile,
+            args.local_mpc_worker, args.five_motion_profile, args.two_motion_profile,
+            args.leader_speed_profile, args.return_stability, args.return_admission,
+            args.return_curvature_ff, args.section_clearance)):
+        raise ValueError('Single comparison cannot be combined with team profiles')
+    values = dict(
+        prediction_mode='frozen' if method == 'current_position' else 'cv',
+        spatial_pass='true' if method == 'cv_spatial' else 'false',
+        suppress_guidance='false' if method == 'cv_spatial' else 'true',
+        spatial_lateral_extras='[0.03,0.06,0.10]',
+        spatial_shift_durations='[2.0,3.0,4.0]',
+        spatial_predictive_return='true', spatial_activation_threshold=.22,
+        spatial_activation_preview_seconds=2., spatial_compiled_rollout='true',
+        spatial_timeout_carry='true', spatial_runtime_guard='true',
+        spatial_prefix_retention='true', local_reference_mode='timed',
+        motion_geometry_observer='circle', circle_prior_retention='true',
+        execution_backup='true', transport_geometry='true', log_mpc_inputs='true',
+        constraint_mode='dcbf', prediction_risk='false', rear_pass='false',
+        progress_guidance='false', predictive_bypass='false',
+        active_guidance_only='false', adaptive_recovery='false',
+        infeasible_escape='false', moving_frame_projection='false',
+        mpc_horizon=10, delta_v=.06, delta_w=.5, delta_limit='true')
+    for key, value in values.items():
+        setattr(args, key, value)
+
+
+def check_metadata(meta, args):
+    expected = dict(
+        robot_names=['tb3_0'], trajectory_type='line', formation_radius=0.,
+        control_dt=.1, leader_line_velocity=.12, delta_limit=True,
+        delta_v=.06, delta_w=.5, nominal_body_radius=.12,
+        nominal_fixed_center=True, control_budget_ms=100, nlp_budget_ms=65,
+        spatial_section_candidates=True,
+        prediction_mode=args.prediction_mode,
+        spatial_pass=args.spatial_pass == 'true',
+        suppress_guidance=args.suppress_guidance == 'true',
+        geometry_observer='circle', circle_prior_retention=True)
+    mismatches = {key: dict(expected=value, actual=meta.get(key))
+                  for key, value in expected.items() if meta.get(key) != value}
+    protocol = meta.get('active_protocol', {})
+    for key, value in dict(version=PROTOCOL_VERSION, reference_start=[.4, 0.],
+                           reference_velocity=[.12, 0.], body_radius=.13).items():
+        if protocol.get(key) != value:
+            mismatches['protocol.' + key] = dict(expected=value, actual=protocol.get(key))
+    return dict(passed=not mismatches, mismatches=mismatches,
+                method=args.single_comparison_profile,
+                scope='Matched mechanisms using the existing auxiliary-variable MPC; no full external-method reproduction')
