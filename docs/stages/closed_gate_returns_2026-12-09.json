@@ -1,0 +1,162 @@
+{
+  "cases": 7,
+  "totals": {
+    "open_controls": 2845,
+    "native_numpy_checks": 33,
+    "closed_snapshots": 2658,
+    "with_witness": 430,
+    "with_nonnegative_witness": 430,
+    "all_three_external_preview_fail": 2228,
+    "closed_candidates": 7974,
+    "qualified_candidates": 751,
+    "qualified_nonnegative_candidates": 751,
+    "candidate_fail_external_preview": 7222,
+    "candidate_fail_continuous_motion": 131,
+    "candidate_fail_hard_dcbf": 1739,
+    "candidate_fail_external_hard_dcbf": 1729,
+    "source_closed_witness_robot_seconds": 42.999999999999986,
+    "source_closed_without_witness_robot_seconds": 222.80000000000004,
+    "candidate_fail_peer_hard_dcbf": 10
+  },
+  "with_witness_snapshot_fraction": 0.1617757712565839,
+  "original_open_control_counts_all_match": true,
+  "numpy_native_max_difference": 1.887379141862766e-15,
+  "input_files_matched": 84,
+  "support_chain_files_matched": 7,
+  "per_case": {
+    "V2_r016_aligned211": {
+      "closed": 140,
+      "witness": 53,
+      "positive_controls": 161,
+      "source_context_robot_seconds": {
+        "unresolved_window_edge": 0.16499999999999826,
+        "other": 140.435,
+        "inside_source_reference_band": 4.299999999999997,
+        "closed_without_witness": 8.700000000000001,
+        "closed_with_witness": 5.3000000000000025,
+        "open_control": 16.1
+      },
+      "mapped_ready_support_robot_seconds": {
+        "source_not_assessed": 0.6999999999999993,
+        "source_without_model_witness": 1.0,
+        "source_with_model_witness": 2.400000000000002
+      }
+    },
+    "V2_r016_control211": {
+      "closed": 307,
+      "witness": 21,
+      "positive_controls": 624,
+      "source_context_robot_seconds": {
+        "unresolved_window_edge": 0.3160000000000034,
+        "closed_without_witness": 28.600000000000005,
+        "other": 76.902,
+        "open_control": 62.28199999999999,
+        "closed_with_witness": 2.099999999999998,
+        "inside_source_reference_band": 4.800000000000001
+      },
+      "mapped_ready_support_robot_seconds": {
+        "source_without_model_witness": 6.199999999999992
+      }
+    },
+    "V2_r016_controlrepeat211": {
+      "closed": 499,
+      "witness": 70,
+      "positive_controls": 458,
+      "source_context_robot_seconds": {
+        "unresolved_window_edge": 0.16499999999999826,
+        "closed_without_witness": 42.900000000000006,
+        "open_control": 45.8,
+        "closed_with_witness": 6.999999999999995,
+        "other": 74.43499999999999,
+        "unresolved_source_gap": 0.20000000000000284,
+        "inside_source_reference_band": 4.5
+      },
+      "mapped_ready_support_robot_seconds": {
+        "source_without_model_witness": 12.799999999999994,
+        "source_with_model_witness": 1.6000000000000014
+      }
+    },
+    "V2_r016_head211": {
+      "closed": 218,
+      "witness": 95,
+      "positive_controls": 276,
+      "source_context_robot_seconds": {
+        "unresolved_window_edge": 0.29199999999999715,
+        "other": 120.208,
+        "inside_source_reference_band": 5.099999999999997,
+        "closed_without_witness": 12.300000000000015,
+        "closed_with_witness": 9.499999999999998,
+        "open_control": 27.599999999999998
+      },
+      "mapped_ready_support_robot_seconds": {
+        "source_with_model_witness": 2.1999999999999957,
+        "source_without_model_witness": 2.7999999999999936
+      }
+    },
+    "V2_r016_over211": {
+      "closed": 490,
+      "witness": 49,
+      "positive_controls": 422,
+      "source_context_robot_seconds": {
+        "unresolved_window_edge": 0.24900000000000144,
+        "closed_without_witness": 44.10000000000001,
+        "open_control": 42.19999999999999,
+        "closed_with_witness": 4.899999999999997,
+        "other": 78.651,
+        "inside_source_reference_band": 4.900000000000002
+      },
+      "mapped_ready_support_robot_seconds": {
+        "source_without_model_witness": 14.400000000000002,
+        "source_with_model_witness": 0.399999999999995
+      }
+    },
+    "V2_r016_over733": {
+      "closed": 494,
+      "witness": 66,
+      "positive_controls": 443,
+      "source_context_robot_seconds": {
+        "unresolved_window_edge": 0.24499999999999833,
+        "closed_without_witness": 42.800000000000004,
+        "open_control": 44.30000000000002,
+        "closed_with_witness": 6.600000000000001,
+        "other": 76.55499999999998,
+        "inside_source_reference_band": 4.5
+      },
+      "mapped_ready_support_robot_seconds": {
+        "source_without_model_witness": 15.299999999999994,
+        "source_with_model_witness": 3.4000000000000057
+      }
+    },
+    "V2_r016_repeat211": {
+      "closed": 510,
+      "witness": 76,
+      "positive_controls": 461,
+      "source_context_robot_seconds": {
+        "unresolved_window_edge": 0.23800000000000043,
+        "closed_without_witness": 43.400000000000006,
+        "open_control": 46.10000000000001,
+        "closed_with_witness": 7.599999999999998,
+        "other": 72.86199999999998,
+        "inside_source_reference_band": 4.8000000000000025
+      },
+      "mapped_ready_support_robot_seconds": {
+        "source_without_model_witness": 13.500000000000004,
+        "source_with_model_witness": 3.6000000000000014
+      }
+    }
+  },
+  "same_duration_qualified_on_consecutive_source_pairs": 390,
+  "mapped_ready_support_source_closed_robot_seconds": {
+    "source_not_assessed": 0.6999999999999993,
+    "source_without_model_witness": 65.99999999999997,
+    "source_with_model_witness": 13.600000000000001
+  },
+  "scope": "Offline three-duration bank on recorded compensated source inputs. 8s external means/held axes soft preview, 1s hard constraints including peers. No new closed-loop trajectory or foreground state revalidation. Multiple constraints may fail simultaneously; percentages are not probabilities or exhaustive infeasibility. Receiver robot-seconds mapped to a source witness are not saved time. Consecutive source inputs are original-history snapshots, not a single executed alternative trajectory.",
+  "phase": "closed-gate-return-2026-12-09",
+  "parent": "f7f5be3e8064fd5976a089619e715695d5371a3d",
+  "production_changed": false,
+  "new_closed_loop_runs": 0,
+  "new_unit_checks": 4,
+  "original_candidate_outputs_unchanged_by_time_edge_fix": true,
+  "online_gate_changed": false
+}
