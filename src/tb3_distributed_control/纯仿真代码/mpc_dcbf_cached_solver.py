@@ -1326,6 +1326,7 @@ def spatial_pass_guidance(state,goals,obstacles,config,memory):
     memory['spatial_activation_active']=latched
     gate.update(active=latched,latched=latched and not gate['triggered'])
     if not latched:
+        memory.pop('return_admission_previous',None)
         memory.pop('progress_plan',None);memory['guide_index']=None
         memory['guide_level']=0.;memory.pop('guide_vector',None)
         memory['spatial_summary']=dict(mode='activation_inactive',activation=gate)
@@ -1357,6 +1358,16 @@ def earlier_return_index(descriptors, qualified, scores, old_index, now):
     return min(candidates,key=lambda j:scores[j]) if candidates else None
 
 
+def persistent_return_durations(previous, current, dt):
+    """Intersect qualified durations across consecutive inputs of the same encounter."""
+    if not previous or previous['key'] != current['key']:
+        return []
+    gap = current['stamp'] - previous['stamp']
+    if current['sequence'] != previous['sequence'] + 1 or not 0 < gap <= 1.5 * dt + 1e-8:
+        return []
+    return sorted(set(previous['qualified']) & set(current['qualified']))
+
+
 def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     """Early bounded side-shift/hold/return candidates for CV dynamic scenes.
 
@@ -1364,6 +1375,7 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     continuous-motion reference, not a safety certificate. The original hard
     prefix is screened here and revalidated by the MPC/backup manager.
     """
+    previous_probe = memory.pop('return_admission_previous', None)
     n, dt = config['horizon'], config['dt']
     extra_levels=spatial_lateral_extras(config)
     shift_durations=spatial_shift_durations(config)
@@ -1484,7 +1496,12 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         sampled_y,sampled_dy=sample_formation_intent(packet,np.array([now]))
         return_y,return_dy=float(sampled_y[0]),float(sampled_dy[0])
     return_indices=[]
-    if predictive_return and old is not None and return_gate['eligible']:
+    sequence = memory.get('intent_sequence')
+    source_stamp = (obs.get('guidance_motion') or {}).get('stamp', 0.)
+    probe = bool(config.get('spatial_return_admission', False) and old is not None
+                 and not return_gate['eligible'] and abs(y0) > .035
+                 and sequence is not None and np.isfinite(source_stamp) and source_stamp > 0)
+    if predictive_return and old is not None and (return_gate['eligible'] or probe):
         for length in spatial_return_durations(config):
             return_indices.append(len(descriptors))
             descriptors.append(dict(name=obs['name'],start=now,y0=return_y,dy0=return_dy,
@@ -1517,6 +1534,29 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     window = min(steps, max(1, round(1./dt)))
     minimum_speed = ((travelled[:, window:] - travelled[:, :-window])/(window*dt)).min(axis=1)
     valid = ((soft_h.min(axis=(0, 2)) >= .01) & (residual.min(axis=(0, 2)) >= -2e-6) & (minimum_speed >= .09))
+    admission = None
+    if probe:
+        qualified = []
+        checker = CachedMPCProblem.__new__(CachedMPCProblem)
+        checker.config, checker.dt, checker.constraint_mode = config, dt, 'dcbf'
+        for j in return_indices:
+            if not valid[j] or hard_h[:, j].min() < -2e-6:
+                continue
+            _check_preview_budget(config)
+            prefix = controls[j, :n]
+            predicted = states[j, :n+1]
+            vectors = prefix[:, :1] * np.column_stack((np.cos(predicted[1:, 2]), np.sin(predicted[1:, 2])))
+            candidate = dict(states=predicted, controls=prefix, plan_controls=vectors)
+            if checker.validate(candidate, state, obstacles, bounds, previous):
+                qualified.append(descriptors[j]['duration'])
+        _check_preview_budget(config)
+        current_probe = dict(key=[obs['name'], old['side']], sequence=sequence,
+                             stamp=source_stamp, qualified=qualified)
+        admitted = persistent_return_durations(previous_probe, current_probe, dt)
+        memory['return_admission_previous'] = current_probe
+        admission = dict(current=current_probe, previous=previous_probe, admitted=admitted)
+        for j in return_indices:
+            valid[j] = descriptors[j]['duration'] in admitted
     full_valid=valid.copy()
     prefix_scope = False
     if old is None and valid[0]:
@@ -1571,6 +1611,7 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
             full_soft_candidates=int(full_valid.sum()),hard_steps=n,soft_seconds=steps*dt)
     if not valid.any():
         memory['spatial_summary'] = dict(mode='no_valid_spatial_reference', candidates=count)
+        if admission is not None:memory['spatial_summary']['return_admission'] = admission
         return _legacy_continuous_guidance(state, goals, obstacles, config, memory)
     error = states[:, :, :2] - targets[None]
     score = np.mean(np.sum(error**2, axis=2), axis=1) + .2*np.sum(error[:, -1]**2, axis=1)
@@ -1622,6 +1663,9 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         selected_return_qualified=bool(selected['returning'] and full_valid[chosen]),
         early_return_started=bool(not was_returning and chosen in qualified_returns and not passed_now),
         hard_steps=n, soft_seconds=steps*dt, far_axes='held_final_hard_envelope')
+    if admission is not None:
+        admission['selected_duration'] = selected['duration'] if chosen in qualified_returns else None
+        memory['spatial_summary']['return_admission'] = admission
     if formation_prefix is not None:
         memory['spatial_summary']['formation_prefix_side']=formation_prefix
         if not full_valid[chosen]:memory['spatial_summary']['preview_scope']='original_hard_prefix_only'
@@ -2530,6 +2574,13 @@ class MPCSolverManager:
             raise ValueError('Current direction requires formation intent support')
         if config.get('intent_qualified_publish',False) and not config.get('formation_intent_support',False):
             raise ValueError('Qualified request publication requires formation intent support')
+        if config.get('spatial_return_admission', False):
+            required = ('spatial_pass', 'spatial_predictive_return', 'formation_intent_support')
+            incompatible = ('formation_prefix_side', 'spatial_rear_preference', 'intent_return_retime')
+            if (not all(config.get(k, False) for k in required)
+                    or any(config.get(k, False) for k in incompatible)
+                    or config.get('constraint_mode', 'dcbf') != 'dcbf'):
+                raise ValueError('Return admission requires the original DCBF predictive return selector')
         if config.get('intent_return_curvature_ff',False) and (not config.get('formation_intent_support',False) or not config.get('intent_cohort_return',False) or config.get('intent_return_retime',False) or config.get('intent_cohort_contraction',False)):
             raise ValueError('Return curvature FF requires original cohort timing and intent support')
         if config.get('intent_single_return_owner',False) and not (config.get('intent_return_retime',False) and config.get('intent_return_retime_scope','both')=='both'):
@@ -2866,6 +2917,7 @@ class MPCSolverManager:
             preview_begin+cfg.get('progress_wall_time',.025))) if execution_backup else cfg)
         try:guidance=continuous_guidance(state,goals,obstacles,preview_config,memory)
         except PreviewBudgetExceeded:
+            memory.pop('return_admission_previous',None)
             memory.pop('progress_plan',None)
             if cfg.get('rear_pass',False):memory['rear_summary']=dict(mode='budget_abstain')
             if cfg.get('spatial_pass',False):memory['spatial_summary']=dict(mode='budget_abstain')
