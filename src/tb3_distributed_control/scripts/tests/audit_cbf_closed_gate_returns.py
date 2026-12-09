@@ -20,7 +20,7 @@ def values(states,batch,margin):
     return batch.axes[:,None,:,1]*(np.sqrt(np.sum((local/batch.axes[:,None])**2,axis=-1)+1e-12)-1)-margin
 
 
-def bank(snapshot,focus_name,native=True):
+def bank(snapshot,focus_name,native=True,retained=None):
     cfg=dict(snapshot['config']);cfg.pop('_preview_deadline',None)
     assert cfg.get('constraint_mode','dcbf')=='dcbf' and not cfg.get('intent_return_retime',False)
     assert not cfg.get('formation_prefix_side',False) and not cfg.get('spatial_rear_preference',False)
@@ -33,8 +33,23 @@ def bank(snapshot,focus_name,native=True):
     extended=progress_obstacles(active,times,cfg);soft=obstacle_batch(extended,steps+1,cfg['gamma']);center=soft.centers[focus];expanded=soft.axes[focus]*(1+cfg['margin']/soft.axes[focus,:,1,None]);c,s=soft.cosine[focus],soft.sine[focus]
     along=np.sqrt((expanded[:,0]*(c*forward[0]+s*forward[1]))**2+(expanded[:,1]*(-s*forward[0]+c*forward[1]))**2)
     y0=float((state[:2]-g[0,:2])@normal);dy0=float(previous[0]*np.array([np.cos(state[2]),np.sin(state[2])])@normal)
-    # Relative time origin is arbitrary; all fresh return descriptors start now.
-    args=(state,previous,targets,center,along,forward,normal,speed,0.,np.zeros(count),durations,np.full(count,y0),np.full(count,dy0),np.zeros(count),np.ones(count,dtype=bool),bounds,cfg,steps)
+    # Relative time origin is arbitrary. For a retained curve the negative
+    # start stores the age of the original descriptor at this source input.
+    start = np.zeros(count)
+    initial_y = np.full(count, y0)
+    initial_dy = np.full(count, dy0)
+    target = np.zeros(count)
+    kinds = ['fresh'] * count
+    if retained is not None:
+        start = np.append(start, -retained['age'])
+        initial_y = np.append(initial_y, retained['y0'])
+        initial_dy = np.append(initial_dy, retained['dy0'])
+        target = np.append(target, retained['target'])
+        durations = np.append(durations, retained['duration'])
+        kinds.append('retained')
+        count += 1
+    args=(state,previous,targets,center,along,forward,normal,speed,0.,start,durations,
+          initial_y,initial_dy,target,np.ones(count,dtype=bool),bounds,cfg,steps)
     x,u=(_spatial_rollout_compiled(*args) if native else _spatial_rollout_numpy(*args))
     hs=values(x,soft,cfg['margin']);hard=obstacle_batch(obs,n+1,cfg['gamma']);hh=values(x[:,:n+1],hard,cfg['margin']);res=hh[:,:,1:]-(1-hard.gamma[:,None,None])*hh[:,:,:-1]
     travel=np.column_stack((np.zeros(count),np.cumsum(abs(u[:,:,0]),axis=1)*dt));window=min(steps,max(1,round(1./dt)))
@@ -53,6 +68,9 @@ def bank(snapshot,focus_name,native=True):
             qualified_with_nonnegative_nodes=bool(local and valid and safe_nodes),screens={k:bool(v) for k,v in screens.items()},external_preview_min_h=soft_min,hard_dcbf_min_residual=hard_min,minimum_rolling_speed=float(minimum_speed[j]),
             worst_soft_obstacle=active[ksoft[0]]['name'],worst_soft_time=float(times[ksoft[1]]),worst_hard_obstacle=obs[khard[0]]['name'],worst_hard_time=float((khard[1]+1)*dt))
         for key,mask in masks.items():item[key+'_dcbf_min_residual']=float(res[mask,j].min()) if mask.any() else None
+        if retained is not None:
+            item['kind'] = kinds[j]
+            item['minimum_hard_node'] = float(hh[:, j].min())
         output.append(item)
     return dict(candidates=output,local_screen_count=sum(c['local_screen_qualified'] for c in output),model_qualified_count=sum(c['model_qualified'] for c in output),nonnegative_witness_count=sum(c['qualified_with_nonnegative_nodes'] for c in output),y0=y0,dy0=dy0,hard_steps=n,soft_steps=steps,states=x,controls=u)
 

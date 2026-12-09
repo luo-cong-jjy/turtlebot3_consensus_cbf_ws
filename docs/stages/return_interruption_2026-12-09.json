@@ -1,0 +1,277 @@
+{
+  "parent": "5358606",
+  "unit_checks": 369,
+  "input_files": 35,
+  "counts": {
+    "starts_reconstructed": 19,
+    "retained_curve_logs_matched": 85,
+    "early_reversals": 2
+  },
+  "reversals": [
+    {
+      "case": "V1_r016_over211",
+      "robot": 3,
+      "start_sequence": 264,
+      "sequence": 265,
+      "time": 24.634999999999994,
+      "focus": "tracked_3",
+      "old": {
+        "duration": 6.0,
+        "local_screen_qualified": false,
+        "original_validator_qualified": true,
+        "model_qualified": false,
+        "all_hard_nodes_nonnegative": true,
+        "initial_h": 0.19396095221153814,
+        "qualified_with_nonnegative_nodes": false,
+        "screens": {
+          "external_preview": false,
+          "hard_dcbf": true,
+          "continuous_motion": true
+        },
+        "external_preview_min_h": -0.0038615902884652914,
+        "hard_dcbf_min_residual": 0.05816083565004948,
+        "minimum_rolling_speed": 0.12086691216765755,
+        "worst_soft_obstacle": "tracked_3",
+        "worst_soft_time": 4.3,
+        "worst_hard_obstacle": "peer_4",
+        "worst_hard_time": 0.1,
+        "peer_dcbf_min_residual": 0.05816083565004948,
+        "external_dcbf_min_residual": 0.06287533659477415,
+        "kind": "retained",
+        "minimum_hard_node": 0.19391691100043462
+      },
+      "fresh": [
+        {
+          "duration": 3.0,
+          "local_screen_qualified": false,
+          "original_validator_qualified": true,
+          "model_qualified": false,
+          "all_hard_nodes_nonnegative": true,
+          "initial_h": 0.19396095221153814,
+          "qualified_with_nonnegative_nodes": false,
+          "screens": {
+            "external_preview": false,
+            "hard_dcbf": true,
+            "continuous_motion": true
+          },
+          "external_preview_min_h": -0.11044660135071158,
+          "hard_dcbf_min_residual": 0.055257930984269815,
+          "minimum_rolling_speed": 0.12285782740034801,
+          "worst_soft_obstacle": "tracked_3",
+          "worst_soft_time": 3.3000000000000003,
+          "worst_hard_obstacle": "tracked_3",
+          "worst_hard_time": 0.9,
+          "peer_dcbf_min_residual": 0.0581679739513854,
+          "external_dcbf_min_residual": 0.055257930984269815,
+          "kind": "fresh",
+          "minimum_hard_node": 0.19394064049946208
+        },
+        {
+          "duration": 4.5,
+          "local_screen_qualified": false,
+          "original_validator_qualified": true,
+          "model_qualified": false,
+          "all_hard_nodes_nonnegative": true,
+          "initial_h": 0.19396095221153814,
+          "qualified_with_nonnegative_nodes": false,
+          "screens": {
+            "external_preview": false,
+            "hard_dcbf": true,
+            "continuous_motion": true
+          },
+          "external_preview_min_h": -0.06820747609064318,
+          "hard_dcbf_min_residual": 0.05815718104595832,
+          "minimum_rolling_speed": 0.12160739358633332,
+          "worst_soft_obstacle": "tracked_3",
+          "worst_soft_time": 3.6,
+          "worst_hard_obstacle": "peer_4",
+          "worst_hard_time": 0.2,
+          "peer_dcbf_min_residual": 0.05815718104595832,
+          "external_dcbf_min_residual": 0.06050716372136966,
+          "kind": "fresh",
+          "minimum_hard_node": 0.19390813434066922
+        },
+        {
+          "duration": 6.0,
+          "local_screen_qualified": false,
+          "original_validator_qualified": true,
+          "model_qualified": false,
+          "all_hard_nodes_nonnegative": true,
+          "initial_h": 0.19396095221153814,
+          "qualified_with_nonnegative_nodes": false,
+          "screens": {
+            "external_preview": false,
+            "hard_dcbf": true,
+            "continuous_motion": true
+          },
+          "external_preview_min_h": 0.0016244854269215764,
+          "hard_dcbf_min_residual": 0.058141804481784326,
+          "minimum_rolling_speed": 0.12091644223083642,
+          "worst_soft_obstacle": "tracked_3",
+          "worst_soft_time": 4.4,
+          "worst_hard_obstacle": "peer_4",
+          "worst_hard_time": 0.2,
+          "peer_dcbf_min_residual": 0.058141804481784326,
+          "external_dcbf_min_residual": 0.06424697926092204,
+          "kind": "fresh",
+          "minimum_hard_node": 0.1938704613158132
+        }
+      ],
+      "observed_outward_margin": 0.048640577810262764,
+      "previous_accepted_return_margin": 0.011629768793850137,
+      "initial_selected_margin": 0.011629768793850137,
+      "return_branch_available": true,
+      "clearance_change": {
+        "obstacle": "tracked_3",
+        "previous_relative_time": 4.4,
+        "current_relative_time": 4.3,
+        "previous_h_at_current_worst_node": 0.011629768793850137,
+        "current_h": -0.0038615902884652914,
+        "contribution": {
+          "robot_path": -9.563341080996714e-05,
+          "obstacle_center": -0.010869650488977263,
+          "ellipse_axes_and_angle": -0.004526075182528198
+        },
+        "center_shift_norm": 0.016347819719582064,
+        "current_center_innovation_norm": 0.004100235721394059,
+        "velocity_difference_norm": 0.0028482753484158165,
+        "velocity_extension_norm": 0.01224758399818801
+      },
+      "outbound_sent_at_switch": false,
+      "outbound_sent_before_next_return": true
+    },
+    {
+      "case": "V1_r016_repeat211",
+      "robot": 1,
+      "start_sequence": 126,
+      "sequence": 128,
+      "time": 10.756000000000002,
+      "focus": "tracked_2",
+      "old": {
+        "duration": 3.0,
+        "local_screen_qualified": false,
+        "original_validator_qualified": true,
+        "model_qualified": false,
+        "all_hard_nodes_nonnegative": true,
+        "initial_h": 0.1883607746709477,
+        "qualified_with_nonnegative_nodes": false,
+        "screens": {
+          "external_preview": false,
+          "hard_dcbf": true,
+          "continuous_motion": true
+        },
+        "external_preview_min_h": -0.0364214722238041,
+        "hard_dcbf_min_residual": 0.031074430783072315,
+        "minimum_rolling_speed": 0.12276094363263201,
+        "worst_soft_obstacle": "tracked_2",
+        "worst_soft_time": 6.1000000000000005,
+        "worst_hard_obstacle": "peer_0",
+        "worst_hard_time": 1.0,
+        "peer_dcbf_min_residual": 0.031074430783072315,
+        "external_dcbf_min_residual": 0.11797899511741328,
+        "kind": "retained",
+        "minimum_hard_node": 0.13151359503373206
+      },
+      "fresh": [
+        {
+          "duration": 3.0,
+          "local_screen_qualified": false,
+          "original_validator_qualified": true,
+          "model_qualified": false,
+          "all_hard_nodes_nonnegative": true,
+          "initial_h": 0.1883607746709477,
+          "qualified_with_nonnegative_nodes": false,
+          "screens": {
+            "external_preview": false,
+            "hard_dcbf": true,
+            "continuous_motion": true
+          },
+          "external_preview_min_h": -0.036376648727903915,
+          "hard_dcbf_min_residual": 0.03500600689744644,
+          "minimum_rolling_speed": 0.12317725938823121,
+          "worst_soft_obstacle": "tracked_2",
+          "worst_soft_time": 6.1000000000000005,
+          "worst_hard_obstacle": "peer_0",
+          "worst_hard_time": 1.0,
+          "peer_dcbf_min_residual": 0.03500600689744644,
+          "external_dcbf_min_residual": 0.12280066287555164,
+          "kind": "fresh",
+          "minimum_hard_node": 0.14241936254794246
+        },
+        {
+          "duration": 4.5,
+          "local_screen_qualified": false,
+          "original_validator_qualified": true,
+          "model_qualified": false,
+          "all_hard_nodes_nonnegative": true,
+          "initial_h": 0.1883607746709477,
+          "qualified_with_nonnegative_nodes": false,
+          "screens": {
+            "external_preview": false,
+            "hard_dcbf": true,
+            "continuous_motion": true
+          },
+          "external_preview_min_h": -0.044155334860556034,
+          "hard_dcbf_min_residual": 0.041160343274788305,
+          "minimum_rolling_speed": 0.12210580862402765,
+          "worst_soft_obstacle": "tracked_2",
+          "worst_soft_time": 4.6000000000000005,
+          "worst_hard_obstacle": "peer_0",
+          "worst_hard_time": 1.0,
+          "peer_dcbf_min_residual": 0.041160343274788305,
+          "external_dcbf_min_residual": 0.12858049148122458,
+          "kind": "fresh",
+          "minimum_hard_node": 0.15675741573673424
+        },
+        {
+          "duration": 6.0,
+          "local_screen_qualified": false,
+          "original_validator_qualified": true,
+          "model_qualified": false,
+          "all_hard_nodes_nonnegative": true,
+          "initial_h": 0.1883607746709477,
+          "qualified_with_nonnegative_nodes": false,
+          "screens": {
+            "external_preview": false,
+            "hard_dcbf": true,
+            "continuous_motion": true
+          },
+          "external_preview_min_h": -0.05001966114343784,
+          "hard_dcbf_min_residual": 0.045437593469113316,
+          "minimum_rolling_speed": 0.12126978267584154,
+          "worst_soft_obstacle": "tracked_2",
+          "worst_soft_time": 5.7,
+          "worst_hard_obstacle": "peer_0",
+          "worst_hard_time": 1.0,
+          "peer_dcbf_min_residual": 0.045437593469113316,
+          "external_dcbf_min_residual": 0.1321687592628369,
+          "kind": "fresh",
+          "minimum_hard_node": 0.1653771473956534
+        }
+      ],
+      "observed_outward_margin": 0.02963614498587605,
+      "previous_accepted_return_margin": 0.03828512313306667,
+      "initial_selected_margin": 0.01841513236767431,
+      "return_branch_available": true,
+      "clearance_change": {
+        "obstacle": "tracked_2",
+        "previous_relative_time": 6.2,
+        "current_relative_time": 6.1000000000000005,
+        "previous_h_at_current_worst_node": 0.044553998663546285,
+        "current_h": -0.0364214722238041,
+        "contribution": {
+          "robot_path": 1.2839916468744087e-05,
+          "obstacle_center": -0.0779937655718838,
+          "ellipse_axes_and_angle": -0.0029945452319353177
+        },
+        "center_shift_norm": 0.08157340271210872,
+        "current_center_innovation_norm": 0.010169854124108596,
+        "velocity_difference_norm": 0.011705499768524615,
+        "velocity_extension_norm": 0.07140354858800016
+      },
+      "outbound_sent_at_switch": false,
+      "outbound_sent_before_next_return": true
+    }
+  ],
+  "new_closed_loop_runs": 0
+}
