@@ -1,0 +1,225 @@
+{
+  "phase": "return-forecast-stability-2026-12-09",
+  "frozen": "16ccaad85db060c663c41fce7d711e44ed5c9abb",
+  "unit_checks": 371,
+  "original_validator_kept": true,
+  "cases": {
+    "V1_r016_aligned211": {
+      "preview_p95_ms": 6.4579645986668766,
+      "worker_preview_records": 2005,
+      "worker_preview_budget_hits": 0,
+      "completed": true,
+      "enabled": true,
+      "passed": true,
+      "minimum_rolling_speed": 0.10350911545427,
+      "maximum_stop": 0.0,
+      "fault_stops": 0,
+      "peer_proxy_clearance": 0.045160708798771376,
+      "actor_proxy_clearance": 0.2155256831368439,
+      "final_pair_error": 0.002906835046903608,
+      "width": 2.051019791711308,
+      "cumulative_lateral_error": 11.465898350271015,
+      "lateral_settle_times": [
+        16.218999999999998,
+        16.049,
+        16.105,
+        17.915,
+        20.163999999999998
+      ],
+      "maximum_publish_ms": 25.591784971766174,
+      "admission": {
+        "probes": 87,
+        "probes_with_qualified_candidate": 7,
+        "probes_with_persistent_candidate": 3,
+        "linked_previous_source": 84,
+        "reserve_assessments": 4,
+        "selected_local_return": 3,
+        "selected_worker_accepted": 3,
+        "selected_request_sent": 2,
+        "reserve_deferred_sets": 1
+      }
+    },
+    "V1_r016_control211": {
+      "preview_p95_ms": 11.228049686178563,
+      "worker_preview_records": 1999,
+      "worker_preview_budget_hits": 0,
+      "completed": true,
+      "enabled": false,
+      "passed": true,
+      "minimum_rolling_speed": 0.10117071899230767,
+      "maximum_stop": 0.0,
+      "fault_stops": 0,
+      "peer_proxy_clearance": 0.17408425196188249,
+      "actor_proxy_clearance": 0.1915065290253266,
+      "final_pair_error": 0.003062691854582049,
+      "width": 2.1035718134499275,
+      "cumulative_lateral_error": 35.04354438188072,
+      "lateral_settle_times": [
+        21.056,
+        31.988999999999997,
+        29.528,
+        29.415,
+        29.528
+      ],
+      "maximum_publish_ms": 34.92915001697838,
+      "admission": {
+        "probes": 428,
+        "probes_with_qualified_candidate": 7,
+        "probes_with_persistent_candidate": 2,
+        "linked_previous_source": 418,
+        "selected_local_return": 2,
+        "selected_worker_accepted": 2,
+        "selected_request_sent": 1
+      }
+    },
+    "V1_r016_head733": {
+      "preview_p95_ms": 7.700497246696608,
+      "worker_preview_records": 2004,
+      "worker_preview_budget_hits": 0,
+      "completed": true,
+      "enabled": true,
+      "passed": true,
+      "minimum_rolling_speed": 0.09942069292313116,
+      "maximum_stop": 0.0,
+      "fault_stops": 0,
+      "peer_proxy_clearance": 0.18353009316470603,
+      "actor_proxy_clearance": 0.19852045236093313,
+      "final_pair_error": 0.003070922098925481,
+      "width": 1.7652468903821148,
+      "cumulative_lateral_error": 12.94779704210824,
+      "lateral_settle_times": [
+        18.184,
+        19.853,
+        19.909000000000002,
+        20.919,
+        20.309
+      ],
+      "maximum_publish_ms": 30.007501016370952,
+      "admission": {
+        "probes": 142,
+        "probes_with_qualified_candidate": 18,
+        "probes_with_persistent_candidate": 7,
+        "linked_previous_source": 135,
+        "reserve_assessments": 10,
+        "selected_local_return": 7,
+        "selected_worker_accepted": 7,
+        "selected_request_sent": 1,
+        "reserve_deferred_sets": 3
+      }
+    },
+    "V1_r016_over211": {
+      "preview_p95_ms": 5.763838495477101,
+      "worker_preview_records": 2000,
+      "worker_preview_budget_hits": 0,
+      "completed": true,
+      "enabled": true,
+      "passed": true,
+      "minimum_rolling_speed": 0.09612104953150435,
+      "maximum_stop": 0.0,
+      "fault_stops": 0,
+      "peer_proxy_clearance": 0.17467500805653746,
+      "actor_proxy_clearance": 0.19649160197664994,
+      "final_pair_error": 0.0024950778629455024,
+      "width": 1.7355334092826926,
+      "cumulative_lateral_error": 32.8296418538439,
+      "lateral_settle_times": [
+        21.151,
+        30.229,
+        29.779,
+        28.993,
+        29.496
+      ],
+      "maximum_publish_ms": 26.042643003165722,
+      "admission": {
+        "probes": 503,
+        "probes_with_qualified_candidate": 18,
+        "probes_with_persistent_candidate": 6,
+        "linked_previous_source": 494,
+        "reserve_assessments": 9,
+        "selected_local_return": 6,
+        "selected_worker_accepted": 6,
+        "selected_request_sent": 3,
+        "reserve_deferred_sets": 3
+      }
+    },
+    "V1_r016_repeat211": {
+      "preview_p95_ms": 9.764592186547816,
+      "worker_preview_records": 2005,
+      "worker_preview_budget_hits": 0,
+      "completed": true,
+      "enabled": true,
+      "passed": true,
+      "minimum_rolling_speed": 0.10155708205661451,
+      "maximum_stop": 0.0,
+      "fault_stops": 0,
+      "peer_proxy_clearance": 0.1839373127941294,
+      "actor_proxy_clearance": 0.19576966546787633,
+      "final_pair_error": 0.0030942097814749543,
+      "width": 1.781163012212395,
+      "cumulative_lateral_error": 33.12674945229285,
+      "lateral_settle_times": [
+        21.34,
+        28.775000000000002,
+        29.615000000000002,
+        29.336000000000002,
+        29.279
+      ],
+      "maximum_publish_ms": 41.439171007368714,
+      "admission": {
+        "probes": 472,
+        "probes_with_qualified_candidate": 12,
+        "probes_with_persistent_candidate": 5,
+        "linked_previous_source": 461,
+        "reserve_assessments": 6,
+        "selected_local_return": 5,
+        "selected_worker_accepted": 4,
+        "selected_request_sent": 2,
+        "reserve_deferred_sets": 1
+      }
+    }
+  },
+  "checks": {
+    "first_steps": 10038,
+    "full_current": 10001,
+    "one_step": 37,
+    "linked_worker": 10013,
+    "probes": 1632,
+    "probes_with_qualified_candidate": 62,
+    "probes_with_persistent_candidate": 23,
+    "linked_previous_source": 1592,
+    "reserve_assessments": 29,
+    "selected_local_return": 23,
+    "selected_worker_accepted": 22,
+    "selected_request_sent": 9,
+    "reserve_deferred_sets": 8
+  },
+  "scope": "Independent 40 s Gazebo runs and retained infrastructure failures with original noisy scenes and fixed preceding curvature profile. Receiver coordination and original current foreground validation still apply. A local selected reference, worker adoption and an emitted request have separate counts.",
+  "experimental_default": false,
+  "new_short_reversals": [
+    {
+      "case": "V1_r016_head733",
+      "robot": "0",
+      "sequence": 148,
+      "outbound_sequence": 150,
+      "selected_phase_sent": 2.0,
+      "outbound_phase_sent": 1.0
+    },
+    {
+      "case": "V1_r016_head733",
+      "robot": "0",
+      "sequence": 155,
+      "outbound_sequence": 156,
+      "selected_phase_sent": null,
+      "outbound_phase_sent": 1.0
+    },
+    {
+      "case": "V1_r016_over211",
+      "robot": "0",
+      "sequence": 196,
+      "outbound_sequence": 198,
+      "selected_phase_sent": 2.0,
+      "outbound_phase_sent": 1.0
+    }
+  ],
+  "coefficient_rule": "one last aligned update magnitude; development heuristic"
+}

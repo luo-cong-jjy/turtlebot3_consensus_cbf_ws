@@ -28,6 +28,8 @@ class ReturnForecastStabilityChecks(unittest.TestCase):
         result = bank(snap, 'actor')
         obs=snap['obstacles']; cfg=snap['config']; times=np.arange(result['soft_steps']+1)*cfg['dt']
         h=values(result['states'],obstacle_batch(progress_obstacles(obs,times,cfg),len(times)),cfg['margin'])
+        short=return_forecast_stability(result['states'][:,:2],h[:,:,:2],obs,dict(stamp=1.,obstacles=obs),1.15,cfg)
+        self.assertEqual(short['reason'],'no_common_preview_nodes')
         self.assertFalse(return_forecast_stability(result['states'],h,obs,None,1.,cfg)['assessed'])
         self.assertFalse(return_forecast_stability(result['states'],h,obs,dict(stamp=1.,obstacles=[]),1.1,cfg)['assessed'])
         self.assertFalse(return_forecast_stability(result['states'],h,obs,dict(stamp=1.,obstacles=obs),1.3,cfg)['assessed'])

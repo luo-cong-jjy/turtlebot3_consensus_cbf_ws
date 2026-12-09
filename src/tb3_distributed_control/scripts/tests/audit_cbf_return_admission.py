@@ -3,9 +3,12 @@
 import argparse
 from collections import Counter
 import json
+
+import numpy as np
 from pathlib import Path
 
-from audit_cbf_closed_gate_returns import bank
+from audit_cbf_closed_gate_returns import bank, values
+from mpc_dcbf_cached_solver import progress_obstacles, obstacle_batch, return_forecast_stability
 
 
 def audit(directory):
@@ -65,6 +68,30 @@ def audit(directory):
                     counts['linked_previous_source'] += 1
                 else:
                     counts['previous_source_not_received'] += 1
+            if snap['config'].get('spatial_return_stability', False):
+                assert admission['model_persistent'] == admitted
+                if admitted:
+                    assert previous and records.get(previous['sequence'])
+                    old_snap = records[previous['sequence']]['record']['input_snapshot']
+                    active = [o for o in snap['obstacles'] if o['name']!='inactive' and not o.get('peer')]
+                    old_active = [o for o in old_snap['obstacles'] if o['name']!='inactive' and not o.get('peer')]
+                    times = np.arange(replay['soft_steps']+1)*dt
+                    soft = obstacle_batch(progress_obstacles(active, times, snap['config']), len(times))
+                    h = values(replay['states'], soft, snap['config']['margin'])
+                    measured = return_forecast_stability(replay['states'], h, active,
+                        dict(stamp=previous['stamp'], obstacles=old_active), current['stamp'], snap['config'])
+                    logged = admission['forecast_stability']
+                    assert logged['assessed'] == measured['assessed']
+                    if measured['assessed']:
+                        np.testing.assert_allclose(logged['reserved_min_h'], measured['reserved_min_h'], atol=1e-9, rtol=0)
+                        admitted = [length for k,length in enumerate([c['duration'] for c in replay['candidates']])
+                                    if length in admitted and measured['reserved_min_h'][k]>=.01]
+                        counts['reserve_assessments'] += 1
+                    else:
+                        admitted = []
+                    if admission['model_persistent'] and not admitted:counts['reserve_deferred_sets'] += 1
+                else:
+                    assert admission['forecast_stability'] is None
             assert admitted == admission['admitted']
             counts['probes_with_persistent_candidate'] += bool(admitted)
             selected = admission.get('selected_duration')

@@ -1373,6 +1373,8 @@ def return_forecast_stability(states, current_values, active, previous, stamp, c
         return dict(assessed=False, reason='external_track_set_changed')
     times = np.arange(states.shape[1]) * dt
     overlap = times + elapsed <= times[-1] + 1e-8
+    if not overlap.any():
+        return dict(assessed=False, reason='no_common_preview_nodes')
     old_extended = progress_obstacles([old_by_name[o['name']] for o in active],
                                       times[overlap] + elapsed, config)
     old_batch = obstacle_batch(old_extended, int(overlap.sum()), config['gamma'])
