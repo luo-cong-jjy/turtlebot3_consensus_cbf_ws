@@ -1,0 +1,205 @@
+{
+  "cases": [
+    {
+      "scenario": "active_head_on",
+      "seed": 733,
+      "method": "cv_dcbf",
+      "horizon": 25,
+      "case": "N25_active_head_on_cv_dcbf_733",
+      "completed": true,
+      "passed": false,
+      "failure": null,
+      "base_passed": false,
+      "profile_passed": true,
+      "failed_checks": [
+        "sampled_proxy_clearance_positive",
+        "linear_swept_proxy_clearance_positive",
+        "no_sustained_standstill",
+        "total_standstill_within_measurement_tolerance",
+        "no_crawling_time_avoidance",
+        "tracking_recovered",
+        "no_fault_stop"
+      ],
+      "minimum_rolling_speed": 0.00039678674680398984,
+      "total_standstill_seconds": 10.930000000000003,
+      "longest_standstill_seconds": 6.083000000000002,
+      "final_position_error": 1.9973380482220762,
+      "proxy_clearance_min": -0.08649752300483651,
+      "fault_stop_count": 120,
+      "timing_p95_ms": 73.68208009283988,
+      "timing_max_ms": 94.52140901703387,
+      "position_rmse": 1.6934183124481204,
+      "peak_lateral_error": 0.28473827960937603,
+      "omega_total_variation": 23.57530145961234,
+      "excluded_measurement_intervals": 0
+    },
+    {
+      "scenario": "active_head_on",
+      "seed": 733,
+      "method": "cv_spatial",
+      "horizon": 25,
+      "case": "N25_active_head_on_cv_spatial_733",
+      "completed": true,
+      "passed": false,
+      "failure": null,
+      "base_passed": true,
+      "profile_passed": true,
+      "failed_checks": [
+        "no_crawling_time_avoidance"
+      ],
+      "minimum_rolling_speed": 0.03841697491089846,
+      "total_standstill_seconds": 0.1830000000000016,
+      "longest_standstill_seconds": 0.09200000000000053,
+      "final_position_error": 0.0012501032883268006,
+      "proxy_clearance_min": 0.17739222531470367,
+      "fault_stop_count": 0,
+      "timing_p95_ms": 76.98502793209626,
+      "timing_max_ms": 99.94966501835734,
+      "position_rmse": 0.4168533391612965,
+      "peak_lateral_error": 0.4932596627399904,
+      "omega_total_variation": 27.755693672879204,
+      "excluded_measurement_intervals": 0
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "seed": 211,
+      "method": "cv_dcbf",
+      "horizon": 25,
+      "case": "N25_active_oblique_crossing_cv_dcbf_211",
+      "completed": true,
+      "passed": false,
+      "failure": null,
+      "base_passed": false,
+      "profile_passed": true,
+      "failed_checks": [
+        "no_crawling_time_avoidance",
+        "no_fault_stop"
+      ],
+      "minimum_rolling_speed": 0.03269422211948503,
+      "total_standstill_seconds": 0.2300000000000022,
+      "longest_standstill_seconds": 0.1379999999999999,
+      "final_position_error": 0.0009417161157269506,
+      "proxy_clearance_min": 0.1657935942583066,
+      "fault_stop_count": 1,
+      "timing_p95_ms": 71.46401724894531,
+      "timing_max_ms": 97.0552209764719,
+      "position_rmse": 0.10939324515471748,
+      "peak_lateral_error": 0.2347823480405523,
+      "omega_total_variation": 18.116516935528388,
+      "excluded_measurement_intervals": 0
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "seed": 211,
+      "method": "cv_spatial",
+      "horizon": 25,
+      "case": "N25_active_oblique_crossing_cv_spatial_211",
+      "completed": true,
+      "passed": true,
+      "failure": null,
+      "base_passed": true,
+      "profile_passed": true,
+      "failed_checks": [],
+      "minimum_rolling_speed": 0.09405361465172435,
+      "total_standstill_seconds": 0.0,
+      "longest_standstill_seconds": 0.0,
+      "final_position_error": 0.0022292356515362316,
+      "proxy_clearance_min": 0.2256298490258032,
+      "fault_stop_count": 0,
+      "timing_p95_ms": 70.99592576851136,
+      "timing_max_ms": 81.48589497432113,
+      "position_rmse": 0.12060848418307983,
+      "peak_lateral_error": 0.4143303708448266,
+      "omega_total_variation": 6.19429569880282,
+      "excluded_measurement_intervals": 0
+    }
+  ],
+  "interpretation": "Six predeclared Gazebo pilots, sequential and independently archived.\n\nThe three variants share the auxiliary-variable MPC. They isolate prediction\nand local guidance; none is a full reproduction of an external paper.\n",
+  "limitations": [
+    "One development run per scene/method; no statistical superiority claim",
+    "Closed-loop sensor inputs vary with robot motion",
+    "Shared auxiliary-variable MPC, not complete external methods",
+    "Safety proxy, continuous-motion acceptance and task recovery reported separately"
+  ],
+  "actual_source_commit": "db616ad",
+  "actual_attempts": 4,
+  "completed": 4,
+  "tests": 379,
+  "first_step_audited": 1479,
+  "uncertified_failure_stops": 121,
+  "forecast_audits": {
+    "N25_active_head_on_cv_dcbf_733": {
+      "prediction_tracks": 390,
+      "full_26_nodes": true,
+      "nonconstant_axes": 390,
+      "metrics_passed": true,
+      "no_truth_input": true
+    },
+    "N25_active_head_on_cv_spatial_733": {
+      "prediction_tracks": 330,
+      "full_26_nodes": true,
+      "nonconstant_axes": 330,
+      "metrics_passed": true,
+      "no_truth_input": true
+    },
+    "N25_active_oblique_crossing_cv_dcbf_211": {
+      "prediction_tracks": 317,
+      "full_26_nodes": true,
+      "nonconstant_axes": 317,
+      "metrics_passed": true,
+      "no_truth_input": true
+    },
+    "N25_active_oblique_crossing_cv_spatial_211": {
+      "prediction_tracks": 309,
+      "full_26_nodes": true,
+      "nonconstant_axes": 309,
+      "metrics_passed": true,
+      "no_truth_input": true
+    }
+  },
+  "protected_production_unchanged": true,
+  "main_unchanged": true,
+  "root_src_unchanged": true,
+  "decision": "Do not promote N25 or replace accepted five-robot N10 display. Examine single-robot runtime delay/model consistency before external-method ranking.",
+  "offline_solves": {
+    "preregistered_N10": 21,
+    "posthoc_N25": 21,
+    "scope": "Fixed recorded inputs, no wall deadline, not closed-loop or realtime"
+  },
+  "baseline_transitions": {
+    "N25_active_head_on_cv_dcbf_733": {
+      "time": 10.61,
+      "prior_status": "feasible_iterate",
+      "prior_validated_steps": 25,
+      "prior_command_wall_ms": 61.25582102686167,
+      "next_pose_minus_zero_delay_model": [
+        0.005328122815725145,
+        -2.9103460758482064e-05,
+        -0.001536079106009016
+      ],
+      "first_step_maxima": {
+        "measured__current": -0.00017925501459743753,
+        "measured__prior_aligned": -0.0015844383329335146,
+        "zero_delay_prediction__current": 0.0014186034804229142,
+        "zero_delay_prediction__prior_aligned": 1.335920059064577e-05
+      }
+    },
+    "N25_active_oblique_crossing_cv_dcbf_211": {
+      "time": 9.376,
+      "prior_status": "feasible_iterate",
+      "prior_validated_steps": 25,
+      "prior_command_wall_ms": 57.41792800836265,
+      "next_pose_minus_zero_delay_model": [
+        0.00475962327923618,
+        0.0003526040731458924,
+        0.014074784520696187
+      ],
+      "first_step_maxima": {
+        "measured__current": -0.0007336737269111673,
+        "measured__prior_aligned": -0.0013870645166707274,
+        "zero_delay_prediction__current": 0.0007098848421269455,
+        "zero_delay_prediction__prior_aligned": 5.622899744549964e-05
+      }
+    }
+  }
+}

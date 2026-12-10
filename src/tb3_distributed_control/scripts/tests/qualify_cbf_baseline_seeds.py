@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fixed-input, no-wall-deadline baseline qualification before new Gazebo runs.
 
-Seven predeclared times, three bounded initial guesses, the original N10
+Seven selected times, three bounded initial guesses, the recorded N10/N25
 model/weights/constraints. No simulated truth, no closed-loop or real-time claim.
 """
 import argparse
@@ -47,8 +47,8 @@ def run(directory,output):
     for target in TIMES:
         record=min(records,key=lambda r:abs(r['trajectory_time']-target))
         snapshot=copy.deepcopy(record['manager']['input_snapshot']);cfg=snapshot['config']
-        if cfg['horizon']!=10 or not cfg['suppress_guidance']:
-            raise ValueError('Expected original suppressed-guidance N10 baseline')
+        if cfg['horizon'] not in (10,25) or not cfg['suppress_guidance']:
+            raise ValueError('Expected recorded suppressed-guidance N10/N25 baseline')
         # Omit the wall deadline only for this offline diagnostic. All physical
         # limits, increments, geometry, costs, max_iter and numerical checks stay.
         cfg['realtime']=False
