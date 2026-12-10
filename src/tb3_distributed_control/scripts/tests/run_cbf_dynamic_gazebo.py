@@ -26,6 +26,7 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--single-comparison-profile',choices=METHODS)
     parser.add_argument('--single-comparison-horizon',type=int,choices=[10,25],default=10)
+    parser.add_argument('--single-comparison-runtime',choices=['sync','worker'],default='sync')
     parser.add_argument('--check-prediction-markers',action='store_true')
     parser.add_argument('--log-cluster-points',action='store_true',help='Local single-robot diagnostics only')
     parser.add_argument('--log-local-clusters',action='store_true',help='Per-controller files only; no raw-point ROS messages')
@@ -136,6 +137,8 @@ def main():
     args=parser.parse_args();out=Path(args.output).resolve()
     if args.single_comparison_horizon!=10 and not args.single_comparison_profile:
         parser.error('Comparison horizon requires an explicit single comparison profile')
+    if args.single_comparison_runtime!='sync' and not args.single_comparison_profile:
+        parser.error('Single runtime requires an explicit comparison profile')
     if args.single_comparison_profile:
         try:configure_single_comparison(args)
         except ValueError as exc:parser.error(str(exc))
@@ -158,7 +161,7 @@ def main():
     if not args.actuation_delta_profile and not args.single_comparison_profile and (args.delta_limit is not None or args.delta_v!=.06 or args.delta_w!=.5):parser.error('Delta overrides require explicit actuation profile')
     if not np.isfinite([args.delta_v,args.delta_w]).all() or min(args.delta_v,args.delta_w)<=0:parser.error('Delta bounds must be positive finite values')
     delta_enabled=bool((args.actuation_delta_profile or args.single_comparison_profile) and args.delta_limit!='false')
-    if args.local_mpc_worker and not args.nominal_mainline_profile:parser.error('Local worker validation currently requires nominal mainline profile')
+    if args.local_mpc_worker and not (args.nominal_mainline_profile or args.single_comparison_profile and args.single_comparison_runtime=='worker'):parser.error('Local worker requires mainline or explicit single-worker comparison')
     if args.worker_delay_compensation and not args.local_mpc_worker:parser.error('Delay compensation requires local worker')
     if args.peer_recovery_corridor and not args.worker_delay_compensation:parser.error('Peer recovery candidate protocol requires compensated local worker')
     if args.peer_recovery_signed_chart and not args.peer_recovery_corridor:parser.error('Signed reference chart requires peer recovery')
@@ -217,6 +220,7 @@ def main():
     (sources/'sha256.json').write_text(json.dumps(manifest,indent=2))
     if args.single_comparison_profile:
         for relative in ['launch/single_turtlebot3_cbf_matched_comparison.launch',
+                         'launch/single_turtlebot3_cbf_worker_comparison.launch',
                          'config/cbf_single_matched_protocol.yaml',
                          'scripts/tests/cbf_single_comparison.py']:
             p=package/relative;shutil.copy2(p,sources/p.name)
@@ -323,7 +327,8 @@ def main():
             name='five_turtlebot3_cbf_return_stability.launch'
             delta_args+=['spatial_return_stability:=true']
         if args.single_comparison_profile:
-            name='single_turtlebot3_cbf_matched_comparison.launch'
+            name=('single_turtlebot3_cbf_worker_comparison.launch' if args.single_comparison_runtime=='worker'
+                  else 'single_turtlebot3_cbf_matched_comparison.launch')
             delta_args+=['method:='+args.single_comparison_profile]
         process=launch(['roslaunch','tb3_distributed_control',name,'gui:=false','open_rviz:='+str(args.open_rviz or args.capture_rviz).lower(),
             'scenario:='+args.scenario,'total_time:='+str(args.duration),'output_dir:='+str(out),'active_experiment:='+str(active).lower(),'local_reference_mode:='+args.local_reference_mode,'spatial_pass:='+args.spatial_pass,'spatial_lateral_extras:='+args.spatial_lateral_extras,'spatial_shift_durations:='+args.spatial_shift_durations,'spatial_predictive_return:='+args.spatial_predictive_return,'spatial_activation_threshold:='+str(args.spatial_activation_threshold),'spatial_activation_preview_seconds:='+str(args.spatial_activation_preview_seconds),'spatial_compiled_rollout:='+args.spatial_compiled_rollout,'spatial_timeout_carry:='+args.spatial_timeout_carry,'spatial_runtime_guard:='+args.spatial_runtime_guard,'spatial_prefix_retention:='+args.spatial_prefix_retention,

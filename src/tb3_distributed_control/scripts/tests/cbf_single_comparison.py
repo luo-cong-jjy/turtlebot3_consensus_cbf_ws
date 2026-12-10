@@ -12,6 +12,9 @@ def configure(args):
     horizon=getattr(args,'single_comparison_horizon',10)
     if horizon not in (10,25) or horizon!=10 and method=='current_position':
         raise ValueError('Horizon qualification supports CV DCBF/spatial at N10 or N25')
+    runtime=getattr(args,'single_comparison_runtime','sync')
+    if runtime not in ('sync','worker') or runtime=='worker' and method=='current_position':
+        raise ValueError('Compensated worker comparison requires CV DCBF/spatial')
     if args.robots != 1 or args.duration != 40 or args.scenario not in (
             'active_head_on', 'active_oblique_crossing'):
         raise ValueError('Comparison requires one robot, 40 s, head-on or oblique crossing')
@@ -37,17 +40,20 @@ def configure(args):
         active_guidance_only='false', adaptive_recovery='false',
         infeasible_escape='false', moving_frame_projection='false',
         mpc_horizon=horizon, delta_v=.06, delta_w=.5, delta_limit='true')
+    values.update(local_mpc_worker=runtime=='worker',worker_delay_compensation=runtime=='worker')
     for key, value in values.items():
         setattr(args, key, value)
 
 
 def check_metadata(meta, args):
+    worker=getattr(args,'single_comparison_runtime','sync')=='worker'
     expected = dict(
         robot_names=['tb3_0'], trajectory_type='line', formation_radius=0.,
         control_dt=.1, leader_line_velocity=.12, delta_limit=True,
         delta_v=.06, delta_w=.5, nominal_body_radius=.12,
         nominal_fixed_center=True, control_budget_ms=100, nlp_budget_ms=65,
         mpc_horizon=getattr(args,'single_comparison_horizon',10),
+        local_worker=worker,worker_delay_compensation=worker,
         spatial_section_candidates=True,
         prediction_mode=args.prediction_mode,
         spatial_pass=args.spatial_pass == 'true',

@@ -51,6 +51,18 @@ class SingleComparisonTest(unittest.TestCase):
         bad=self.args('current_position');bad.single_comparison_horizon=25
         with self.assertRaises(ValueError):configure(bad)
 
+    def test_single_worker_changes_only_runtime_flags(self):
+        sync=self.args('cv_dcbf');worker=self.args('cv_dcbf')
+        worker.single_comparison_runtime='worker'
+        configure(sync);configure(worker)
+        differences={k for k in vars(sync) if vars(sync)[k]!=vars(worker)[k]}
+        self.assertEqual(differences,{'local_mpc_worker','worker_delay_compensation'})
+        self.assertTrue(worker.local_mpc_worker)
+
+    def test_frozen_geometry_is_not_silently_used_with_worker(self):
+        args=self.args('current_position');args.single_comparison_runtime='worker'
+        with self.assertRaises(ValueError):configure(args)
+
     def test_circle_extrema_bound_independent_dense_geometry_with_signed_controls(self):
         for angle,previous in [(0.,[.17,0.]),(3.12,[-.15,2.]),(-3.12,[0.,-2.])]:
             s=dict(state=[0.,0.,angle],previous=previous,bounds=[-.22,.22],
