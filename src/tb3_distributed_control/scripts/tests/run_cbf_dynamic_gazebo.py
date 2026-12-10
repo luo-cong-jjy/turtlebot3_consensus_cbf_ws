@@ -25,6 +25,7 @@ from cbf_single_comparison import METHODS, configure as configure_single_compari
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--single-comparison-profile',choices=METHODS)
+    parser.add_argument('--single-comparison-horizon',type=int,choices=[10,25],default=10)
     parser.add_argument('--check-prediction-markers',action='store_true')
     parser.add_argument('--log-cluster-points',action='store_true',help='Local single-robot diagnostics only')
     parser.add_argument('--log-local-clusters',action='store_true',help='Per-controller files only; no raw-point ROS messages')
@@ -133,6 +134,8 @@ def main():
     parser.add_argument('--output',required=True)
     parser.add_argument('--wall-timeout',type=float,default=240.)
     args=parser.parse_args();out=Path(args.output).resolve()
+    if args.single_comparison_horizon!=10 and not args.single_comparison_profile:
+        parser.error('Comparison horizon requires an explicit single comparison profile')
     if args.single_comparison_profile:
         try:configure_single_comparison(args)
         except ValueError as exc:parser.error(str(exc))

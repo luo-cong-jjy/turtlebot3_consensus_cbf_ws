@@ -41,6 +41,16 @@ class SingleComparisonTest(unittest.TestCase):
             args=self.args('cv_spatial');setattr(args,key,value)
             with self.assertRaises(ValueError):configure(args)
 
+    def test_long_horizon_changes_only_window_and_rejects_unqualified_mode(self):
+        short=self.args('cv_dcbf');long=self.args('cv_dcbf')
+        long.single_comparison_horizon=25
+        configure(short);configure(long)
+        changed={k for k in vars(short) if vars(short)[k]!=vars(long)[k]}
+        self.assertEqual(changed,{'mpc_horizon'})
+        self.assertEqual(long.mpc_horizon,25)
+        bad=self.args('current_position');bad.single_comparison_horizon=25
+        with self.assertRaises(ValueError):configure(bad)
+
     def test_circle_extrema_bound_independent_dense_geometry_with_signed_controls(self):
         for angle,previous in [(0.,[.17,0.]),(3.12,[-.15,2.]),(-3.12,[0.,-2.])]:
             s=dict(state=[0.,0.,angle],previous=previous,bounds=[-.22,.22],

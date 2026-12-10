@@ -9,6 +9,9 @@ def configure(args):
     method = args.single_comparison_profile
     if method not in METHODS:
         raise ValueError('Unknown single comparison method')
+    horizon=getattr(args,'single_comparison_horizon',10)
+    if horizon not in (10,25) or horizon!=10 and method=='current_position':
+        raise ValueError('Horizon qualification supports CV DCBF/spatial at N10 or N25')
     if args.robots != 1 or args.duration != 40 or args.scenario not in (
             'active_head_on', 'active_oblique_crossing'):
         raise ValueError('Comparison requires one robot, 40 s, head-on or oblique crossing')
@@ -33,7 +36,7 @@ def configure(args):
         progress_guidance='false', predictive_bypass='false',
         active_guidance_only='false', adaptive_recovery='false',
         infeasible_escape='false', moving_frame_projection='false',
-        mpc_horizon=10, delta_v=.06, delta_w=.5, delta_limit='true')
+        mpc_horizon=horizon, delta_v=.06, delta_w=.5, delta_limit='true')
     for key, value in values.items():
         setattr(args, key, value)
 
@@ -44,6 +47,7 @@ def check_metadata(meta, args):
         control_dt=.1, leader_line_velocity=.12, delta_limit=True,
         delta_v=.06, delta_w=.5, nominal_body_radius=.12,
         nominal_fixed_center=True, control_budget_ms=100, nlp_budget_ms=65,
+        mpc_horizon=getattr(args,'single_comparison_horizon',10),
         spatial_section_candidates=True,
         prediction_mode=args.prediction_mode,
         spatial_pass=args.spatial_pass == 'true',

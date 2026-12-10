@@ -30,10 +30,11 @@ def plan():
             for method in methods]
 
 
-def summarize(output):
+def summarize(output,cases=None):
     import numpy as np
     rows=[]
-    for case in plan():
+    cases=plan() if cases is None else cases
+    for case in cases:
         directory=output/case['case'];file=directory/'evaluation.json'
         if not file.exists():
             rows.append(dict(case, completed=False));continue
@@ -75,20 +76,22 @@ def summarize(output):
     fields=list(dict.fromkeys(k for row in rows for k in row))
     with (output/'summary.csv').open('w',newline='') as stream:
         writer=csv.DictWriter(stream,fieldnames=fields);writer.writeheader();writer.writerows(rows)
-    plot(output)
+    plot(output,cases)
     return summary
 
 
-def plot(output):
+def plot(output,cases=None):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     import numpy as np
+    cases=plan() if cases is None else cases
     fig, axes=plt.subplots(2,3,figsize=(16,8),constrained_layout=True)
     for i, scene in enumerate(('active_head_on','active_oblique_crossing')):
         plotted=0
         for j, method in enumerate(METHODS):
-            case=next(c for c in plan() if c['scenario']==scene and c['method']==method)
+            case=next((c for c in cases if c['scenario']==scene and c['method']==method),None)
+            if case is None:continue
             directory=output/case['case'];file=directory/'tb3_0.csv'
             if not file.exists():continue
             with file.open() as f: rows=list(csv.DictReader(f))
