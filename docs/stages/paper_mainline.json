@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "updated": "2026-12-10",
+  "canonical_document": "docs/第二篇论文主线与实验计划.md",
+  "status": {
+    "method_prototype": "implemented",
+    "five_robot_gazebo": "demonstrated_and_user_accepted",
+    "formal_external_comparison": "pending",
+    "hardware": "pending"
+  },
+  "display": {
+    "tag": "display/five-dynamic-2026-12-09",
+    "commit": "287b6340ccf88337f7d9e0c29ecd5b386a18e9a5",
+    "launch": "five_turtlebot3_cbf_return_stability.launch",
+    "common_args": {
+      "spatial_return_admission": true,
+      "spatial_return_stability": true,
+      "speed_case": "low_aligned",
+      "total_time": 40,
+      "gui": true,
+      "open_rviz": true
+    },
+    "scenarios": [
+      {
+        "name": "active_head_on",
+        "seed": 733,
+        "accepted_data": "2026-12-09-18-11-39-CBF-结果"
+      },
+      {
+        "name": "active_oblique_crossing",
+        "seed": 211,
+        "accepted_data": "2026-12-09-18-10-31-CBF-结果"
+      }
+    ],
+    "protected_file_sha256": {
+      "src/tb3_distributed_control/launch/five_turtlebot3_cbf_return_stability.launch": "cf9e770af6d4b906f7a3cad670e7bee58ff1c157a1b4d40746c347bc145b83f0",
+      "src/tb3_distributed_control/launch/multi_turtlebot3_consensus_gazebo_cbf.launch": "b28d7fad9d40b25e5abff9592b72ee7c183cca7eb69499aee0a6f28cb2926d35",
+      "src/tb3_distributed_control/config/cbf_speed012_aligned_scenarios.yaml": "eef1c01a430fb48e661ec1883fe21c89f5323b99d910f3f72c9ed30c7a6e07b3",
+      "src/tb3_distributed_control/config/cbf_speed012_aligned_protocol.yaml": "5b24c031f28b0d7913e4bac6ee1d081b7fbfdeb05912ced8c2c16043911d48b2",
+      "src/tb3_distributed_control/worlds/consensus_dynamic_obstacles.world": "5c7e52b2ed7dc08c7b48bb82bbc24e9ac41386db34980d67e1d366888fb90efc",
+      "src/tb3_distributed_control/scripts/tb3_controller_node_cbf.py": "9bebb4aa381327855775b716ef783a80a974183b29357fe21da96379fca01faf",
+      "src/tb3_distributed_control/scripts/cbf_mpc_core.py": "a378f9224ec07c36b86ae15bf65944fc3a4c66d0fa8917f5b0d1eb96a4738fe1",
+      "src/tb3_distributed_control/scripts/leader_node_cbf.py": "892e5ba79df2401f468e2ea1a2e19c94f6ee51a92b6bebf614524192bfdc0f41",
+      "src/tb3_distributed_control/scripts/cbf_experiment_results.py": "9e99e14b24313954c777e2c3b13e8bcc086f758a65b34e9a51a917c166b7dae0",
+      "src/tb3_distributed_control/纯仿真代码/mpc_dcbf_cached_solver.py": "654b510ddcddd0c56c4f899cfce80aea4964901a7311e217b4973f08bfc52a50",
+      "src/tb3_distributed_control/纯仿真代码/mpc_dcbf_static_obstacles.py": "a3737836aa5f7d231a5fe28d03332856bf5f2b6aa6b30576be6dad876f537f17"
+    },
+    "note": "Hashes anchor the preserved display source, not every future experimental branch. Promotion requires explicit evidence and updated record."
+  },
+  "fixed_conditions": {
+    "formation_radius": 0.4,
+    "leader_speed": 0.12,
+    "v_bounds": [
+      -0.22,
+      0.22
+    ],
+    "omega_max": 2.84,
+    "delta_v": 0.06,
+    "delta_w": 0.5,
+    "horizon": 10,
+    "dt": 0.1,
+    "actor_radius": 0.12,
+    "ego_margin": 0.12,
+    "activation_h": 0.22,
+    "soft_activation_preview_s": 2.0,
+    "soft_reference_preview_s": 8.0,
+    "hard_safety_preview_s": 1.0,
+    "interpretation": "Soft previews are engineering decision assumptions, not long-horizon physical/probabilistic safety certification"
+  },
+  "comparisons": [
+    {
+      "id": "B",
+      "name": "Reference MPC-D-CBF control adaptation",
+      "status": "not_implemented",
+      "source": "src/MPC-D-CBF-main/local_planner/scripts/local_planner.py",
+      "auxiliary_planning_variables": false
+    },
+    {
+      "id": "O",
+      "name": "Current integrated control with continuous avoidance",
+      "status": "prototype_available"
+    },
+    {
+      "id": "A",
+      "name": "Same auxiliary-variable MPC without new continuous guidance",
+      "status": "development_ablation_known_backup_omission",
+      "external_method": false
+    }
+  ],
+  "next_task": {
+    "id": "bounded_backup_coverage_fix",
+    "scope": "Include physical/increment intersection boundary candidates, preserve original mask and validator",
+    "completion": [
+      "Two archived strict one-step witnesses covered",
+      "Physical/delta bounds, safety model and tolerances unchanged",
+      "Full-window and first-step validity stay distinct",
+      "Fixed small paired head-on/crossing regression, then lock implementation"
+    ],
+    "next_after_completion": "Independent reference control-core adaptation, then formal repeated comparison"
+  },
+  "sequence": [
+    "mainline_frozen",
+    "bounded_backup_coverage_fix",
+    "reference_baseline_adaptation",
+    "single_robot_comparison",
+    "five_robot_and_hardware_validation"
+  ],
+  "non_goals": [
+    "new_SLAM",
+    "RGBD_or_3D_perception_innovation",
+    "solver_replacement_as_prerequisite",
+    "new_CA_IMM_predictor_branch"
+  ],
+  "theory_and_writing": "In parallel with experiments; distinguish implementation, finite validation and proven guarantees",
+  "created_in_turn": {
+    "new_closed_loop_runs": 0,
+    "control_source_changes": 0
+  }
+}
