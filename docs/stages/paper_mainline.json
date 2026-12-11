@@ -88,16 +88,16 @@
     }
   ],
   "next_task": {
-    "id": "bounded_backup_coverage_fix",
-    "scope": "Include physical/increment intersection boundary candidates, preserve original mask and validator",
+    "id": "reference_baseline_adaptation",
+    "status": "ready_to_implement",
+    "source": "src/MPC-D-CBF-main/local_planner/scripts/local_planner.py",
+    "scope": "Independent actual-state/control MPC-DCBF core without this project auxiliary planning variables or continuous-guidance mechanism",
     "completion": [
-      "Two archived strict one-step witnesses covered",
-      "Physical/delta bounds, safety model and tolerances unchanged",
-      "Full-window and first-step validity stay distinct",
-      "Fixed small paired head-on/crossing regression, then lock implementation"
-    ],
-    "next_after_completion": "Independent reference control-core adaptation, then formal repeated comparison",
-    "status": "implementation_ready_for_fixed_regression"
+      "Source-to-adaptation table and explicit Burger input/dynamics/reference changes",
+      "Independent control variables and objective, not cv_dcbf switch ablation relabeling",
+      "Prediction indexing, bounds and original-model validation checked",
+      "Fixed head-on/crossing wiring test then lock configuration for formal comparison"
+    ]
   },
   "sequence": [
     "mainline_frozen",
@@ -122,6 +122,20 @@
     "default": false,
     "scope": "Finite original control/increment intersection edges only after original grid has zero valid candidates",
     "planned_closed_loops": 5,
-    "source_and_validation_checks": "四脚本对比证据/后备候选边界修复_2026-12-11/source_and_parameter_checks.json"
-  }
+    "source_and_validation_checks": "四脚本对比证据/后备候选边界修复_2026-12-11/source_and_parameter_checks.json",
+    "status": "completed_and_locked_opt_in",
+    "actual_closed_loops": 5
+  },
+  "completed_tasks": [
+    {
+      "id": "bounded_backup_coverage_fix",
+      "completed": "2026-12-11",
+      "source_commit": "82f0b10",
+      "default_enabled": false,
+      "tests": 386,
+      "fixed_closed_loops": 5,
+      "scope": "Two archived boundary omissions repaired; no full-window or overall behavior-success guarantee",
+      "results": "docs/stages/backup_boundary_fix_2026-12-11.json"
+    }
+  ]
 }
