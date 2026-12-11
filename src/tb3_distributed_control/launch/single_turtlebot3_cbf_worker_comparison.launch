@@ -1,4 +1,6 @@
 <launch>
+  <arg name="backup_increment_boundaries" default="false" />
+  <param name="/cbf/mpc/backup_increment_boundaries" value="true" type="bool" if="$(arg backup_increment_boundaries)" />
   <!-- Per-robot IPC only. Existing producer/validator/compensation implementation. -->
   <param name="/cbf/mpc/local_worker" value="true" type="bool" />
   <param name="/cbf/mpc/worker_delay_compensation" value="true" type="bool" />

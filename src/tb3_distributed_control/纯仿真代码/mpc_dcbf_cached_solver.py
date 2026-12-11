@@ -308,6 +308,33 @@ def first_step_values(state,commands,batch,margin,dt,stage=0):
     return h0,h1,positions,angle
 
 
+def backup_control_choices(guess, previous, bounds, config, include_boundaries=None):
+    """Original grid, optionally supplemented on the exact increment-box edges.
+
+    This is still a finite proposal set. Every choice must pass the original
+    first-step mask and validator; adding edges is not a feasibility guarantee.
+    Disabled by default so preserved launch entries keep their original set.
+    """
+    v_axis=np.linspace(*bounds,33)
+    w_axis=np.linspace(-config['omega_max'],config['omega_max'],33)
+    v,w=np.meshgrid(v_axis,w_axis)
+    choices=np.vstack(([guess,np.zeros(2) if previous is None else previous,np.zeros(2)],np.column_stack((v.ravel(),w.ravel()))))
+    enabled=config.get('backup_increment_boundaries',False) if include_boundaries is None else include_boundaries
+    if not enabled or not config['delta_limit'] or previous is None:
+        return choices
+    previous=np.asarray(previous,float)
+    lower=np.maximum([bounds[0],-config['omega_max']],previous-[config['delta_v'],config['delta_w']])
+    upper=np.minimum([bounds[1],config['omega_max']],previous+[config['delta_v'],config['delta_w']])
+    if not np.isfinite([lower,upper]).all() or np.any(lower>upper):return choices
+    v_nodes=np.unique(np.clip(v_axis,lower[0],upper[0]))
+    w_nodes=np.unique(np.clip(w_axis,lower[1],upper[1]))
+    edges=np.vstack((np.column_stack((np.full(len(w_nodes),lower[0]),w_nodes)),
+                     np.column_stack((np.full(len(w_nodes),upper[0]),w_nodes)),
+                     np.column_stack((v_nodes,np.full(len(v_nodes),lower[1]))),
+                     np.column_stack((v_nodes,np.full(len(v_nodes),upper[1])))))
+    return np.vstack((choices,np.unique(edges,axis=0)))
+
+
 def first_step_mask(state, commands, obstacles, bounds, previous, config,batch=None,stage=0):
     """Vectorized screening of the SAME first-step bounds and D-CBF tests.
 
@@ -2843,11 +2870,12 @@ class MPCSolverManager:
     def _screen_backup(self,problem,state,goals,obstacles,bounds,previous,plan,guess,guidance,deadline):
         """Prepare a checked FIRST command; repetition is not a full-window claim."""
         cfg=self.config;n=cfg['horizon'];dt=cfg['dt']
-        choices=[guess[0],previous,np.zeros(2)]
-        v,w=np.meshgrid(np.linspace(*bounds,33),np.linspace(-cfg['omega_max'],cfg['omega_max'],33))
-        choices=np.vstack((choices,np.column_stack((v.ravel(),w.ravel()))))
+        choices=backup_control_choices(guess[0],previous,bounds,cfg,include_boundaries=False)
         if time.perf_counter()>=deadline:return None,0,0
         valid,positions,angles=first_step_mask(state,choices,obstacles,bounds,previous,cfg)
+        if cfg.get('backup_increment_boundaries',False) and not valid.any() and time.perf_counter()<deadline:
+            choices=backup_control_choices(guess[0],previous,bounds,cfg)
+            valid,positions,angles=first_step_mask(state,choices,obstacles,bounds,previous,cfg)
         errors_xy=positions-goals[1,:2]
         heading=(angles-goals[1,2]+np.pi)%(2*np.pi)-np.pi
         velocities=choices[:,0,None]*np.column_stack((np.cos(angles),np.sin(angles)))
@@ -3042,11 +3070,13 @@ class MPCSolverManager:
             memory['preferred']=side;pending.clear()
         fallback_begin=time.perf_counter()
         if best is None and not execution_backup:
-            choices=[guess[0],previous,np.zeros(2)]
-            if trace and 'iterate_control' in trace[-1]:choices.insert(0,np.asarray(trace[-1]['iterate_control']))
-            v,w=np.meshgrid(np.linspace(*bounds,33),np.linspace(-cfg['omega_max'],cfg['omega_max'],33))
-            choices=np.vstack((choices,np.column_stack((v.ravel(),w.ravel()))))
+            choices=backup_control_choices(guess[0],previous,bounds,cfg,include_boundaries=False)
+            if trace and 'iterate_control' in trace[-1]:choices=np.vstack((np.asarray(trace[-1]['iterate_control']),choices))
             valid,positions,angles=first_step_mask(state,choices,obstacles,bounds,previous,cfg)
+            if cfg.get('backup_increment_boundaries',False) and not valid.any() and time.perf_counter()<command_deadline:
+                choices=backup_control_choices(guess[0],previous,bounds,cfg)
+                if trace and 'iterate_control' in trace[-1]:choices=np.vstack((np.asarray(trace[-1]['iterate_control']),choices))
+                valid,positions,angles=first_step_mask(state,choices,obstacles,bounds,previous,cfg)
             screen_valid=int(valid.sum())
             errors_xy=positions-goals[1,:2]
             heading=(angles-goals[1,2]+np.pi)%(2*np.pi)-np.pi

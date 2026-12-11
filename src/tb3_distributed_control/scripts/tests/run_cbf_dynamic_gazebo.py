@@ -27,6 +27,7 @@ def main():
     parser.add_argument('--single-comparison-profile',choices=METHODS)
     parser.add_argument('--single-comparison-horizon',type=int,choices=[10,25],default=10)
     parser.add_argument('--single-comparison-runtime',choices=['sync','worker'],default='sync')
+    parser.add_argument('--backup-increment-boundaries',action='store_true')
     parser.add_argument('--check-prediction-markers',action='store_true')
     parser.add_argument('--log-cluster-points',action='store_true',help='Local single-robot diagnostics only')
     parser.add_argument('--log-local-clusters',action='store_true',help='Per-controller files only; no raw-point ROS messages')
@@ -139,6 +140,8 @@ def main():
         parser.error('Comparison horizon requires an explicit single comparison profile')
     if args.single_comparison_runtime!='sync' and not args.single_comparison_profile:
         parser.error('Single runtime requires an explicit comparison profile')
+    if args.backup_increment_boundaries and not (args.single_comparison_profile in ('cv_dcbf','cv_spatial') and args.single_comparison_runtime=='worker' and args.single_comparison_horizon==10):
+        parser.error('Boundary fix qualification requires the original CV N10 single-worker comparison')
     if args.single_comparison_profile:
         try:configure_single_comparison(args)
         except ValueError as exc:parser.error(str(exc))
@@ -330,6 +333,7 @@ def main():
             name=('single_turtlebot3_cbf_worker_comparison.launch' if args.single_comparison_runtime=='worker'
                   else 'single_turtlebot3_cbf_matched_comparison.launch')
             delta_args+=['method:='+args.single_comparison_profile]
+            if args.backup_increment_boundaries:delta_args+=['backup_increment_boundaries:=true']
         process=launch(['roslaunch','tb3_distributed_control',name,'gui:=false','open_rviz:='+str(args.open_rviz or args.capture_rviz).lower(),
             'scenario:='+args.scenario,'total_time:='+str(args.duration),'output_dir:='+str(out),'active_experiment:='+str(active).lower(),'local_reference_mode:='+args.local_reference_mode,'spatial_pass:='+args.spatial_pass,'spatial_lateral_extras:='+args.spatial_lateral_extras,'spatial_shift_durations:='+args.spatial_shift_durations,'spatial_predictive_return:='+args.spatial_predictive_return,'spatial_activation_threshold:='+str(args.spatial_activation_threshold),'spatial_activation_preview_seconds:='+str(args.spatial_activation_preview_seconds),'spatial_compiled_rollout:='+args.spatial_compiled_rollout,'spatial_timeout_carry:='+args.spatial_timeout_carry,'spatial_runtime_guard:='+args.spatial_runtime_guard,'spatial_prefix_retention:='+args.spatial_prefix_retention,
             'gazebo_seed:='+('' if args.gazebo_seed is None else str(args.gazebo_seed)),

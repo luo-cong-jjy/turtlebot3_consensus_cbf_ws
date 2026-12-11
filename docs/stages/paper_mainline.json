@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "canonical_document": "docs/第二篇论文主线与实验计划.md",
   "status": {
     "method_prototype": "implemented",
@@ -96,7 +96,8 @@
       "Full-window and first-step validity stay distinct",
       "Fixed small paired head-on/crossing regression, then lock implementation"
     ],
-    "next_after_completion": "Independent reference control-core adaptation, then formal repeated comparison"
+    "next_after_completion": "Independent reference control-core adaptation, then formal repeated comparison",
+    "status": "implementation_ready_for_fixed_regression"
   },
   "sequence": [
     "mainline_frozen",
@@ -115,5 +116,12 @@
   "created_in_turn": {
     "new_closed_loop_runs": 0,
     "control_source_changes": 0
+  },
+  "boundary_fix": {
+    "option": "backup_increment_boundaries",
+    "default": false,
+    "scope": "Finite original control/increment intersection edges only after original grid has zero valid candidates",
+    "planned_closed_loops": 5,
+    "source_and_validation_checks": "四脚本对比证据/后备候选边界修复_2026-12-11/source_and_parameter_checks.json"
   }
 }
