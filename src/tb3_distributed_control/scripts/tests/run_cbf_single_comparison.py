@@ -89,7 +89,8 @@ def plot(output,cases=None):
     fig, axes=plt.subplots(2,3,figsize=(16,8),constrained_layout=True)
     for i, scene in enumerate(('active_head_on','active_oblique_crossing')):
         plotted=0
-        for j, method in enumerate(METHODS):
+        methods=METHODS+tuple(dict.fromkeys(c['method'] for c in cases if c['method'] not in METHODS))
+        for j, method in enumerate(methods):
             case=next((c for c in cases if c['scenario']==scene and c['method']==method),None)
             if case is None:continue
             directory=output/case['case'];file=directory/'tb3_0.csv'
@@ -99,7 +100,7 @@ def plot(output,cases=None):
             plotted+=1
             col=lambda name:np.array([float(r[name]) for r in rows])
             t=col('evaluation_time');selected=(t>=0)&(t<=40)
-            color=f'C{j}';label=LABELS[method]
+            color=f'C{j}';label=LABELS.get(method,method)
             axes[i,0].plot(col('x')[selected],col('y')[selected],label=label,color=color,lw=1.6)
             axes[i,1].plot(t[selected],col('consensus_error_y')[selected],color=color,label=label,lw=1.2)
             axes[i,2].plot(t[selected],col('v')[selected],color=color,label=label,lw=1.2)
@@ -116,7 +117,9 @@ def plot(output,cases=None):
                 ax.text(.5,.5,'Not run: pilot batch stopped',ha='center',va='center',
                         transform=ax.transAxes,color='.4')
     axes[0,0].legend(fontsize=8)
-    fig.suptitle('Matched single-robot mechanism pilots (not external-paper reproductions)')
+    title=('Reference control-core wiring (adapted)' if any(c['method']=='reference_mpc_dcbf' for c in cases)
+           else 'Matched single-robot mechanism pilots (not external-paper reproductions)')
+    fig.suptitle(title)
     fig.savefig(output/'comparison.png',dpi=180)
     fig.savefig(output/'comparison.pdf');plt.close(fig)
 

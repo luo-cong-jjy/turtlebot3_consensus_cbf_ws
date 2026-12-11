@@ -55,16 +55,21 @@ def audit(directory):
                 reference_residuals.append(float(np.linalg.norm(nominal-target)))
                 expected_heading=np.arctan2(velocity[1],velocity[0])
                 heading_residuals.append(float(abs(np.arctan2(np.sin(r['leader_reference_heading']-expected_heading),np.cos(r['leader_reference_heading']-expected_heading)))))
-        assert causal>0
+        auxiliary=meta.get('auxiliary_plan_available',True)
+        if auxiliary:assert causal>0
+        else:assert causal==0 and not plans,'Direct MPC must not fabricate an auxiliary-plan metric'
         assert max(reference_residuals,default=0)<1e-6
         assert max(heading_residuals,default=0)<1e-6
-        assert max(plan_errors)>1e-5,'Plan error suspiciously identically zero'
-        assert max(abs(np.asarray(plan_errors)-np.asarray(nominal_errors)))>1e-3,'Plan metric aliases formation error'
+        if auxiliary:
+            assert max(plan_errors)>1e-5,'Plan error suspiciously identically zero'
+            assert max(abs(np.asarray(plan_errors)-np.asarray(nominal_errors)))>1e-3,'Plan metric aliases formation error'
         results[str(i)]=dict(rows=len(rows),prior_plan_samples_audited=causal,reference_quality_counts=qualities,
             max_nominal_analytic_residual=max(reference_residuals,default=None),
             max_heading_analytic_residual=max(heading_residuals,default=None),
-            mean_plan_execution_error=float(np.mean(plan_errors)),max_plan_execution_error=float(max(plan_errors)),
-            max_nominal_error_during_plan_samples=float(max(nominal_errors)))
+            mean_plan_execution_error=float(np.mean(plan_errors)) if plan_errors else None,
+            max_plan_execution_error=float(max(plan_errors)) if plan_errors else None,
+            max_nominal_error_during_plan_samples=float(max(nominal_errors)) if nominal_errors else None,
+            auxiliary_plan_available=auxiliary)
     result=dict(passed=True,robots=results,checks=['pose/reference same timestamp','target-minus-actual heading sign',
         'prior accepted plan trace reconstruction','no fabricated plan zero','no nominal/plan alias',
         'analytic prescribed leader cross-check'])

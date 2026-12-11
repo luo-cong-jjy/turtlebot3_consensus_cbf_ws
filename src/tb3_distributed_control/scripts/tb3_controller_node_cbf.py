@@ -40,7 +40,7 @@ if (PACKAGE / "纯仿真代码").is_dir():
 from cbf_mpc_core import (default_config, TimedReference, ObservedEnvelopes, nearest_line_reference,
                           peer_obstacle, padded_obstacles,LeaderMetricTimeline,
                           accepted_plan_reference,sample_plan_reference,wrap_angle,METRICS_SCHEMA_VERSION)
-from mpc_dcbf_cached_solver import (MPCSolverManager, CachedMPCProblem, barrier_values,
+from mpc_dcbf_cached_solver import (MPCSolverManager, CachedMPCProblem, make_mpc_problem, barrier_values,
     adapt_negative_recovery,obstacle_batch,progress_obstacles,LocalMPCWorker,delay_compensated_request,
     validate_formation_intent,qualified_formation_intent)
 from mpc_dcbf_static_obstacles import reference_covariance_matrices, reference_axis_inflation
@@ -1115,6 +1115,8 @@ class TurtleBot3CBFController:
         self.names=rospy.get_param("/cbf/robot_names",["tb3_"+str(i) for i in range(5)])
         self.name=self.names[self.robot_id]
         self.cfg=default_config();self.cfg.update(rospy.get_param("/cbf/mpc",{}))
+        if self.cfg.get('control_core','integrated')=='reference_mpc_dcbf' and len(self.names)!=1:
+            raise ValueError('Reference control-core adapter is qualified only for a single robot')
         self.intent_enabled=bool(self.cfg.get('formation_intent_support',False))
         self.intent_qualified_publish=bool(self.cfg.get('intent_qualified_publish',False))
         self.intent_exchange=bool(self.cfg.get('intent_exchange',True))
@@ -1224,7 +1226,7 @@ class TurtleBot3CBFController:
         self.latest_leader=None;self.clock_sources={};self.last_solution=None
         self.manager=MPCSolverManager(self.cfg,recovery=bool(rospy.get_param('/cbf/stall_recovery',True)))
         self.problem_key=(self.slots,bool(self.cfg['realtime'] and self.cfg['delta_limit']))
-        self.manager.problems[self.problem_key]=CachedMPCProblem(self.cfg,*self.problem_key)
+        self.manager.problems[self.problem_key]=make_mpc_problem(self.cfg,*self.problem_key)
         self.manager.builds=1
         self.local_worker=(LocalMPCWorker(self.cfg,self.slots,self.manager.recovery)
             if self.local_worker_enabled else None)
@@ -2322,7 +2324,8 @@ class TurtleBot3CBFController:
             avoidance_force_magnitude=float('nan'),total_clusters_count=row['total_clusters_count'])
         self.history_pub.publish(msg)
         with self.lock:
-            if (solution is not None and status in ('ok','feasible_iterate') and self.cycle_validated_steps>=self.n
+            if (self.cfg.get('control_core','integrated')=='integrated'
+                    and solution is not None and status in ('ok','feasible_iterate') and self.cycle_validated_steps>=self.n
                     and np.allclose(self.applied_control,control,atol=1e-9,rtol=0)):
                 self.metric_plan=accepted_plan_reference(metrics['stamp'],state[:2],solution['plan_controls'],
                     self.dt,self.last_command_time,self.cycle_id)
@@ -2335,6 +2338,8 @@ class TurtleBot3CBFController:
                     accepted_auxiliary_plan=None if plan_for_trace is None else dict(
                         origin=plan_for_trace['origin'],issued_at=plan_for_trace['issued_at'],dt=plan_for_trace['dt'],
                         positions=plan_for_trace['positions'].tolist(),cycle=plan_for_trace['cycle']),
+                    **(dict(control_core='reference_mpc_dcbf',optimization_variables=self.manager.problems[self.problem_key].opti.nx,
+                            auxiliary_plan_available=False) if self.cfg.get('control_core')=='reference_mpc_dcbf' else {}),
                     status=status,command=control.tolist(),control_wall_ms=row['solve_ms'],
                     command_wall_ms=self.command_wall_ms,cycle_end_ms=1000*(time.perf_counter()-begin),
                     cycle_cpu_ms=1000*(time.thread_time()-self.cycle_cpu_begin),manager=detail,

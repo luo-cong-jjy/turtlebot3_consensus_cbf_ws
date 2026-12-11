@@ -71,7 +71,7 @@ def aligned_centroid(robots):
     return dict(t=times.tolist(),xc=centers[0],yc=centers[1])
 
 
-def chart_manifest(stamp,robots,leader):
+def chart_manifest(stamp,robots,leader,metadata=None):
     valid=[r for r in robots.values() if r is not None]
     has=lambda field:any(np.isfinite(r.get(field,[])).any() for r in valid)
     manifest={name:dict(file=name+'_'+stamp+'.png',title=title,status='available')
@@ -86,6 +86,8 @@ def chart_manifest(stamp,robots,leader):
     if not has('thetae'):manifest['heading_error'].update(status='unavailable',note='Historical heading error was not recorded.')
     if not has('plan_execution_error_x'):
         manifest['tracking_error_xy'].update(status='unavailable',note='Accepted auxiliary-plan execution reference was not recorded; nominal reference is not substituted.')
+    if metadata is not None and not metadata.get('auxiliary_plan_available',True):
+        manifest['tracking_error_xy'].update(status='not_applicable',note='Direct-state MPC has no auxiliary planning trajectory. No zero or nominal-reference substitute is fabricated.')
     return manifest
 
 
@@ -227,7 +229,7 @@ def export_results(directory, robot_rows=None, leader_rows=None, geometry_stats=
             for r in csv.DictReader(file.open()):
                 for k in ('raw_a','raw_b','effective_a','effective_b'):r[k]=float(r[k]) if r[k] else None
                 update_geometry_ranges(geometry_stats,[r])
-    categories=chart_manifest(stamp,robots,leader)
+    categories=chart_manifest(stamp,robots,leader,metadata)
     dataset=dict(run_time=stamp,save_dir=str(path),leader=leader,robots=robots,formation_centroid=aligned_centroid(robots),
         metadata=metadata,cbf_diagnostics=rows,geometry_statistics=geometry_stats,
         chart_categories=categories,
@@ -502,7 +504,9 @@ def plot_results(path,stamp,robots,leader,geometry_stats,metadata):
         ax.plot(r['t'],r.get('plan_execution_error_x',[np.nan]*len(r['t'])),color='red',lw=secondary,alpha=.8,label='x_error_'+str(i))
         ax.plot(r['t'],r.get('plan_execution_error_y',[np.nan]*len(r['t'])),color='blue',lw=secondary,alpha=.8,label='y_error_'+str(i))
     if not any(np.isfinite(r.get('plan_execution_error_x',[])).any() for r in valid.values()):
-        ax.text(.5,.5,'Accepted plan reference not recorded; internal error unavailable',ha='center',transform=ax.transAxes)
+        note=('Not applicable: direct-state MPC has no auxiliary plan' if not metadata.get('auxiliary_plan_available',True)
+              else 'Accepted plan reference not recorded; internal error unavailable')
+        ax.text(.5,.5,note,ha='center',transform=ax.transAxes)
     ax.axhline(0,color='black',ls=':',lw=secondary,alpha=.5,label='Zero Error')
     _time_axis(ax,end,'Plan - Measured Position (m)','Previous Accepted Plan / Execution Error - '+stamp)
     ax.legend(loc='upper right',ncol=2,fontsize=8,framealpha=.9)
@@ -610,6 +614,11 @@ class ExperimentRecorder:
             cycle_budget_guard=rospy.get_param('/cbf/mpc/cycle_budget_guard',False),
             compact_solver_history=rospy.get_param('/cbf/mpc/compact_solver_history',False),
             local_worker=rospy.get_param('/cbf/mpc/local_worker',False),
+            control_core=rospy.get_param('/cbf/mpc/control_core','integrated'),
+            auxiliary_plan_available=rospy.get_param('/cbf/mpc/control_core','integrated')=='integrated',
+            reference_core_objective=(dict(stage_scale=.1,state_base=[1.,1.,.02],state_step=[.05,.05,.005],
+                control=[.1,.02],terminal=[5.,5.,.1],state_index='j+1',terminal_index='N',heading_error='raw reference-project convention')
+                if rospy.get_param('/cbf/mpc/control_core','integrated')=='reference_mpc_dcbf' else None),
             formation_intent_support=rospy.get_param('/cbf/mpc/formation_intent_support',False),
             current_intent_repair=rospy.get_param('/cbf/mpc/current_intent_repair',False),
             current_worker_projection=rospy.get_param('/cbf/mpc/current_worker_projection',False),

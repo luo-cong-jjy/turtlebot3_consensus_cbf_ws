@@ -19,6 +19,25 @@ import numpy as np
 from mpc_dcbf_static_obstacles import obstacle_axes
 
 
+def make_mpc_problem(config,obstacle_count,first_delta_bound):
+    core=config.get('control_core','integrated')
+    if core=='integrated':return CachedMPCProblem(config,obstacle_count,first_delta_bound)
+    if core=='reference_mpc_dcbf':
+        from mpc_dcbf_reference_adapter import ReferenceMPCDCBFProblem
+        return ReferenceMPCDCBFProblem(config,obstacle_count,first_delta_bound)
+    raise ValueError('Unknown control_core: '+str(core))
+
+
+def make_validation_problem(config):
+    if config.get('control_core','integrated')=='reference_mpc_dcbf':
+        from mpc_dcbf_reference_adapter import ReferenceMPCDCBFProblem
+        cls=ReferenceMPCDCBFProblem
+    else:cls=CachedMPCProblem
+    problem=cls.__new__(cls);problem.config=config;problem.dt=config['dt']
+    problem.constraint_mode=config.get('constraint_mode','dcbf')
+    return problem
+
+
 def _replace_mailbox(mailbox, value):
     """Bounded, nonblocking mailbox. Queue feeder races may drop a submission."""
     try:
@@ -38,7 +57,7 @@ def _local_mpc_worker(config, slots, recovery, requests, responses, stopped):
     try:
         manager=MPCSolverManager(config,recovery)
         key=(slots,bool(config['delta_limit']))
-        problem=CachedMPCProblem(config,*key);manager.problems[key]=problem;manager.builds=1
+        problem=make_mpc_problem(config,*key);manager.problems[key]=problem;manager.builds=1
         n=config['horizon'];zero=np.zeros(3)
         dummy=[dict(center=np.array([1000.+i,1000.]),a=.1,b=.1,theta=0.,name='inactive',guidance=False)
                for i in range(slots)]
@@ -2885,6 +2904,8 @@ class MPCSolverManager:
             +np.sum((choices-previous)**2*np.asarray(cfg['r_delta']),axis=1)
             +guidance[1]*cfg.get('guide_velocity_weight',600.)*np.sum((velocities-guidance[0][0])**2,axis=1)
             +guidance[1]*cfg.get('guide_heading_weight',2.)*(1-np.cos(angles-guide_angle)))
+        if hasattr(problem,'first_step_scores'):
+            scores=problem.first_step_scores(positions,angles,choices,goals)
         for index in np.argsort(np.where(valid,scores,np.inf)):
             if not valid[index] or time.perf_counter()>=deadline:break
             command=choices[index]
@@ -2948,7 +2969,7 @@ class MPCSolverManager:
         previous=np.asarray(previous,float)
         key=(len(obstacles),bool(cfg['delta_limit']))
         if key not in self.problems:
-            self.problems[key]=CachedMPCProblem(cfg,*key);self.builds+=1
+            self.problems[key]=make_mpc_problem(cfg,*key);self.builds+=1
         problem=self.problems[key]
         memory=self.robot_memory.setdefault(label,dict(positions=deque(maxlen=11),cooldown=0,preferred=1,hold=0))
         if budget_guard:
@@ -3163,7 +3184,7 @@ class MPCSolverManager:
         previous = np.asarray(controls)[0].copy() if valid_last else None
         key = (len(obstacles), bool(cfg['delta_limit'] and previous is not None))
         if key not in self.problems:
-            self.problems[key] = CachedMPCProblem(cfg, *key)
+            self.problems[key] = make_mpc_problem(cfg, *key)
             self.builds += 1
         problem = self.problems[key]
         if valid_last:

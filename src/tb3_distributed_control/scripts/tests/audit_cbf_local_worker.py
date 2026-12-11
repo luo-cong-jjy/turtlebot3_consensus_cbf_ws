@@ -9,7 +9,7 @@ import argparse,csv,json,sys
 import numpy as np
 P=Path(__file__).resolve().parents[2]
 sys.path[:0]=[str(P/'scripts'),str(P/'纯仿真代码')]
-from mpc_dcbf_cached_solver import CachedMPCProblem,delay_compensated_request
+from mpc_dcbf_cached_solver import CachedMPCProblem,delay_compensated_request,make_validation_problem
 
 
 def audit(directory):
@@ -30,8 +30,7 @@ def audit(directory):
             saved=record.get('input_snapshot');candidate=record.get('current_candidate')
             adopted=event['status'] in ('ok','feasible_iterate','validated_one_step')
             if adopted and candidate is not None:
-                cfg=saved['config'];problem=CachedMPCProblem.__new__(CachedMPCProblem)
-                problem.config=cfg;problem.dt=cfg['dt'];problem.constraint_mode=cfg.get('constraint_mode','dcbf')
+                cfg=saved['config'];problem=make_validation_problem(cfg)
                 current={k:np.asarray(candidate[k],float) for k in ('states','controls','plan_controls')}
                 one=candidate['validated_steps']==1
                 if candidate['validated_steps'] not in (1,cfg['horizon']):errors.append(dict(robot=robot,cycle=cycle,error='Unrecognised validation scope'))

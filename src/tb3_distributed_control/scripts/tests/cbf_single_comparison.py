@@ -59,6 +59,8 @@ def check_metadata(meta, args):
         spatial_pass=args.spatial_pass == 'true',
         suppress_guidance=args.suppress_guidance == 'true',
         geometry_observer='circle', circle_prior_retention=True)
+    if getattr(args,'reference_control_core',False):
+        expected.update(control_core='reference_mpc_dcbf',auxiliary_plan_available=False)
     mismatches = {key: dict(expected=value, actual=meta.get(key))
                   for key, value in expected.items() if meta.get(key) != value}
     protocol = meta.get('active_protocol', {})
