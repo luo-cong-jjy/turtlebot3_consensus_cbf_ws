@@ -71,7 +71,7 @@
     {
       "id": "B",
       "name": "Reference MPC-D-CBF control adaptation",
-      "status": "not_implemented",
+      "status": "independent_core_and_two_scenario_wiring_qualified_behavior_failures_retained",
       "source": "src/MPC-D-CBF-main/local_planner/scripts/local_planner.py",
       "auxiliary_planning_variables": false
     },
@@ -83,20 +83,24 @@
     {
       "id": "A",
       "name": "Same auxiliary-variable MPC without new continuous guidance",
-      "status": "development_ablation_known_backup_omission",
+      "status": "development_ablation_boundary_coverage_fixed",
       "external_method": false
     }
   ],
   "next_task": {
-    "id": "reference_baseline_adaptation",
-    "status": "ready_to_implement",
-    "source": "src/MPC-D-CBF-main/local_planner/scripts/local_planner.py",
-    "scope": "Independent actual-state/control MPC-DCBF core without this project auxiliary planning variables or continuous-guidance mechanism",
+    "id": "fixed_three_group_comparison_configuration",
+    "status": "ready_to_prepare",
+    "groups": [
+      "B_reference_direct_mpc_dcbf",
+      "O_integrated_continuous",
+      "A_integrated_without_continuous"
+    ],
+    "scope": "Record and lock development configurations, actual budgets, adaptation tradeoffs and B/O/A wiring before formal repeated comparisons",
     "completion": [
-      "Source-to-adaptation table and explicit Burger input/dynamics/reference changes",
-      "Independent control variables and objective, not cv_dcbf switch ablation relabeling",
-      "Prediction indexing, bounds and original-model validation checked",
-      "Fixed head-on/crossing wiring test then lock configuration for formal comparison"
+      "B/O/A names, source/objective and runtime differences explicit",
+      "Same scenes, sensor/model/physical bounds/metrics, implementation versions fixed",
+      "Six scene/method development wiring runs separated from later formal repetitions",
+      "Formal repeated run list fixed in advance, all failures and tradeoffs retained"
     ]
   },
   "sequence": [
@@ -136,6 +140,17 @@
       "fixed_closed_loops": 5,
       "scope": "Two archived boundary omissions repaired; no full-window or overall behavior-success guarantee",
       "results": "docs/stages/backup_boundary_fix_2026-12-11.json"
+    },
+    {
+      "id": "reference_baseline_adaptation",
+      "completed": "2026-12-11",
+      "source_commit": "3a3e044",
+      "tests": 392,
+      "closed_loop_wiring_attempts": 2,
+      "optimized_variables": 53,
+      "auxiliary_variables": 0,
+      "scope": "Independent control-core Burger adaptation and wiring, not complete original-paper reproduction or superiority claim",
+      "results": "docs/stages/reference_core_adapter_2026-12-11.json"
     }
   ]
 }

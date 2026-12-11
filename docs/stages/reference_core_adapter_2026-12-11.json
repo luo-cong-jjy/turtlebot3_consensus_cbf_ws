@@ -1,0 +1,162 @@
+{
+  "cases": [
+    {
+      "scenario": "active_head_on",
+      "seed": 733,
+      "method": "reference_mpc_dcbf",
+      "horizon": 10,
+      "case": "reference_active_head_on_733",
+      "completed": true,
+      "passed": false,
+      "failure": null,
+      "base_passed": false,
+      "profile_passed": true,
+      "failed_checks": [
+        "no_sustained_standstill",
+        "total_standstill_within_measurement_tolerance",
+        "no_crawling_time_avoidance",
+        "passed_actor",
+        "spatial_detour_observed",
+        "tracking_recovered",
+        "no_fault_stop"
+      ],
+      "minimum_rolling_speed": 0.019646083292982786,
+      "total_standstill_seconds": 3.480000000000004,
+      "longest_standstill_seconds": 0.6890000000000001,
+      "final_position_error": 5.118703716964382,
+      "proxy_clearance_min": 0.11518571769980057,
+      "fault_stop_count": 1,
+      "timing_p95_ms": 27.40742696914822,
+      "timing_max_ms": 45.53304298315197,
+      "position_rmse": 2.5724978430851646,
+      "peak_lateral_error": 0.1913325104585457,
+      "omega_total_variation": 8.293541660129426,
+      "excluded_measurement_intervals": 0
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "seed": 211,
+      "method": "reference_mpc_dcbf",
+      "horizon": 10,
+      "case": "reference_active_oblique_crossing_211",
+      "completed": true,
+      "passed": false,
+      "failure": null,
+      "base_passed": false,
+      "profile_passed": true,
+      "failed_checks": [
+        "no_sustained_standstill",
+        "total_standstill_within_measurement_tolerance",
+        "no_crawling_time_avoidance",
+        "spatial_detour_observed"
+      ],
+      "minimum_rolling_speed": 0.00226522673828522,
+      "total_standstill_seconds": 3.8599999999999994,
+      "longest_standstill_seconds": 3.5839999999999996,
+      "final_position_error": 0.013065699617107858,
+      "proxy_clearance_min": 0.1897175222128185,
+      "fault_stop_count": 0,
+      "timing_p95_ms": 16.36223297100514,
+      "timing_max_ms": 18.696806044317782,
+      "position_rmse": 0.18824409422303157,
+      "peak_lateral_error": 0.08014508019843943,
+      "omega_total_variation": 6.918355414281175,
+      "excluded_measurement_intervals": 0
+    }
+  ],
+  "interpretation": "Two fixed N10 single-robot reference-control-core wiring attempts.\n\nCommon observed CV geometry, Burger model/limits, timed goal and compensated\nworker. Independent direct-state objective/variables, not auxiliary-MPC\nablation and not a complete reproduction of the reference paper's system.\n",
+  "limitations": [
+    "Two wiring runs on development scenarios, not formal ranking",
+    "Independent direct-state MPC with common Burger/perception/runtime adaptations",
+    "No auxiliary planning variables or fabricated internal-plan error",
+    "Not the reference full perception/path-planning system reproduction"
+  ],
+  "actual_source_commit": "3a3e044",
+  "actual_attempts": 2,
+  "completed": 2,
+  "tests": 392,
+  "first_step_audited": 792,
+  "uncertified_other_commands": 10,
+  "full_current_candidates": 622,
+  "first_step_candidates": 170,
+  "linked_worker_inputs": 800,
+  "frontend_structure_records": 802,
+  "worker_attempt_structure_records": 800,
+  "decision_variables": 53,
+  "auxiliary_decision_variables": 0,
+  "decision": "Control-core adaptation and two-scenario wiring qualified; behavior failures retained. Proceed to fixed B/O/A comparison configuration, not author-method superiority claim.",
+  "source_mapping": {
+    "source": "src/MPC-D-CBF-main/local_planner/scripts/local_planner.py",
+    "source_sha256": "13a30ecea39cacaefb68e4e77afd4831a6c016c90f29c0f0a63406427f1970b5",
+    "source_function": "Local_Planner.MPC_ellip",
+    "adapter": "src/tb3_distributed_control/纯仿真代码/mpc_dcbf_reference_adapter.py",
+    "adaptations": [
+      [
+        "variables",
+        "Source x(N+1,3),u(N,2)",
+        "Retained only x and u, N10=53, no r/q"
+      ],
+      [
+        "dynamics",
+        "Explicit Euler with old heading",
+        "Common heading-first Burger model for control/current validation parity"
+      ],
+      [
+        "horizon",
+        "N25",
+        "N10 common primary configuration; original N25 separately available for later preregistered sensitivity"
+      ],
+      [
+        "bounds",
+        "v .1..1.2 or -.1..1.2, omega +/-1.2",
+        "Common Burger v +/- .22, omega +/-2.84 and hard delta .06/.5"
+      ],
+      [
+        "barrier",
+        "Elliptical radial h, margin .5, gamma .3",
+        "Same h form and common observed inflated geometry, margin .12 and per-obstacle gamma"
+      ],
+      [
+        "constraint_index",
+        "Source loops N-1 transitions, flat obstacle stride25",
+        "Every N transition and N+1 forecast nodes, explicit per-object arrays"
+      ],
+      [
+        "obstacle_filter",
+        "exceed_ob can discard passed obstacles",
+        "All common active obstacle slots constrained, same as proposed controller"
+      ],
+      [
+        "objective",
+        "0.1 Q(j), R=.1/.02, terminal5diag(1,1,.02)",
+        "Same coefficients, future state j+1, terminal N and R on every control (explicit endpoint indexing adaptation)"
+      ],
+      [
+        "reference",
+        "Nearest global-path local goal sequence",
+        "Common timed observer reference, unchanged leader/formation error definitions"
+      ],
+      [
+        "solver",
+        "New Opti each solve, IPOPT2000 and loose acceptability",
+        "Cached direct Opti, IPOPT120, same100/65ms and qualified worker/fallback infrastructure"
+      ],
+      [
+        "stale_solution",
+        "Source shifts cached arrays on failure",
+        "Current-state original-model revalidation before actual command, no unverified old plan execution"
+      ],
+      [
+        "transport",
+        "Source controls/states",
+        "Physical velocity vectors supplied for IPC shape only; no optimized auxiliary plan and no internal-plan metric"
+      ],
+      [
+        "perception",
+        "Original pointcloud/MBE pipeline",
+        "Common current 2D laser/CV estimates; control-core adaptation, not full paper system reproduction"
+      ]
+    ],
+    "scope": "Source-based Burger control-core adaptation, no author-method superiority claim from wiring results"
+  }
+}
