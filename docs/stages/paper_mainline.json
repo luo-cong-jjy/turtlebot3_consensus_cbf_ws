@@ -88,19 +88,17 @@
     }
   ],
   "next_task": {
-    "id": "fixed_three_group_comparison_configuration",
-    "status": "fixed_development_six_preflight_prepared",
-    "groups": [
-      "B_reference_direct_mpc_dcbf",
-      "O_integrated_continuous",
-      "A_integrated_without_continuous"
-    ],
-    "scope": "Record and lock development configurations, actual budgets, adaptation tradeoffs and B/O/A wiring before formal repeated comparisons",
+    "id": "execute_formal_single_robot_comparison",
+    "status": "ready_not_started",
+    "phase": "formal",
+    "manifest": "docs/stages/three_group_v1_formal_manifest.json",
+    "evaluation_revision": 2,
+    "planned_runs": 30,
     "completion": [
-      "B/O/A names, source/objective and runtime differences explicit",
-      "Same scenes, sensor/model/physical bounds/metrics, implementation versions fixed",
-      "Six scene/method development wiring runs separated from later formal repetitions",
-      "Formal repeated run list fixed in advance, all failures and tradeoffs retained"
+      "Verify sealed sources/configuration/software against manifest",
+      "Run all five-seed two-scene B/O/A cases without tuning or overwriting failures",
+      "Separate algorithm and infrastructure/data failures; include all completed outcomes in statistics",
+      "Report safe clearance, task progress, recovery, lateral space, control variation and foreground/backend timing tradeoffs"
     ]
   },
   "sequence": [
@@ -163,7 +161,14 @@
     "formal_repetitions": 30,
     "formal_not_started": true,
     "protocol_module": "src/tb3_distributed_control/scripts/tests/cbf_three_group_protocol.py",
-    "evidence": "四脚本对比证据/三组对比配置与开发核对_2026-12-11"
+    "evidence": "四脚本对比证据/三组对比配置与开发核对_2026-12-11",
+    "status": "completed_with_effective_flag_review_v2",
+    "actual_development_runs": 6,
+    "formal_manifest_ready": true,
+    "formal_runs_executed": 0,
+    "tests": 399,
+    "formal_manifest": "docs/stages/three_group_v1_formal_manifest.json",
+    "results": "docs/stages/three_group_preflight_2026-12-11.json"
   },
   "future_scene_draft": {
     "status": "not_implemented_not_validated",

@@ -2,6 +2,7 @@ import copy
 import unittest
 from cbf_three_group_protocol import (GROUPS,COMMON_META,development_plan,formal_plan,
                                      profile_checks,config_digest,aggregate_cases)
+from cbf_single_comparison import effective_spatial_prefix_retention
 
 
 class ThreeGroupProtocolTests(unittest.TestCase):
@@ -45,3 +46,12 @@ class ThreeGroupProtocolTests(unittest.TestCase):
         self.assertEqual(r['metrics']['final_position_error']['samples'],2)
         self.assertEqual(r['metrics']['final_position_error']['missing_in_completed'],1)
         self.assertEqual(r['metrics']['final_position_error']['mean'],2.55)
+
+    def test_requested_retention_is_inactive_when_continuous_guidance_is_removed(self):
+        self.assertFalse(effective_spatial_prefix_retention(False,True,1))
+        self.assertFalse(effective_spatial_prefix_retention(False,True,2))
+        self.assertTrue(effective_spatial_prefix_retention(True,True,1))
+        self.assertTrue(effective_spatial_prefix_retention(True,False,2))
+
+    def test_missing_request_does_not_enable_single_robot_retention(self):
+        self.assertFalse(effective_spatial_prefix_retention(True,False,1))

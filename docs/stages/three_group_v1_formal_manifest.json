@@ -1,0 +1,810 @@
+{
+  "phase": "formal",
+  "cases": [
+    {
+      "phase": "formal",
+      "repeat": 1,
+      "scenario": "active_head_on",
+      "seed": 4103,
+      "group": "B",
+      "method": "reference_mpc_dcbf",
+      "case": "formal_r1_active_head_on_B_4103"
+    },
+    {
+      "phase": "formal",
+      "repeat": 1,
+      "scenario": "active_head_on",
+      "seed": 4103,
+      "group": "O",
+      "method": "integrated_continuous",
+      "case": "formal_r1_active_head_on_O_4103"
+    },
+    {
+      "phase": "formal",
+      "repeat": 1,
+      "scenario": "active_head_on",
+      "seed": 4103,
+      "group": "A",
+      "method": "integrated_ablation",
+      "case": "formal_r1_active_head_on_A_4103"
+    },
+    {
+      "phase": "formal",
+      "repeat": 1,
+      "scenario": "active_oblique_crossing",
+      "seed": 4103,
+      "group": "O",
+      "method": "integrated_continuous",
+      "case": "formal_r1_active_oblique_crossing_O_4103"
+    },
+    {
+      "phase": "formal",
+      "repeat": 1,
+      "scenario": "active_oblique_crossing",
+      "seed": 4103,
+      "group": "A",
+      "method": "integrated_ablation",
+      "case": "formal_r1_active_oblique_crossing_A_4103"
+    },
+    {
+      "phase": "formal",
+      "repeat": 1,
+      "scenario": "active_oblique_crossing",
+      "seed": 4103,
+      "group": "B",
+      "method": "reference_mpc_dcbf",
+      "case": "formal_r1_active_oblique_crossing_B_4103"
+    },
+    {
+      "phase": "formal",
+      "repeat": 2,
+      "scenario": "active_head_on",
+      "seed": 4201,
+      "group": "O",
+      "method": "integrated_continuous",
+      "case": "formal_r2_active_head_on_O_4201"
+    },
+    {
+      "phase": "formal",
+      "repeat": 2,
+      "scenario": "active_head_on",
+      "seed": 4201,
+      "group": "A",
+      "method": "integrated_ablation",
+      "case": "formal_r2_active_head_on_A_4201"
+    },
+    {
+      "phase": "formal",
+      "repeat": 2,
+      "scenario": "active_head_on",
+      "seed": 4201,
+      "group": "B",
+      "method": "reference_mpc_dcbf",
+      "case": "formal_r2_active_head_on_B_4201"
+    },
+    {
+      "phase": "formal",
+      "repeat": 2,
+      "scenario": "active_oblique_crossing",
+      "seed": 4201,
+      "group": "A",
+      "method": "integrated_ablation",
+      "case": "formal_r2_active_oblique_crossing_A_4201"
+    },
+    {
+      "phase": "formal",
+      "repeat": 2,
+      "scenario": "active_oblique_crossing",
+      "seed": 4201,
+      "group": "B",
+      "method": "reference_mpc_dcbf",
+      "case": "formal_r2_active_oblique_crossing_B_4201"
+    },
+    {
+      "phase": "formal",
+      "repeat": 2,
+      "scenario": "active_oblique_crossing",
+      "seed": 4201,
+      "group": "O",
+      "method": "integrated_continuous",
+      "case": "formal_r2_active_oblique_crossing_O_4201"
+    },
+    {
+      "phase": "formal",
+      "repeat": 3,
+      "scenario": "active_head_on",
+      "seed": 4303,
+      "group": "A",
+      "method": "integrated_ablation",
+      "case": "formal_r3_active_head_on_A_4303"
+    },
+    {
+      "phase": "formal",
+      "repeat": 3,
+      "scenario": "active_head_on",
+      "seed": 4303,
+      "group": "B",
+      "method": "reference_mpc_dcbf",
+      "case": "formal_r3_active_head_on_B_4303"
+    },
+    {
+      "phase": "formal",
+      "repeat": 3,
+      "scenario": "active_head_on",
+      "seed": 4303,
+      "group": "O",
+      "method": "integrated_continuous",
+      "case": "formal_r3_active_head_on_O_4303"
+    },
+    {
+      "phase": "formal",
+      "repeat": 3,
+      "scenario": "active_oblique_crossing",
+      "seed": 4303,
+      "group": "B",
+      "method": "reference_mpc_dcbf",
+      "case": "formal_r3_active_oblique_crossing_B_4303"
+    },
+    {
+      "phase": "formal",
+      "repeat": 3,
+      "scenario": "active_oblique_crossing",
+      "seed": 4303,
+      "group": "O",
+      "method": "integrated_continuous",
+      "case": "formal_r3_active_oblique_crossing_O_4303"
+    },
+    {
+      "phase": "formal",
+      "repeat": 3,
+      "scenario": "active_oblique_crossing",
+      "seed": 4303,
+      "group": "A",
+      "method": "integrated_ablation",
+      "case": "formal_r3_active_oblique_crossing_A_4303"
+    },
+    {
+      "phase": "formal",
+      "repeat": 4,
+      "scenario": "active_head_on",
+      "seed": 4409,
+      "group": "B",
+      "method": "reference_mpc_dcbf",
+      "case": "formal_r4_active_head_on_B_4409"
+    },
+    {
+      "phase": "formal",
+      "repeat": 4,
+      "scenario": "active_head_on",
+      "seed": 4409,
+      "group": "O",
+      "method": "integrated_continuous",
+      "case": "formal_r4_active_head_on_O_4409"
+    },
+    {
+      "phase": "formal",
+      "repeat": 4,
+      "scenario": "active_head_on",
+      "seed": 4409,
+      "group": "A",
+      "method": "integrated_ablation",
+      "case": "formal_r4_active_head_on_A_4409"
+    },
+    {
+      "phase": "formal",
+      "repeat": 4,
+      "scenario": "active_oblique_crossing",
+      "seed": 4409,
+      "group": "O",
+      "method": "integrated_continuous",
+      "case": "formal_r4_active_oblique_crossing_O_4409"
+    },
+    {
+      "phase": "formal",
+      "repeat": 4,
+      "scenario": "active_oblique_crossing",
+      "seed": 4409,
+      "group": "A",
+      "method": "integrated_ablation",
+      "case": "formal_r4_active_oblique_crossing_A_4409"
+    },
+    {
+      "phase": "formal",
+      "repeat": 4,
+      "scenario": "active_oblique_crossing",
+      "seed": 4409,
+      "group": "B",
+      "method": "reference_mpc_dcbf",
+      "case": "formal_r4_active_oblique_crossing_B_4409"
+    },
+    {
+      "phase": "formal",
+      "repeat": 5,
+      "scenario": "active_head_on",
+      "seed": 4513,
+      "group": "O",
+      "method": "integrated_continuous",
+      "case": "formal_r5_active_head_on_O_4513"
+    },
+    {
+      "phase": "formal",
+      "repeat": 5,
+      "scenario": "active_head_on",
+      "seed": 4513,
+      "group": "A",
+      "method": "integrated_ablation",
+      "case": "formal_r5_active_head_on_A_4513"
+    },
+    {
+      "phase": "formal",
+      "repeat": 5,
+      "scenario": "active_head_on",
+      "seed": 4513,
+      "group": "B",
+      "method": "reference_mpc_dcbf",
+      "case": "formal_r5_active_head_on_B_4513"
+    },
+    {
+      "phase": "formal",
+      "repeat": 5,
+      "scenario": "active_oblique_crossing",
+      "seed": 4513,
+      "group": "A",
+      "method": "integrated_ablation",
+      "case": "formal_r5_active_oblique_crossing_A_4513"
+    },
+    {
+      "phase": "formal",
+      "repeat": 5,
+      "scenario": "active_oblique_crossing",
+      "seed": 4513,
+      "group": "B",
+      "method": "reference_mpc_dcbf",
+      "case": "formal_r5_active_oblique_crossing_B_4513"
+    },
+    {
+      "phase": "formal",
+      "repeat": 5,
+      "scenario": "active_oblique_crossing",
+      "seed": 4513,
+      "group": "O",
+      "method": "integrated_continuous",
+      "case": "formal_r5_active_oblique_crossing_O_4513"
+    }
+  ],
+  "configuration": {
+    "version": "boa_single_v1",
+    "groups": {
+      "B": {
+        "method": "reference_mpc_dcbf",
+        "profile": "cv_dcbf",
+        "reference": true,
+        "variables": 53,
+        "label": "B: adapted reference MPC-D-CBF",
+        "auxiliary": false,
+        "spatial": false,
+        "cost": "Reference 0.1 Q(j), R=[.1,.02], terminal=[5,5,.1]; documented future/terminal indexing"
+      },
+      "O": {
+        "method": "integrated_continuous",
+        "profile": "cv_spatial",
+        "reference": false,
+        "variables": 95,
+        "label": "O: integrated + continuous avoidance",
+        "auxiliary": true,
+        "spatial": true,
+        "cost": "Integrated state/auxiliary/coupling/input objective plus active velocity/heading guidance"
+      },
+      "A": {
+        "method": "integrated_ablation",
+        "profile": "cv_dcbf",
+        "reference": false,
+        "variables": 95,
+        "label": "A: integrated without continuous guidance",
+        "auxiliary": true,
+        "spatial": false,
+        "cost": "Same base integrated objective as O; no continuous guidance or guide-dependent smoothing"
+      }
+    },
+    "common_metadata": {
+      "robot_names": [
+        "tb3_0"
+      ],
+      "trajectory_type": "line",
+      "formation_radius": 0,
+      "total_time": 40.0,
+      "control_dt": 0.1,
+      "mpc_horizon": 10,
+      "leader_line_velocity": 0.12,
+      "delta_limit": true,
+      "delta_v": 0.06,
+      "delta_w": 0.5,
+      "control_budget_ms": 100,
+      "nlp_budget_ms": 65,
+      "prediction_mode": "cv",
+      "geometry_observer": "circle",
+      "circle_prior_retention": true,
+      "nominal_body_radius": 0.12,
+      "nominal_body_padding": 0.03,
+      "nominal_fixed_center": true,
+      "local_reference_mode": "timed",
+      "local_worker": true,
+      "worker_delay_compensation": true,
+      "dynamic_reaction_time": 0.35,
+      "dynamic_extra_margin": 0.02,
+      "transport_geometry": true
+    },
+    "common_model": {
+      "horizon": 10,
+      "dt": 0.1,
+      "margin": 0.12,
+      "gamma": 0.3,
+      "omega_max": 2.84,
+      "delta_limit": true,
+      "delta_v": 0.06,
+      "delta_w": 0.5,
+      "backup_increment_boundaries": true,
+      "nlp_wall_time": 0.065,
+      "manager_wall_time": 0.085,
+      "fallback_reserve": 0.035
+    },
+    "software": {
+      "python": "3.8.10 (default, Mar 18 2025, 20:04:55) \n[GCC 9.4.0]",
+      "numpy": "1.24.4",
+      "casadi": "3.6.5"
+    },
+    "development_cases": [
+      {
+        "phase": "development",
+        "scenario": "active_head_on",
+        "seed": 733,
+        "group": "B",
+        "method": "reference_mpc_dcbf",
+        "case": "dev_active_head_on_B_733"
+      },
+      {
+        "phase": "development",
+        "scenario": "active_head_on",
+        "seed": 733,
+        "group": "O",
+        "method": "integrated_continuous",
+        "case": "dev_active_head_on_O_733"
+      },
+      {
+        "phase": "development",
+        "scenario": "active_head_on",
+        "seed": 733,
+        "group": "A",
+        "method": "integrated_ablation",
+        "case": "dev_active_head_on_A_733"
+      },
+      {
+        "phase": "development",
+        "scenario": "active_oblique_crossing",
+        "seed": 211,
+        "group": "O",
+        "method": "integrated_continuous",
+        "case": "dev_active_oblique_crossing_O_211"
+      },
+      {
+        "phase": "development",
+        "scenario": "active_oblique_crossing",
+        "seed": 211,
+        "group": "A",
+        "method": "integrated_ablation",
+        "case": "dev_active_oblique_crossing_A_211"
+      },
+      {
+        "phase": "development",
+        "scenario": "active_oblique_crossing",
+        "seed": 211,
+        "group": "B",
+        "method": "reference_mpc_dcbf",
+        "case": "dev_active_oblique_crossing_B_211"
+      }
+    ],
+    "formal_cases": [
+      {
+        "phase": "formal",
+        "repeat": 1,
+        "scenario": "active_head_on",
+        "seed": 4103,
+        "group": "B",
+        "method": "reference_mpc_dcbf",
+        "case": "formal_r1_active_head_on_B_4103"
+      },
+      {
+        "phase": "formal",
+        "repeat": 1,
+        "scenario": "active_head_on",
+        "seed": 4103,
+        "group": "O",
+        "method": "integrated_continuous",
+        "case": "formal_r1_active_head_on_O_4103"
+      },
+      {
+        "phase": "formal",
+        "repeat": 1,
+        "scenario": "active_head_on",
+        "seed": 4103,
+        "group": "A",
+        "method": "integrated_ablation",
+        "case": "formal_r1_active_head_on_A_4103"
+      },
+      {
+        "phase": "formal",
+        "repeat": 1,
+        "scenario": "active_oblique_crossing",
+        "seed": 4103,
+        "group": "O",
+        "method": "integrated_continuous",
+        "case": "formal_r1_active_oblique_crossing_O_4103"
+      },
+      {
+        "phase": "formal",
+        "repeat": 1,
+        "scenario": "active_oblique_crossing",
+        "seed": 4103,
+        "group": "A",
+        "method": "integrated_ablation",
+        "case": "formal_r1_active_oblique_crossing_A_4103"
+      },
+      {
+        "phase": "formal",
+        "repeat": 1,
+        "scenario": "active_oblique_crossing",
+        "seed": 4103,
+        "group": "B",
+        "method": "reference_mpc_dcbf",
+        "case": "formal_r1_active_oblique_crossing_B_4103"
+      },
+      {
+        "phase": "formal",
+        "repeat": 2,
+        "scenario": "active_head_on",
+        "seed": 4201,
+        "group": "O",
+        "method": "integrated_continuous",
+        "case": "formal_r2_active_head_on_O_4201"
+      },
+      {
+        "phase": "formal",
+        "repeat": 2,
+        "scenario": "active_head_on",
+        "seed": 4201,
+        "group": "A",
+        "method": "integrated_ablation",
+        "case": "formal_r2_active_head_on_A_4201"
+      },
+      {
+        "phase": "formal",
+        "repeat": 2,
+        "scenario": "active_head_on",
+        "seed": 4201,
+        "group": "B",
+        "method": "reference_mpc_dcbf",
+        "case": "formal_r2_active_head_on_B_4201"
+      },
+      {
+        "phase": "formal",
+        "repeat": 2,
+        "scenario": "active_oblique_crossing",
+        "seed": 4201,
+        "group": "A",
+        "method": "integrated_ablation",
+        "case": "formal_r2_active_oblique_crossing_A_4201"
+      },
+      {
+        "phase": "formal",
+        "repeat": 2,
+        "scenario": "active_oblique_crossing",
+        "seed": 4201,
+        "group": "B",
+        "method": "reference_mpc_dcbf",
+        "case": "formal_r2_active_oblique_crossing_B_4201"
+      },
+      {
+        "phase": "formal",
+        "repeat": 2,
+        "scenario": "active_oblique_crossing",
+        "seed": 4201,
+        "group": "O",
+        "method": "integrated_continuous",
+        "case": "formal_r2_active_oblique_crossing_O_4201"
+      },
+      {
+        "phase": "formal",
+        "repeat": 3,
+        "scenario": "active_head_on",
+        "seed": 4303,
+        "group": "A",
+        "method": "integrated_ablation",
+        "case": "formal_r3_active_head_on_A_4303"
+      },
+      {
+        "phase": "formal",
+        "repeat": 3,
+        "scenario": "active_head_on",
+        "seed": 4303,
+        "group": "B",
+        "method": "reference_mpc_dcbf",
+        "case": "formal_r3_active_head_on_B_4303"
+      },
+      {
+        "phase": "formal",
+        "repeat": 3,
+        "scenario": "active_head_on",
+        "seed": 4303,
+        "group": "O",
+        "method": "integrated_continuous",
+        "case": "formal_r3_active_head_on_O_4303"
+      },
+      {
+        "phase": "formal",
+        "repeat": 3,
+        "scenario": "active_oblique_crossing",
+        "seed": 4303,
+        "group": "B",
+        "method": "reference_mpc_dcbf",
+        "case": "formal_r3_active_oblique_crossing_B_4303"
+      },
+      {
+        "phase": "formal",
+        "repeat": 3,
+        "scenario": "active_oblique_crossing",
+        "seed": 4303,
+        "group": "O",
+        "method": "integrated_continuous",
+        "case": "formal_r3_active_oblique_crossing_O_4303"
+      },
+      {
+        "phase": "formal",
+        "repeat": 3,
+        "scenario": "active_oblique_crossing",
+        "seed": 4303,
+        "group": "A",
+        "method": "integrated_ablation",
+        "case": "formal_r3_active_oblique_crossing_A_4303"
+      },
+      {
+        "phase": "formal",
+        "repeat": 4,
+        "scenario": "active_head_on",
+        "seed": 4409,
+        "group": "B",
+        "method": "reference_mpc_dcbf",
+        "case": "formal_r4_active_head_on_B_4409"
+      },
+      {
+        "phase": "formal",
+        "repeat": 4,
+        "scenario": "active_head_on",
+        "seed": 4409,
+        "group": "O",
+        "method": "integrated_continuous",
+        "case": "formal_r4_active_head_on_O_4409"
+      },
+      {
+        "phase": "formal",
+        "repeat": 4,
+        "scenario": "active_head_on",
+        "seed": 4409,
+        "group": "A",
+        "method": "integrated_ablation",
+        "case": "formal_r4_active_head_on_A_4409"
+      },
+      {
+        "phase": "formal",
+        "repeat": 4,
+        "scenario": "active_oblique_crossing",
+        "seed": 4409,
+        "group": "O",
+        "method": "integrated_continuous",
+        "case": "formal_r4_active_oblique_crossing_O_4409"
+      },
+      {
+        "phase": "formal",
+        "repeat": 4,
+        "scenario": "active_oblique_crossing",
+        "seed": 4409,
+        "group": "A",
+        "method": "integrated_ablation",
+        "case": "formal_r4_active_oblique_crossing_A_4409"
+      },
+      {
+        "phase": "formal",
+        "repeat": 4,
+        "scenario": "active_oblique_crossing",
+        "seed": 4409,
+        "group": "B",
+        "method": "reference_mpc_dcbf",
+        "case": "formal_r4_active_oblique_crossing_B_4409"
+      },
+      {
+        "phase": "formal",
+        "repeat": 5,
+        "scenario": "active_head_on",
+        "seed": 4513,
+        "group": "O",
+        "method": "integrated_continuous",
+        "case": "formal_r5_active_head_on_O_4513"
+      },
+      {
+        "phase": "formal",
+        "repeat": 5,
+        "scenario": "active_head_on",
+        "seed": 4513,
+        "group": "A",
+        "method": "integrated_ablation",
+        "case": "formal_r5_active_head_on_A_4513"
+      },
+      {
+        "phase": "formal",
+        "repeat": 5,
+        "scenario": "active_head_on",
+        "seed": 4513,
+        "group": "B",
+        "method": "reference_mpc_dcbf",
+        "case": "formal_r5_active_head_on_B_4513"
+      },
+      {
+        "phase": "formal",
+        "repeat": 5,
+        "scenario": "active_oblique_crossing",
+        "seed": 4513,
+        "group": "A",
+        "method": "integrated_ablation",
+        "case": "formal_r5_active_oblique_crossing_A_4513"
+      },
+      {
+        "phase": "formal",
+        "repeat": 5,
+        "scenario": "active_oblique_crossing",
+        "seed": 4513,
+        "group": "B",
+        "method": "reference_mpc_dcbf",
+        "case": "formal_r5_active_oblique_crossing_B_4513"
+      },
+      {
+        "phase": "formal",
+        "repeat": 5,
+        "scenario": "active_oblique_crossing",
+        "seed": 4513,
+        "group": "O",
+        "method": "integrated_continuous",
+        "case": "formal_r5_active_oblique_crossing_O_4513"
+      }
+    ],
+    "source_sha256": {
+      "scripts/tb3_controller_node_cbf.py": "ea81496e4f10d4e8373fe0a01a9caa924bf6bbffdc788cf7be05db7914d05b91",
+      "scripts/cbf_mpc_core.py": "a378f9224ec07c36b86ae15bf65944fc3a4c66d0fa8917f5b0d1eb96a4738fe1",
+      "scripts/cbf_experiment_results.py": "e71a5a07d3b3cfd7f3678efb038e87a9925cad9bcca995cabb7e9945e08809e6",
+      "scripts/leader_node.py": "cf971563751e2fd7219e325113eadeaa046cc553a24e2f57ac8dabb3be5812d7",
+      "scripts/leader_node_cbf.py": "892e5ba79df2401f468e2ea1a2e19c94f6ee51a92b6bebf614524192bfdc0f41",
+      "scripts/cbf_dynamic_scenario.py": "9e66f644bb622c9c7e8d15ab5e831c287f67dd33558c0a820227e4683976d87a",
+      "纯仿真代码/mpc_dcbf_cached_solver.py": "9809712bc95b175980f6992ff5e1e68c05ee5ba8a2ec9a13d15d581153e00486",
+      "纯仿真代码/mpc_dcbf_reference_adapter.py": "3c1eb29fa284880d8bb3a0e12b019f9a465edd7481ad982a52dc288a6dbdd00a",
+      "纯仿真代码/mpc_dcbf_static_obstacles.py": "a3737836aa5f7d231a5fe28d03332856bf5f2b6aa6b30576be6dad876f537f17",
+      "scripts/cbf_spawn_checked.py": "cc534fa67c913b87e4c43b95fe1743c42e51fe24d14fb3e0a8970033a2f7041f",
+      "scripts/cbf_active_monitor.py": "71f1055e9ef6f57851032d8a7a5a47317dd7739fa2df4826338244168ec225a2",
+      "scripts/evaluate_cbf_active_motion.py": "6a5a2d69bd1ae6a0109ca7b14a4f8125b1973af2aa3a6cae62f98e92bf4d2084",
+      "launch/single_turtlebot3_cbf_worker_comparison.launch": "abc658195b21e26e80c4ef5781647cd9920ce734c720d1a6b22973e5f3ba223e",
+      "launch/single_turtlebot3_cbf_reference_core.launch": "23333dc7ff4f65570f591c9dfc5ee642bbe586de61d04e0f1d95273a2081f3d9",
+      "launch/multi_turtlebot3_consensus_gazebo_cbf.launch": "b28d7fad9d40b25e5abff9592b72ee7c183cca7eb69499aee0a6f28cb2926d35",
+      "config/cbf_single_matched_protocol.yaml": "4e3354bc7391a90af2985b76bc8f2690fee3d254e092bc3660b852fc389524e0",
+      "config/cbf_speed012_aligned_scenarios.yaml": "eef1c01a430fb48e661ec1883fe21c89f5323b99d910f3f72c9ed30c7a6e07b3",
+      "worlds/consensus_dynamic_obstacles.world": "5c7e52b2ed7dc08c7b48bb82bbc24e9ac41386db34980d67e1d366888fb90efc",
+      "urdf/turtlebot3_burger.urdf.xacro": "a23b160538985e1b807d836dd9c56de3b10fb2b63e0b191b329516152781307a",
+      "urdf/turtlebot3_burger.gazebo.xacro": "5c0564f81283025f00e8a77beae9af9ae251addcb6bcfc933e5ad7bc0f12fc27",
+      "../turtlebot3-noetic-devel/turtlebot3_description/urdf/common_properties.xacro": "e9e117445d89404e1e560be6955feb07a632c22e122ec4569eb9c699b4f0ffd7",
+      "scripts/tests/run_cbf_dynamic_gazebo.py": "cbee18de6218b15b160f4c66f213a62bd3bc3ab7c30e77774e97ec52711498ed",
+      "scripts/tests/cbf_single_comparison.py": "becb538ca518e0f1854bf429a3d8950438164a078af31ba4a2b1b5b9f8fcb0d2",
+      "scripts/tests/run_cbf_single_comparison.py": "b2d0e17ab2210218aa53c90797dcab7e75e10d39befaa80fe3b32ca22ddb86dc",
+      "scripts/tests/run_cbf_reference_wiring.py": "830e959bced387febe16dd8a2e3aa580203b5dc9c6134d8ffe11223855353c1e",
+      "scripts/tests/run_cbf_single_worker_qualification.py": "137c89adfe781bece346e0be7f79b1f663588b2666a173da28c88ff34620f557",
+      "scripts/tests/run_cbf_gazebo.py": "066c11c2b3f7d844350774f9d950e91b67dbfcdd3c59d30bba48643d8c9f2fd3",
+      "scripts/tests/audit_cbf_solver_inputs.py": "9442c684c613d12101a4e419dc5a78d993ae09b7101cea541d146603d6589191",
+      "scripts/tests/audit_cbf_local_worker.py": "b52c181598b10c46e151f5779f17d35f0a0de16194d2ae1be1434f8fbffb8ed9",
+      "scripts/tests/audit_cbf_metrics.py": "13984ae716a3e542a55108dc4cafdecf4440c491d78dfa21d6b2ef54c127c5fb",
+      "scripts/tests/cbf_three_group_protocol.py": "f01bc33578e57f9bed77816e2171566d952f2c49211e50accaddb8047596c434",
+      "scripts/tests/run_cbf_three_group_comparison.py": "c58f65d5262f97e302e63a5012b520d640af8c54ee68ba8da8e46df0caf14f01"
+    },
+    "actors": {
+      "active_head_on": [
+        {
+          "name": "cbf_dynamic_0",
+          "start": [
+            2.8,
+            0.0
+          ],
+          "velocity": [
+            -0.06,
+            0.0
+          ],
+          "radius": 0.12
+        }
+      ],
+      "active_overtaking": [
+        {
+          "name": "cbf_dynamic_0",
+          "start": [
+            1.35,
+            0.0
+          ],
+          "velocity": [
+            0.05,
+            0.0
+          ],
+          "radius": 0.12
+        }
+      ],
+      "active_oblique_crossing": [
+        {
+          "name": "cbf_dynamic_0",
+          "start": [
+            2.385,
+            1.0625
+          ],
+          "velocity": [
+            -0.04,
+            -0.1
+          ],
+          "radius": 0.12
+        }
+      ]
+    },
+    "motion_protocol": {
+      "version": "single_matched_v1_2026_12_09",
+      "duration": 40.0,
+      "reference_start": [
+        0.4,
+        0.0
+      ],
+      "reference_velocity": [
+        0.12,
+        0.0
+      ],
+      "body_radius": 0.13,
+      "maximum_speed": 0.22,
+      "maximum_yaw_rate": 2.84,
+      "motion_window": [
+        4.0,
+        39.0
+      ],
+      "stop_speed": 0.02,
+      "maximum_stop_episode": 0.25,
+      "maximum_total_stop": 0.3,
+      "rolling_window": 1.0,
+      "minimum_rolling_speed": 0.075,
+      "minimum_lateral_at_pass": 0.13,
+      "maximum_truth_gap": 0.25,
+      "endpoint_freshness": 0.15,
+      "maximum_final_position_error": 0.25,
+      "require_no_fault_stop": true
+    },
+    "comparison_scope": "Fixed adapted-controller configurations, no complete author-system reproduction or attribution of every benefit to auxiliary variables",
+    "tuning_policy": "No controller/cost/scene changes in this batch. Reference source coefficients and integrated defaults retained and disclosed.",
+    "budget_note": "100ms foreground period and 65ms library cap; actual manager reserve, backend wall/NLP wall and foreground publication measured separately"
+  },
+  "configuration_sha256": "7231e463265aa3d19c5704cad18cc12a955f728224deba8ba2bd87741da68fc3",
+  "source_commit": "44f82d82223b38a03a88330a40da954f3bb6141f",
+  "policy": "No tuning within batch. Keep all algorithm outcomes. Infrastructure/profile/model/data errors stop.",
+  "ready_for_formal": true,
+  "development_cases_completed": [
+    "dev_active_head_on_B_733",
+    "dev_active_head_on_O_733",
+    "dev_active_head_on_A_733",
+    "dev_active_oblique_crossing_O_211",
+    "dev_active_oblique_crossing_A_211",
+    "dev_active_oblique_crossing_B_211"
+  ],
+  "note": "Readiness after correcting requested/effective inactive-prefix comparison; raw data retained, task outcomes unchanged. No controller/scene changes or repeated simulations.",
+  "evaluation_review_version": 2,
+  "original_development_configuration_sha256": "f280a6e093a3a61168b3dc51a9b13e7d3330729636e70d799227f3d627f27715",
+  "validation_only_changes": [
+    "scripts/tests/run_cbf_dynamic_gazebo.py",
+    "scripts/tests/cbf_single_comparison.py",
+    "scripts/tests/run_cbf_three_group_comparison.py"
+  ],
+  "development_evaluation_review": "effective_configuration_review_v2.json"
+}

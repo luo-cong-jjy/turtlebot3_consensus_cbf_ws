@@ -20,6 +20,7 @@ from evaluate_cbf_team_motion import evaluate_team_run
 from evaluate_cbf_five_motion import evaluate_five_run
 from run_cbf_gazebo import free_port,stop
 from cbf_single_comparison import METHODS, configure as configure_single_comparison, check_metadata as check_single_comparison
+from cbf_single_comparison import effective_spatial_prefix_retention
 
 
 def main():
@@ -498,7 +499,8 @@ def main():
     result['shift_durations_configured']=(meta.get('spatial_shift_durations',[4.5,6.,7.5])==shift_durations)
     result['lateral_extras_configured']=(meta.get('spatial_section_candidates',False)==bool(args.section_clearance or args.single_comparison_profile) and meta.get('spatial_lateral_extras',[.12,.22,.32])==extras)
     result['activation_configured']=(meta.get('spatial_activation_threshold',-1.)==args.spatial_activation_threshold and meta.get('spatial_activation_preview_seconds',1.)==args.spatial_activation_preview_seconds)
-    result['spatial_backend_configured']=(meta.get('spatial_compiled_rollout',False)==result['spatial_compiled_rollout'] and meta.get('spatial_timeout_carry',False)==result['spatial_timeout_carry'] and meta.get('spatial_prefix_retention',False)==result['spatial_prefix_retention'] and meta.get('spatial_runtime_guard',False)==result['spatial_runtime_guard'])
+    result['spatial_prefix_retention_effective']=effective_spatial_prefix_retention(result['spatial_pass'],result['spatial_prefix_retention'],args.robots)
+    result['spatial_backend_configured']=(meta.get('spatial_compiled_rollout',False)==result['spatial_compiled_rollout'] and meta.get('spatial_timeout_carry',False)==result['spatial_timeout_carry'] and meta.get('spatial_prefix_retention',False)==result['spatial_prefix_retention_effective'] and meta.get('spatial_runtime_guard',False)==result['spatial_runtime_guard'])
     result['seed_policy_configured']=(meta.get('pending_seed_with_backup')==result['pending_seed_with_backup'] and meta.get('log_mpc_inputs')==result['log_mpc_inputs'])
     result['transport_geometry_configured']=(bool(json.loads(metadata_path.read_text()).get('transport_geometry',False))==result['transport_geometry']) if metadata_path.exists() else False
     result['adaptive_recovery_configured']=(bool(json.loads(metadata_path.read_text()).get('adaptive_recovery',False))==result['adaptive_recovery']) if metadata_path.exists() else False

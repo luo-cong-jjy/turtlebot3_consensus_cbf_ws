@@ -5,6 +5,7 @@ Only declared interface/data/model checks gate readiness; an algorithm's
 failure to pass the motion task is retained, never silently excluded.
 """
 import argparse
+import copy
 import csv
 import hashlib
 import json
@@ -25,6 +26,8 @@ from audit_cbf_solver_inputs import audit
 from audit_cbf_local_worker import audit as audit_worker
 from audit_cbf_metrics import audit as audit_metrics
 from mpc_dcbf_cached_solver import make_mpc_problem
+from cbf_single_comparison import effective_spatial_prefix_retention
+from evaluate_cbf_active_motion import evaluate_run as evaluate_motion
 
 PACKAGE=HERE.parents[1]
 LOCKED_FILES=[
@@ -47,6 +50,42 @@ LOCKED_FILES=[
 
 def source_hashes():
     return {name:hashlib.sha256((PACKAGE/name).read_bytes()).hexdigest() for name in LOCKED_FILES}
+
+
+def check_configuration_result(result):
+    flags={k:v for k,v in result.items() if k.endswith('_configured')}
+    required=('seed_configured','spatial_backend_configured','actuation_delta_configured',
+              'local_worker_configured','horizon_configured')
+    return bool(all(result.get(k) is True for k in required) and all(flags.values())
+                and result.get('own_scan_only') and result.get('no_truth_input_passed'))
+
+
+def review_effective_retention(directory):
+    """Read-only reevaluation of the original requested/effective flag mismatch.
+
+    Original CSV/truth/evaluation stay untouched. This six-case protocol has
+    no optional marker/RViz checks; all original acceptance thresholds stay.
+    """
+    original=json.loads((directory/'evaluation.json').read_text())
+    result=copy.deepcopy(original);meta=json.loads((directory/'run_metadata.json').read_text())
+    effective=effective_spatial_prefix_retention(result['spatial_pass'],result['spatial_prefix_retention'],result['robots'])
+    result['spatial_prefix_retention_effective']=effective
+    result['spatial_backend_configured']=all(meta.get(k,False)==result[k] for k in
+        ('spatial_compiled_rollout','spatial_timeout_carry','spatial_runtime_guard')) and meta.get('spatial_prefix_retention',False)==effective
+    assert check_configuration_result(result)
+    base=bool(result['failure'] is None and result['completed'] and (directory/'RESULTS_SAVED').exists()
+        and len(result['robot_statistics'])==1 and result['local_cluster_recording_passed']
+        and result['dynamic_clearance_min']>0 and result['peer_clearance_min']>0 and result['static_clearance_min']>0
+        and result['single_comparison']['passed']
+        and all(s['last_time']>39.5 and s['dynamic_cycles']>0 and np.isfinite(s['window_final_error']) and s['window_final_error']<.25 for s in result['robot_statistics'].values()))
+    motion=evaluate_motion(directory,base_passed=base)
+    for key in ('minimum_rolling_speed','total_standstill_seconds','final_position_error','linear_swept_proxy_clearance_min'):
+        assert motion[key]==original['active_motion'][key],key
+    result.update(base_passed=base,active_motion=motion,passed=motion['passed'],evaluation_review_version=2)
+    result['review_scope']='Only requested vs effective inactive retention check corrected; controller/scene/data/thresholds unchanged'
+    result['original_evaluation_sha256']=hashlib.sha256((directory/'evaluation.json').read_bytes()).hexdigest()
+    with (directory/'evaluation_review_v2.json').open('x') as f:json.dump(result,f,indent=2,allow_nan=False)
+    return result
 
 
 def seal_configuration():
@@ -113,11 +152,17 @@ def backend_statistics(directory):
                 note='Unique delivered worker records; missing/unattempted NLP is not fabricated as zero')
 
 
-def output_summary(output,cases,phase):
+def output_summary(output,cases,phase,reviewed=False):
     s=summarize(output,cases)
     for row in s['cases']:
         d=output/row['case']
+        if reviewed and (d/'evaluation_review_v2.json').exists():
+            review=json.loads((d/'evaluation_review_v2.json').read_text())
+            row.update(base_passed=review['base_passed'],passed=review['passed'],evaluation_review_version=2)
         if (d/'tb3_0_solver_trace.jsonl').exists():row['backend_timing']=backend_statistics(d)
+        if 'backend_timing' in row:
+            row['backend_manager_p95_ms']=row['backend_timing']['backend_manager_wall_ms']['p95']
+            row['native_nlp_p95_ms']=row['backend_timing']['native_nlp_wall_ms']['p95']
     s.update(phase=phase,interpretation=__doc__,limitations=[
         'Development and formal batches are separate; algorithm failures are retained',
         'B is a control-core Burger adaptation, not the full author system',
@@ -125,6 +170,10 @@ def output_summary(output,cases,phase):
         'Same seed/configuration does not produce identical closed-loop observations',
         'Publication latency is distinct from backend computation; proxy safety is not a physical universal guarantee'])
     (output/'summary.json').write_text(json.dumps(s,indent=2,allow_nan=False))
+    fields=list(dict.fromkeys(k for r in s['cases'] for k in r if k!='backend_timing'))
+    with (output/'summary.csv').open('w',newline='') as f:
+        writer=csv.DictWriter(f,fieldnames=fields);writer.writeheader()
+        for row in s['cases']:writer.writerow({k:row.get(k) for k in fields})
     (output/'group_statistics.json').write_text(json.dumps(aggregate_cases(s['cases']),indent=2,allow_nan=False))
     plot(output,cases,phase)
     return s
@@ -203,6 +252,7 @@ def main():
             print('FINISH',case['case'],'exit',run.returncode,'motion_passed',result.get('passed'),'failure',result.get('failure'),flush=True)
             if result.get('failure') or not result.get('robot_statistics') or not result.get('single_comparison',{}).get('passed'):
                 raise RuntimeError('Infrastructure/completion/profile error retained')
+            if not check_configuration_result(result):raise RuntimeError('Configuration/own-scan/no-truth audit failed')
             for name,func in [('first_step_audit.json',audit),('worker_model_audit.json',audit_worker),('boundary_mode_audit.json',lambda d:audit_boundary_mode(d,True))]:
                 checked=func(directory);(directory/name).write_text(json.dumps(checked,indent=2))
                 if not checked['passed']:raise RuntimeError('Audit failed: '+name)

@@ -4,6 +4,11 @@ METHODS = ('current_position', 'cv_dcbf', 'cv_spatial')
 PROTOCOL_VERSION = 'single_matched_v1_2026_12_09'
 
 
+def effective_spatial_prefix_retention(spatial_pass,requested,robots):
+    """Match the controller/exporter: retention is inactive without guidance."""
+    return bool(spatial_pass and (requested or robots==2))
+
+
 def configure(args):
     """Resolve a frozen profile before the existing harness checks/records it."""
     method = args.single_comparison_profile
