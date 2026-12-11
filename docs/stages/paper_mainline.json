@@ -89,7 +89,7 @@
   ],
   "next_task": {
     "id": "fixed_three_group_comparison_configuration",
-    "status": "ready_to_prepare",
+    "status": "fixed_development_six_preflight_prepared",
     "groups": [
       "B_reference_direct_mpc_dcbf",
       "O_integrated_continuous",
@@ -152,5 +152,62 @@
       "scope": "Independent control-core Burger adaptation and wiring, not complete original-paper reproduction or superiority claim",
       "results": "docs/stages/reference_core_adapter_2026-12-11.json"
     }
-  ]
+  ],
+  "comparison_preflight": {
+    "groups": [
+      "B",
+      "O",
+      "A"
+    ],
+    "development_runs": 6,
+    "formal_repetitions": 30,
+    "formal_not_started": true,
+    "protocol_module": "src/tb3_distributed_control/scripts/tests/cbf_three_group_protocol.py",
+    "evidence": "四脚本对比证据/三组对比配置与开发核对_2026-12-11"
+  },
+  "future_scene_draft": {
+    "status": "not_implemented_not_validated",
+    "after": "single_robot_comparison",
+    "scenes": [
+      {
+        "trajectory": "line",
+        "dynamic_obstacles": 2,
+        "speeds": [
+          0.06,
+          0.1
+        ]
+      },
+      {
+        "trajectory": "line",
+        "robots": 5,
+        "dynamic_obstacles": 3,
+        "speeds": [
+          0.06,
+          0.1,
+          0.14
+        ]
+      },
+      {
+        "trajectory": "S",
+        "robots": 5,
+        "dynamic_obstacles": 3,
+        "speeds": [
+          0.05,
+          0.08,
+          0.12
+        ]
+      },
+      {
+        "trajectory": "eight",
+        "robots": 5,
+        "dynamic_obstacles": 3,
+        "speeds": [
+          0.06,
+          0.1,
+          0.14
+        ]
+      }
+    ],
+    "limits": "Curve reference/guidance adaptation and multi-actor evaluation required; current accepted continuous guidance supports timed straight lines only"
+  }
 }
