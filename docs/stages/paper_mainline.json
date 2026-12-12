@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "Step 5: repair multi-obstacle guidance/return feasibility before second encounter, without moving the fixed actors or relaxing limits; three development trials failed continuous-motion qualification",
+  "next_task": "Step 5: first isolate both fixed actor routes (six development runs) before changing control; then decide individual-route versus interaction repair",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -268,5 +268,25 @@
     "endpoint_recovered": 2,
     "diagnostic": "All three first faults: original recorded circular first-step control rectangle infeasible for second actor",
     "results": "docs/stages/two_actor_scene_v1_2026-12-12.json"
+  },
+  "actor_isolation": {
+    "status": "source_frozen_before_trials",
+    "date": "2026-12-12",
+    "seeds": [
+      6103,
+      6203,
+      6301
+    ],
+    "routes": [
+      "first",
+      "second"
+    ],
+    "runs_planned": 6,
+    "scene_projection_exact": true,
+    "control_changed": false,
+    "shared_acceptance_rules_changed": false,
+    "unit_checks": 412,
+    "evidence": "四脚本对比证据/双障路线单独验证_2026-12-12",
+    "limits": "Actor removal changes sensor returns/scheduling; same seed is not identical noise or a causal proof."
   }
 }

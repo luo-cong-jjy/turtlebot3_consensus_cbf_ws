@@ -21,7 +21,11 @@ def configure(args):
     if runtime not in ('sync','worker') or runtime=='worker' and method=='current_position':
         raise ValueError('Compensated worker comparison requires CV DCBF/spatial')
     multi=getattr(args,'two_dynamic_actor_scene',False)
-    scenes=('active_double_crossing_v1',) if multi else ('active_head_on','active_oblique_crossing')
+    isolation=getattr(args,'two_actor_isolation',None)
+    if isolation and (multi or isolation not in ('first','second') or method!='cv_spatial' or runtime!='worker' or horizon!=10):
+        raise ValueError('Actor isolation requires the unchanged complete CV N10 worker method and one actor')
+    scenes=(('active_isolated_'+isolation+'_v1',) if isolation else
+            ('active_double_crossing_v1',) if multi else ('active_head_on','active_oblique_crossing'))
     if multi and (method!='cv_spatial' or runtime!='worker' or horizon!=10):
         raise ValueError('Initial two-actor qualification is restricted to the unchanged complete CV N10 worker method')
     if args.robots != 1 or args.duration != 40 or args.scenario not in scenes:

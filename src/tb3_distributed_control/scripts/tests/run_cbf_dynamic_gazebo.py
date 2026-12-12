@@ -32,6 +32,7 @@ def main():
     parser.add_argument('--backup-increment-boundaries',action='store_true')
     parser.add_argument('--reference-control-core',action='store_true')
     parser.add_argument('--two-dynamic-actor-scene',action='store_true')
+    parser.add_argument('--two-actor-isolation',choices=['first','second'])
     parser.add_argument('--check-prediction-markers',action='store_true')
     parser.add_argument('--log-cluster-points',action='store_true',help='Local single-robot diagnostics only')
     parser.add_argument('--log-local-clusters',action='store_true',help='Per-controller files only; no raw-point ROS messages')
@@ -91,7 +92,7 @@ def main():
     parser.add_argument('--circle-prior-retention',choices=['true','false'],default='false')
     parser.add_argument('--open-rviz',action='store_true')
     parser.add_argument('--capture-rviz',action='store_true',help='Capture only this test RViz window via its PID')
-    parser.add_argument('--scenario',default='crossing',choices=['crossing','head_on','overtaking','maneuver','mixed','accelerating_crossing','decelerating_crossing','stop_go_crossing','active_head_on','active_overtaking','active_oblique_crossing','active_double_crossing_v1'])
+    parser.add_argument('--scenario',default='crossing',choices=['crossing','head_on','overtaking','maneuver','mixed','accelerating_crossing','decelerating_crossing','stop_go_crossing','active_head_on','active_overtaking','active_oblique_crossing','active_double_crossing_v1','active_isolated_first_v1','active_isolated_second_v1'])
     parser.add_argument('--robots',type=int,default=1,choices=[1,2,5])
     parser.add_argument('--gazebo-seed',type=int,default=None)
     parser.add_argument('--duration',type=float,default=32.)
@@ -140,6 +141,10 @@ def main():
     parser.add_argument('--output',required=True)
     parser.add_argument('--wall-timeout',type=float,default=240.)
     args=parser.parse_args();out=Path(args.output).resolve()
+    if args.two_actor_isolation and not (args.single_comparison_profile=='cv_spatial' and args.single_comparison_runtime=='worker' and args.single_comparison_horizon==10 and args.scenario=='active_isolated_'+args.two_actor_isolation+'_v1' and not args.reference_control_core and not args.two_dynamic_actor_scene):
+        parser.error('Actor isolation requires the unchanged complete single CV N10 worker method')
+    if args.scenario.startswith('active_isolated_') and not args.two_actor_isolation:
+        parser.error('Isolated scenario requires its explicit diagnostic profile')
     if args.two_dynamic_actor_scene and not (args.single_comparison_profile=='cv_spatial' and args.single_comparison_runtime=='worker' and args.single_comparison_horizon==10 and args.scenario=='active_double_crossing_v1' and not args.reference_control_core):
         parser.error('Two-actor scene requires the unchanged complete single CV N10 worker method')
     if args.scenario=='active_double_crossing_v1' and not args.two_dynamic_actor_scene:
@@ -234,6 +239,11 @@ def main():
     if args.two_dynamic_actor_scene:
         for relative in ['scripts/evaluate_cbf_multi_actor_motion.py','config/cbf_two_dynamic_actor_scenarios.yaml',
                          'config/cbf_two_dynamic_actor_protocol.yaml','launch/single_turtlebot3_cbf_two_dynamic.launch']:
+            p=package/relative;shutil.copy2(p,sources/p.name);manifest[relative]=hashlib.sha256(p.read_bytes()).hexdigest()
+        (sources/'sha256.json').write_text(json.dumps(manifest,indent=2))
+    if args.two_actor_isolation:
+        for relative in ['config/cbf_two_actor_isolation_scenarios.yaml','config/cbf_single_matched_protocol.yaml',
+                         'launch/single_turtlebot3_cbf_actor_isolation.launch','config/cbf_two_dynamic_actor_scenarios.yaml']:
             p=package/relative;shutil.copy2(p,sources/p.name);manifest[relative]=hashlib.sha256(p.read_bytes()).hexdigest()
         (sources/'sha256.json').write_text(json.dumps(manifest,indent=2))
     if args.reference_control_core:
@@ -355,6 +365,7 @@ def main():
             if args.backup_increment_boundaries:delta_args+=['backup_increment_boundaries:=true']
             if args.reference_control_core:name='single_turtlebot3_cbf_reference_core.launch'
             if args.two_dynamic_actor_scene:name='single_turtlebot3_cbf_two_dynamic.launch'
+            if args.two_actor_isolation:name='single_turtlebot3_cbf_actor_isolation.launch'
         process=launch(['roslaunch','tb3_distributed_control',name,'gui:=false','open_rviz:='+str(args.open_rviz or args.capture_rviz).lower(),
             'scenario:='+args.scenario,'total_time:='+str(args.duration),'output_dir:='+str(out),'active_experiment:='+str(active).lower(),'local_reference_mode:='+args.local_reference_mode,'spatial_pass:='+args.spatial_pass,'spatial_lateral_extras:='+args.spatial_lateral_extras,'spatial_shift_durations:='+args.spatial_shift_durations,'spatial_predictive_return:='+args.spatial_predictive_return,'spatial_activation_threshold:='+str(args.spatial_activation_threshold),'spatial_activation_preview_seconds:='+str(args.spatial_activation_preview_seconds),'spatial_compiled_rollout:='+args.spatial_compiled_rollout,'spatial_timeout_carry:='+args.spatial_timeout_carry,'spatial_runtime_guard:='+args.spatial_runtime_guard,'spatial_prefix_retention:='+args.spatial_prefix_retention,
             'gazebo_seed:='+('' if args.gazebo_seed is None else str(args.gazebo_seed)),
