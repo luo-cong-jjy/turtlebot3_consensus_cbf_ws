@@ -1,0 +1,93 @@
+{
+  "cases": [
+    {
+      "seed": 6103,
+      "case": "O_double_crossing_6103",
+      "mode": "double",
+      "completed": true,
+      "passed": true,
+      "failure": null,
+      "failed_checks": [],
+      "minimum_proxy_clearance": 0.20346803859126333,
+      "standstill_seconds": 0.0,
+      "minimum_rolling_speed": 0.09628011250118051,
+      "fault_stops": 0,
+      "final_position_error": 0.0024216197163866213,
+      "handoff_times": [
+        16.750999999999998
+      ],
+      "backup_successor_witnesses": 3,
+      "publication_p95_ms": 21.30114403553307
+    },
+    {
+      "seed": 6203,
+      "case": "O_double_crossing_6203",
+      "mode": "double",
+      "completed": true,
+      "passed": true,
+      "failure": null,
+      "failed_checks": [],
+      "minimum_proxy_clearance": 0.19446689790899496,
+      "standstill_seconds": 0.0,
+      "minimum_rolling_speed": 0.10473843252846882,
+      "fault_stops": 0,
+      "final_position_error": 0.060691665061694496,
+      "handoff_times": [
+        16.892999999999997
+      ],
+      "backup_successor_witnesses": 3,
+      "publication_p95_ms": 21.365553024224937
+    },
+    {
+      "seed": 6301,
+      "case": "O_double_crossing_6301",
+      "mode": "double",
+      "completed": true,
+      "passed": true,
+      "failure": null,
+      "failed_checks": [],
+      "minimum_proxy_clearance": 0.19827544395992658,
+      "standstill_seconds": 0.0,
+      "minimum_rolling_speed": 0.10660819844286884,
+      "fault_stops": 0,
+      "final_position_error": 0.03596409692506008,
+      "handoff_times": [
+        16.627
+      ],
+      "backup_successor_witnesses": 5,
+      "publication_p95_ms": 21.36178908403963
+    }
+  ],
+  "scope": "Three fixed double-actor regressions; successor guard plus return-focus handoff.\n\nThree original double-actor cases at seeds 6103/6203/6301, all 40 seconds.\nKeep every outcome. No scene, input, CBF, observer, objective, or side policy tuning.\nThe guard adds a finite extra-step witness, not a recursive safety theorem.\n",
+  "completed": 3,
+  "passed": 3,
+  "source_commit": "92445d36d7afc449ec50e86d521ffd5b7fb3dde8",
+  "date": "2026-12-12",
+  "unit_checks": 422,
+  "audits": {
+    "normal_first_steps": 1203,
+    "uncertified_other_commands": 0,
+    "full_current_candidates": 1192,
+    "first_step_candidates": 11,
+    "worker_inputs": 1200,
+    "backup_successor_witnesses": 11,
+    "focus_handoffs": 3
+  },
+  "evidence": "四脚本对比证据/双障目标切换验证_2026-12-12",
+  "switches": {
+    "successor_backup_guard": true,
+    "spatial_focus_handoff": true
+  },
+  "default_switches": false,
+  "prior_successor_only_result": "isolated 6/6, double 0/3 at db37121; not mixed into this method rate",
+  "qualification": "Single robot, original fixed two-actor scene, three development seeds; not five-robot, hardware, statistical or physical-safety qualification.",
+  "limits": [
+    "Original 4–39 s motion window; startup/shutdown not included in zero-standstill claim",
+    "Circle-proxy sampled/linear-swept clearances are not full continuous physical-safety proofs",
+    "Finite backup successor is not recursive feasibility",
+    "Maximum endpoint error 0.06069 m remains within unchanged 0.25 m threshold; recovery precision/speed still differs",
+    "Trials use same seeds and parameters but not identical sensor streams/scheduling; not sole-cause attribution"
+  ],
+  "next_task": "Prepare five-robot/two-external-actor recording/evaluation and formation feasibility before team regression; original display and formal comparison stay frozen.",
+  "raw_results_uploaded": false
+}

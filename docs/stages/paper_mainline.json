@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "Step 5: fix explicit cleared-target return handoff, then exactly three unchanged double-actor regressions; preserve failed V1 and old formal data",
+  "next_task": "Step 5: prepare five-robot/two-external-actor recorder/evaluator and formation feasibility, then team regression. V2 single-robot double-actor three trials passed; original formal/display data frozen.",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -323,7 +323,7 @@
     "results": "docs/stages/backup_successor_v1_2026-12-12.json"
   },
   "focus_handoff": {
-    "status": "source_frozen_before_trials",
+    "status": "single_robot_development_qualified",
     "default": false,
     "unit_checks": 422,
     "seeds": [
@@ -332,6 +332,16 @@
       6301
     ],
     "scope": "Only cleared returning external focus yields to closer triggered external target; all hard constraints unchanged",
-    "evidence": "四脚本对比证据/双障目标切换验证_2026-12-12"
+    "evidence": "四脚本对比证据/双障目标切换验证_2026-12-12",
+    "source_commit": "92445d36d7afc449ec50e86d521ffd5b7fb3dde8",
+    "runs": 3,
+    "passed": 3,
+    "results": "docs/stages/focus_handoff_2026-12-12.json",
+    "zero_standstill_window": [
+      4,
+      39
+    ],
+    "maximum_endpoint_error": 0.060691665061694496,
+    "qualification": "Not five-robot, hardware, statistical or physical-safety qualification"
   }
 }
