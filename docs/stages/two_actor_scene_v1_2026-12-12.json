@@ -1,0 +1,395 @@
+{
+  "cases": [
+    {
+      "seed": 6103,
+      "case": "O_double_crossing_6103",
+      "completed": true,
+      "passed": false,
+      "failure": null,
+      "checks": {
+        "truth_covers_motion_window": true,
+        "task_endpoint_fresh": true,
+        "no_sustained_standstill": false,
+        "total_standstill_within_measurement_tolerance": false,
+        "no_crawling_time_avoidance": false,
+        "tracking_recovered": false,
+        "no_fault_stop": false,
+        "sampled_proxy_clearance_positive": true,
+        "linear_swept_proxy_clearance_positive": true,
+        "passed_all_actors": true,
+        "spatial_detour_observed": true
+      },
+      "per_actor": {
+        "cbf_dynamic_0": {
+          "passed": true,
+          "checks": {
+            "truth_covers_motion_window": true,
+            "task_endpoint_fresh": true,
+            "sampled_proxy_clearance_positive": true,
+            "linear_swept_proxy_clearance_positive": true,
+            "no_sustained_standstill": false,
+            "total_standstill_within_measurement_tolerance": false,
+            "no_crawling_time_avoidance": false,
+            "passed_actor": true,
+            "spatial_detour_observed": true,
+            "tracking_recovered": false,
+            "no_fault_stop": false
+          },
+          "failed_checks": [
+            "no_sustained_standstill",
+            "total_standstill_within_measurement_tolerance",
+            "no_crawling_time_avoidance",
+            "tracking_recovered",
+            "no_fault_stop"
+          ],
+          "motion_window": [
+            4.0,
+            39.0
+          ],
+          "sampled_proxy_clearance_min": 0.20951010609462128,
+          "linear_swept_proxy_clearance_min": 0.20951010609462128,
+          "total_standstill_seconds": 5.028000000000002,
+          "longest_standstill_seconds": 4.068000000000001,
+          "minimum_rolling_speed": 0.00017718931863530685,
+          "fault_stop_count": 42,
+          "first_forward_pass": {
+            "time": 11.900861579130948,
+            "position": [
+              1.84,
+              0.47349999182623353
+            ],
+            "lateral_offset": 0.47349999182623353
+          },
+          "endpoint_sample_time": 39.984,
+          "final_position_error": 0.7673890632972927,
+          "observed_max_planar_speed": 0.22384131554916423,
+          "single_actor_rule_diagnostic_passed": false,
+          "spatial_detour_required": false,
+          "acceptance_scope": "This actor geometry/passing; stopping and recovery are shared overall requirements"
+        },
+        "cbf_dynamic_1": {
+          "passed": true,
+          "checks": {
+            "truth_covers_motion_window": true,
+            "task_endpoint_fresh": true,
+            "sampled_proxy_clearance_positive": true,
+            "linear_swept_proxy_clearance_positive": true,
+            "no_sustained_standstill": false,
+            "total_standstill_within_measurement_tolerance": false,
+            "no_crawling_time_avoidance": false,
+            "passed_actor": true,
+            "spatial_detour_observed": true,
+            "tracking_recovered": false,
+            "no_fault_stop": false
+          },
+          "failed_checks": [
+            "no_sustained_standstill",
+            "total_standstill_within_measurement_tolerance",
+            "no_crawling_time_avoidance",
+            "tracking_recovered",
+            "no_fault_stop"
+          ],
+          "motion_window": [
+            4.0,
+            39.0
+          ],
+          "sampled_proxy_clearance_min": 0.04782011940852915,
+          "linear_swept_proxy_clearance_min": 0.047816768545250854,
+          "total_standstill_seconds": 5.028000000000002,
+          "longest_standstill_seconds": 4.068000000000001,
+          "minimum_rolling_speed": 0.00017718931863530685,
+          "fault_stop_count": 42,
+          "first_forward_pass": {
+            "time": 25.780202302132043,
+            "position": [
+              3.4201602046339596,
+              0.58542353498139
+            ],
+            "lateral_offset": 0.58542353498139
+          },
+          "endpoint_sample_time": 39.984,
+          "final_position_error": 0.7673890632972927,
+          "observed_max_planar_speed": 0.22384131554916423,
+          "single_actor_rule_diagnostic_passed": false,
+          "spatial_detour_required": false,
+          "acceptance_scope": "This actor geometry/passing; stopping and recovery are shared overall requirements"
+        }
+      },
+      "minimum_rolling_speed": 0.00017718931863530685,
+      "standstill_seconds": 5.028000000000002,
+      "fault_stops": 42,
+      "final_position_error": 0.7673890632972927,
+      "minimum_proxy_clearance": 0.047816768545250854,
+      "publication_p95_ms": 6.227556033991277,
+      "first_fault_time": 19.28,
+      "first_fault_infeasible_in_recorded_model": true
+    },
+    {
+      "seed": 6203,
+      "case": "O_double_crossing_6203",
+      "completed": true,
+      "passed": false,
+      "failure": null,
+      "checks": {
+        "truth_covers_motion_window": true,
+        "task_endpoint_fresh": true,
+        "no_sustained_standstill": false,
+        "total_standstill_within_measurement_tolerance": false,
+        "no_crawling_time_avoidance": false,
+        "tracking_recovered": true,
+        "no_fault_stop": false,
+        "sampled_proxy_clearance_positive": true,
+        "linear_swept_proxy_clearance_positive": true,
+        "passed_all_actors": true,
+        "spatial_detour_observed": true
+      },
+      "per_actor": {
+        "cbf_dynamic_0": {
+          "passed": true,
+          "checks": {
+            "truth_covers_motion_window": true,
+            "task_endpoint_fresh": true,
+            "sampled_proxy_clearance_positive": true,
+            "linear_swept_proxy_clearance_positive": true,
+            "no_sustained_standstill": false,
+            "total_standstill_within_measurement_tolerance": false,
+            "no_crawling_time_avoidance": false,
+            "passed_actor": true,
+            "spatial_detour_observed": true,
+            "tracking_recovered": true,
+            "no_fault_stop": false
+          },
+          "failed_checks": [
+            "no_sustained_standstill",
+            "total_standstill_within_measurement_tolerance",
+            "no_crawling_time_avoidance",
+            "no_fault_stop"
+          ],
+          "motion_window": [
+            4.0,
+            39.0
+          ],
+          "sampled_proxy_clearance_min": 0.2026873365320806,
+          "linear_swept_proxy_clearance_min": 0.2026873365320806,
+          "total_standstill_seconds": 0.8239999999999981,
+          "longest_standstill_seconds": 0.41199999999999903,
+          "minimum_rolling_speed": 0.0345999605763474,
+          "fault_stop_count": 1,
+          "first_forward_pass": {
+            "time": 11.946134120224285,
+            "position": [
+              1.84,
+              0.48592981555894366
+            ],
+            "lateral_offset": 0.48592981555894366
+          },
+          "endpoint_sample_time": 39.991,
+          "final_position_error": 0.0026416032501149246,
+          "observed_max_planar_speed": 0.2219244602880162,
+          "single_actor_rule_diagnostic_passed": false,
+          "spatial_detour_required": false,
+          "acceptance_scope": "This actor geometry/passing; stopping and recovery are shared overall requirements"
+        },
+        "cbf_dynamic_1": {
+          "passed": true,
+          "checks": {
+            "truth_covers_motion_window": true,
+            "task_endpoint_fresh": true,
+            "sampled_proxy_clearance_positive": true,
+            "linear_swept_proxy_clearance_positive": true,
+            "no_sustained_standstill": false,
+            "total_standstill_within_measurement_tolerance": false,
+            "no_crawling_time_avoidance": false,
+            "passed_actor": true,
+            "spatial_detour_observed": false,
+            "tracking_recovered": true,
+            "no_fault_stop": false
+          },
+          "failed_checks": [
+            "no_sustained_standstill",
+            "total_standstill_within_measurement_tolerance",
+            "no_crawling_time_avoidance",
+            "spatial_detour_observed",
+            "no_fault_stop"
+          ],
+          "motion_window": [
+            4.0,
+            39.0
+          ],
+          "sampled_proxy_clearance_min": 0.17376801263202823,
+          "linear_swept_proxy_clearance_min": 0.17376801263202823,
+          "total_standstill_seconds": 0.8239999999999981,
+          "longest_standstill_seconds": 0.41199999999999903,
+          "minimum_rolling_speed": 0.0345999605763474,
+          "fault_stop_count": 1,
+          "first_forward_pass": {
+            "time": 33.68061936552431,
+            "position": [
+              4.0534138578716785,
+              -0.0027165980924937594
+            ],
+            "lateral_offset": 0.0027165980924937594
+          },
+          "endpoint_sample_time": 39.991,
+          "final_position_error": 0.0026416032501149246,
+          "observed_max_planar_speed": 0.2219244602880162,
+          "single_actor_rule_diagnostic_passed": false,
+          "spatial_detour_required": false,
+          "acceptance_scope": "This actor geometry/passing; stopping and recovery are shared overall requirements"
+        }
+      },
+      "minimum_rolling_speed": 0.0345999605763474,
+      "standstill_seconds": 0.8239999999999981,
+      "fault_stops": 1,
+      "final_position_error": 0.0026416032501149246,
+      "minimum_proxy_clearance": 0.17376801263202823,
+      "publication_p95_ms": 20.359297981485724,
+      "first_fault_time": 18.815999999999995,
+      "first_fault_infeasible_in_recorded_model": true
+    },
+    {
+      "seed": 6301,
+      "case": "O_double_crossing_6301",
+      "completed": true,
+      "passed": false,
+      "failure": null,
+      "checks": {
+        "truth_covers_motion_window": true,
+        "task_endpoint_fresh": true,
+        "no_sustained_standstill": true,
+        "total_standstill_within_measurement_tolerance": false,
+        "no_crawling_time_avoidance": false,
+        "tracking_recovered": true,
+        "no_fault_stop": false,
+        "sampled_proxy_clearance_positive": true,
+        "linear_swept_proxy_clearance_positive": true,
+        "passed_all_actors": true,
+        "spatial_detour_observed": true
+      },
+      "per_actor": {
+        "cbf_dynamic_0": {
+          "passed": true,
+          "checks": {
+            "truth_covers_motion_window": true,
+            "task_endpoint_fresh": true,
+            "sampled_proxy_clearance_positive": true,
+            "linear_swept_proxy_clearance_positive": true,
+            "no_sustained_standstill": true,
+            "total_standstill_within_measurement_tolerance": false,
+            "no_crawling_time_avoidance": false,
+            "passed_actor": true,
+            "spatial_detour_observed": true,
+            "tracking_recovered": true,
+            "no_fault_stop": false
+          },
+          "failed_checks": [
+            "total_standstill_within_measurement_tolerance",
+            "no_crawling_time_avoidance",
+            "no_fault_stop"
+          ],
+          "motion_window": [
+            4.0,
+            39.0
+          ],
+          "sampled_proxy_clearance_min": 0.19317940151309648,
+          "linear_swept_proxy_clearance_min": 0.19317940151309648,
+          "total_standstill_seconds": 0.365000000000002,
+          "longest_standstill_seconds": 0.22800000000000153,
+          "minimum_rolling_speed": 0.032797467588555396,
+          "fault_stop_count": 1,
+          "first_forward_pass": {
+            "time": 12.008083040343534,
+            "position": [
+              1.84,
+              0.4515959224174734
+            ],
+            "lateral_offset": 0.4515959224174734
+          },
+          "endpoint_sample_time": 39.982000000000006,
+          "final_position_error": 0.0020457237563495444,
+          "observed_max_planar_speed": 0.22100276838302957,
+          "single_actor_rule_diagnostic_passed": false,
+          "spatial_detour_required": false,
+          "acceptance_scope": "This actor geometry/passing; stopping and recovery are shared overall requirements"
+        },
+        "cbf_dynamic_1": {
+          "passed": true,
+          "checks": {
+            "truth_covers_motion_window": true,
+            "task_endpoint_fresh": true,
+            "sampled_proxy_clearance_positive": true,
+            "linear_swept_proxy_clearance_positive": true,
+            "no_sustained_standstill": true,
+            "total_standstill_within_measurement_tolerance": false,
+            "no_crawling_time_avoidance": false,
+            "passed_actor": true,
+            "spatial_detour_observed": true,
+            "tracking_recovered": true,
+            "no_fault_stop": false
+          },
+          "failed_checks": [
+            "total_standstill_within_measurement_tolerance",
+            "no_crawling_time_avoidance",
+            "no_fault_stop"
+          ],
+          "motion_window": [
+            4.0,
+            39.0
+          ],
+          "sampled_proxy_clearance_min": 0.1772865462131898,
+          "linear_swept_proxy_clearance_min": 0.17727907308148444,
+          "total_standstill_seconds": 0.365000000000002,
+          "longest_standstill_seconds": 0.22800000000000153,
+          "minimum_rolling_speed": 0.032797467588555396,
+          "fault_stop_count": 1,
+          "first_forward_pass": {
+            "time": 26.020008767149726,
+            "position": [
+              3.4389364145347585,
+              0.6038938163665081
+            ],
+            "lateral_offset": 0.6038938163665081
+          },
+          "endpoint_sample_time": 39.982000000000006,
+          "final_position_error": 0.0020457237563495444,
+          "observed_max_planar_speed": 0.22100276838302957,
+          "single_actor_rule_diagnostic_passed": false,
+          "spatial_detour_required": false,
+          "acceptance_scope": "This actor geometry/passing; stopping and recovery are shared overall requirements"
+        }
+      },
+      "minimum_rolling_speed": 0.032797467588555396,
+      "standstill_seconds": 0.365000000000002,
+      "fault_stops": 1,
+      "final_position_error": 0.0020457237563495444,
+      "minimum_proxy_clearance": 0.17727907308148444,
+      "publication_p95_ms": 20.37764701526612,
+      "first_fault_time": 18.652,
+      "first_fault_infeasible_in_recorded_model": true
+    }
+  ],
+  "scope": "Three preregistered single-robot two-actor trials with unchanged control.\n\nScene/protocol are qualified offline before trials. Offline witness and truth\nnever enter control. All outcomes stay, no scene/parameter tuning between runs.\n",
+  "limits": [
+    "Three development trials, not a new formal method ranking",
+    "Fixed offline witness is not an actual estimated-envelope or sensor uncertainty guarantee",
+    "Clearance/passing covers both actors, shared continuous-motion thresholds unchanged"
+  ],
+  "source_commit": "bdfed9fbde0dcc8ba204d6ac42d973038944d992",
+  "protocol": "single_two_actor_v1_2026_12_12",
+  "completed": 3,
+  "passed": 0,
+  "positive_proxy_and_actor_passing": 3,
+  "endpoint_recovered": 2,
+  "unit_checks": 408,
+  "audits": {
+    "normal_first_steps": 1159,
+    "full_current_candidates": 1098,
+    "first_step_candidates": 61,
+    "worker_inputs": 1200,
+    "uncertified_other_commands": 44
+  },
+  "diagnosis": "All three first-fault records have a negative analytic first-step maximum for tracked_3 under original physical/increment bounds; nearest truth center is actor 1. Not a physical/global certificate. Deadline and infeasible worker statuses both observed. Per-obstacle maxima without increment positive do not prove joint or horizon feasibility; increment bounds remain enabled.",
+  "decision": "Keep this failed development qualification. Do not promote to five robots or tune scene/thresholds. Next bounded task is multi-obstacle guidance/return feasibility before the second encounter, on a protected child branch. Frozen single-obstacle formal evidence and display remain unchanged.",
+  "evidence": "四脚本对比证据/直线双动态障碍验证_2026-12-12",
+  "raw_uploaded": false
+}

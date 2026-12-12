@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "Step 5 first item: fixed two-dynamic-actor straight-line scene, recorder/evaluator complete; three O-only development trials pending",
+  "next_task": "Step 5: repair multi-obstacle guidance/return feasibility before second encounter, without moving the fixed actors or relaxing limits; three development trials failed continuous-motion qualification",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -218,7 +218,7 @@
     "evidence": "四脚本对比证据/三组正式对比_v1"
   },
   "two_actor_scene": {
-    "status": "qualified_offline_trials_pending",
+    "status": "development_completed_not_qualified",
     "date": "2026-12-12",
     "scenario": "active_double_crossing_v1",
     "protocol": "single_two_actor_v1_2026_12_12",
@@ -260,6 +260,13 @@
     "spatial_detour": "any actor",
     "evidence": "四脚本对比证据/直线双动态障碍验证_2026-12-12",
     "unit_checks": 408,
-    "limits": "Offline bounded witness is not an actual sensor/envelope closed-loop guarantee; original formal data and display remain frozen."
+    "limits": "Offline bounded witness is not an actual sensor/envelope closed-loop guarantee; original formal data and display remain frozen.",
+    "source_commit": "bdfed9fbde0dcc8ba204d6ac42d973038944d992",
+    "runs": 3,
+    "passed": 0,
+    "positive_proxy_and_actor_passing": 3,
+    "endpoint_recovered": 2,
+    "diagnostic": "All three first faults: original recorded circular first-step control rectangle infeasible for second actor",
+    "results": "docs/stages/two_actor_scene_v1_2026-12-12.json"
   }
 }
