@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "Step 5: replay two-side candidates and forecast/input feasibility for failed first isolated route, then minimal protected repair and fixed regression; do not attribute all failures solely to second encounter",
+  "next_task": "Step 5: run nine fixed single/double-actor regressions with default-off successor-backup guard; no side-score, scene, or constraint tuning",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -296,5 +296,25 @@
     "results": "docs/stages/actor_isolation_2026-12-12.json",
     "safety_limit": "Failed first route has circle-proxy overlap; no physical safety guarantee",
     "next": "Candidate-side / forecast-update / future input feasibility replay before control changes"
+  },
+  "successor_backup_guard": {
+    "status": "source_frozen_before_trials",
+    "date": "2026-12-12",
+    "default": false,
+    "first_step_only_path": true,
+    "witness_nodes": [
+      1,
+      2
+    ],
+    "successor_grid": [
+      5,
+      5
+    ],
+    "physical_and_increment_bounds_unchanged": true,
+    "nlp_model_cost_constraints_unchanged": true,
+    "runs_planned": 9,
+    "unit_checks": 418,
+    "evidence": "四脚本对比证据/预测选侧修复_2026-12-12",
+    "limits": "Finite extra-step witness is not recursive feasibility or physical safety; no second command is committed."
   }
 }

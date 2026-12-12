@@ -379,6 +379,33 @@ def first_step_mask(state, commands, obstacles, bounds, previous, config,batch=N
     return valid,positions,angle
 
 
+def successor_control_witness(next_state,command,obstacles,bounds,config,hint=None):
+    """Finite witness for ONE further original-model step, not recursive safety.
+
+    Used only by an explicitly enabled backup guard. The original forecast at
+    nodes 1/2, physical bounds, increments, gamma and tolerance are unchanged.
+    Failure to find one is abstention, not a proof that every control fails.
+    """
+    if config['horizon']<2:return None
+    command=np.asarray(command,float)
+    lower=np.array([bounds[0],-config['omega_max']],float)
+    upper=np.array([bounds[1],config['omega_max']],float)
+    if config['delta_limit']:
+        delta=np.array([config['delta_v'],config['delta_w']])
+        lower=np.maximum(lower,command-delta);upper=np.minimum(upper,command+delta)
+    if not np.isfinite([lower,upper]).all() or np.any(lower>upper):return None
+    v,w=np.meshgrid(np.linspace(lower[0],upper[0],5),np.linspace(lower[1],upper[1],5))
+    choices=np.vstack((np.clip(command,lower,upper),np.column_stack((v.ravel(),w.ravel()))))
+    if hint is not None:choices=np.vstack((np.asarray(hint,float),choices))
+    batch=obstacle_batch(obstacles,3,config['gamma'])
+    valid,positions,angles=first_step_mask(np.asarray(next_state),choices,obstacles,bounds,command,config,batch,1)
+    if not valid.any():return None
+    scale=np.maximum(upper-lower,1e-9)
+    index=int(np.argmin(np.where(valid,np.sum(((choices-command)/scale)**2,axis=1),np.inf)))
+    return dict(control=choices[index].tolist(),state=np.r_[positions[index],angles[index]].tolist(),
+        forecast_stage=1,original_step_count=2,scope='Finite recorded-model successor witness only; not recursive feasibility or physical safety')
+
+
 def adapt_negative_recovery(state,obstacles,bounds,previous,config):
     """Construct a grid witness for a slower recovery ONLY when h0<0.
 
@@ -2614,6 +2641,12 @@ class CachedMPCProblem:
                 return False
         else:
             candidate.update(min_slack=float('nan'), min_h=float('nan'))
+        if one_step and cfg.get('successor_backup_guard',False):
+            candidate.pop('successor_witness',None)
+            witness=successor_control_witness(states[1],controls[0],obstacles,bounds,cfg,
+                controls[1] if len(controls)>1 else None)
+            if witness is None:return False
+            candidate['successor_witness']=witness
         return True
 
 
@@ -2877,6 +2910,9 @@ class MPCSolverManager:
         if cfg.get('current_intent_repair',False):record['current_intent_repair']=repair
         if cfg.get('current_worker_projection',False):record['current_worker_projection']=projection
         if cfg.get('intent_aware_screen',False):record['intent_aware_screen']=screen_intent
+        if cfg.get('successor_backup_guard',False):
+            record['successor_guard']=dict(enabled=True,applied=bool(candidate is not None and candidate.get('validated_steps')==1),
+                witness=None if candidate is None else candidate.get('successor_witness'))
         if cfg.get('log_mpc_inputs',False):record['input_snapshot']=solver_input_snapshot(state,goals,obstacles,bounds,previous,cfg,guidance)
         if cfg.get('log_mpc_inputs',False) and candidate is not None:
             record['current_candidate']={k:np.asarray(candidate[k]).tolist() for k in ('states','controls','plan_controls')}
@@ -2914,7 +2950,8 @@ class MPCSolverManager:
             u=np.tile(command,(n,1))
             return dict(controls=u,states=rollout(state,u,dt),plan_controls=plan.copy(),cost=float(scores[index]),
                 status='validated_one_step',seed='prepared_control',converged=False,
-                validated_steps=1,min_slack=short['min_slack'],min_h=short['min_h']),len(choices),int(valid.sum())
+                validated_steps=1,min_slack=short['min_slack'],min_h=short['min_h'],
+                **({'successor_witness':short['successor_witness']} if 'successor_witness' in short else {})),len(choices),int(valid.sum())
         if cfg.get('infeasible_escape',False) and not valid.any() and obstacles and time.perf_counter()<deadline:
             # This is explicitly NOT a feasible DCBF solution. Keep input bounds,
             # protect currently safe barriers that zero can keep safe, and require an
@@ -3118,7 +3155,8 @@ class MPCSolverManager:
                 u=np.tile(command,(n,1))
                 best=dict(controls=u,states=rollout(state,u,dt),plan_controls=plan.copy(),cost=float(scores[index]),
                     status='validated_one_step',seed='screened_control',converged=False,
-                    validated_steps=1,min_slack=short['min_slack'],min_h=short['min_h'])
+                    validated_steps=1,min_slack=short['min_slack'],min_h=short['min_h'],
+                    **({'successor_witness':short['successor_witness']} if 'successor_witness' in short else {}))
                 break
         fallback_ms=1000*(time.perf_counter()-fallback_begin)
         result_status=('no_validated_control' if best is None else 'best_effort_escape' if best.get('status')=='best_effort_escape' else
@@ -3138,6 +3176,9 @@ class MPCSolverManager:
             guide_obstacle=memory.get('guide_index'),errors=errors,attempt_trace=trace,
             fallback_ms=fallback_ms,fallback_checked=checked,fallback_screen_valid=screen_valid,dual_warm=dual is not None,
             budget_expired=time.perf_counter()>deadline,pending_turns=list(pending))
+        if cfg.get('successor_backup_guard',False):
+            record['successor_guard']=dict(enabled=True,applied=bool(best is not None and best.get('validated_steps')==1),
+                witness=None if best is None else best.get('successor_witness'))
         if execution_backup:
             record.update(execution_backup=True,backup_prepare_ms=prepare_ms,
                 preview_ms=preview_ms,preview_budget_hit=preview_budget_hit,
