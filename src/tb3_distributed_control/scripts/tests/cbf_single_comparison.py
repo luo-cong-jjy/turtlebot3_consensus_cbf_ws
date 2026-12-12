@@ -20,8 +20,11 @@ def configure(args):
     runtime=getattr(args,'single_comparison_runtime','sync')
     if runtime not in ('sync','worker') or runtime=='worker' and method=='current_position':
         raise ValueError('Compensated worker comparison requires CV DCBF/spatial')
-    if args.robots != 1 or args.duration != 40 or args.scenario not in (
-            'active_head_on', 'active_oblique_crossing'):
+    multi=getattr(args,'two_dynamic_actor_scene',False)
+    scenes=('active_double_crossing_v1',) if multi else ('active_head_on','active_oblique_crossing')
+    if multi and (method!='cv_spatial' or runtime!='worker' or horizon!=10):
+        raise ValueError('Initial two-actor qualification is restricted to the unchanged complete CV N10 worker method')
+    if args.robots != 1 or args.duration != 40 or args.scenario not in scenes:
         raise ValueError('Comparison requires one robot, 40 s, head-on or oblique crossing')
     if any((args.nominal_mainline_profile, args.actuation_delta_profile,
             args.local_mpc_worker, args.five_motion_profile, args.two_motion_profile,
@@ -69,7 +72,8 @@ def check_metadata(meta, args):
     mismatches = {key: dict(expected=value, actual=meta.get(key))
                   for key, value in expected.items() if meta.get(key) != value}
     protocol = meta.get('active_protocol', {})
-    for key, value in dict(version=PROTOCOL_VERSION, reference_start=[.4, 0.],
+    version='single_two_actor_v1_2026_12_12' if getattr(args,'two_dynamic_actor_scene',False) else PROTOCOL_VERSION
+    for key, value in dict(version=version, reference_start=[.4, 0.],
                            reference_velocity=[.12, 0.], body_radius=.13).items():
         if protocol.get(key) != value:
             mismatches['protocol.' + key] = dict(expected=value, actual=protocol.get(key))

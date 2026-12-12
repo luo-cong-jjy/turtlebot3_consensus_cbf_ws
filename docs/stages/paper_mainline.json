@@ -87,18 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": {
-    "id": "straight_two_dynamic_actor_scene_and_evaluation",
-    "status": "ready_to_design",
-    "scope": "Design two-actor straight-line encounters and extend recording/evaluation to all actors before controlled experiments; do not bypass curve guards",
-    "completion": [
-      "Nominal encounter times and speeds/radii specified before controller results",
-      "Multi-actor truth and per-actor/overall clearance and progress metrics",
-      "Offline geometry/limited-input feasibility check of candidate scene",
-      "Small single-robot validation before five-robot or curve expansion"
-    ],
-    "known_limit": "One O head-on run had 0.365s longest standstill; retain and disclose it, no retrospective threshold tuning"
-  },
+  "next_task": "Step 5 first item: fixed two-dynamic-actor straight-line scene, recorder/evaluator complete; three O-only development trials pending",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -227,5 +216,50 @@
     "own_endpoint_recovery": "10/10",
     "results": "docs/stages/three_group_formal_v1_2026-12-12.json",
     "evidence": "四脚本对比证据/三组正式对比_v1"
+  },
+  "two_actor_scene": {
+    "status": "qualified_offline_trials_pending",
+    "date": "2026-12-12",
+    "scenario": "active_double_crossing_v1",
+    "protocol": "single_two_actor_v1_2026_12_12",
+    "seeds": [
+      6103,
+      6203,
+      6301
+    ],
+    "actors": [
+      {
+        "name": "cbf_dynamic_0",
+        "start": [
+          1.84,
+          0.72
+        ],
+        "velocity": [
+          0,
+          -0.06
+        ],
+        "radius": 0.12,
+        "nominal_encounter": 12
+      },
+      {
+        "name": "cbf_dynamic_1",
+        "start": [
+          1.36,
+          -1.44
+        ],
+        "velocity": [
+          0.08,
+          0.06
+        ],
+        "radius": 0.12,
+        "nominal_encounter": 24
+      }
+    ],
+    "unchanged_control": true,
+    "all_actors_clear_and_pass": true,
+    "spatial_detour": "any actor",
+    "evidence": "四脚本对比证据/直线双动态障碍验证_2026-12-12",
+    "unit_checks": 408,
+    "limits": "Offline bounded witness is not an actual sensor/envelope closed-loop guarantee; original formal data and display remain frozen."
   }
 }
