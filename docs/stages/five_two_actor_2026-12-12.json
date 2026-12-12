@@ -1,0 +1,274 @@
+{
+  "cases": [
+    {
+      "seed": 6103,
+      "case": "five_double_6103",
+      "completed": true,
+      "passed": false,
+      "failure": null,
+      "failed_checks": [
+        "all_robot_motion_accepted",
+        "relative_formation_recovered"
+      ],
+      "robots": {
+        "tb3_0": {
+          "accepted": false,
+          "failed_checks": [
+            "tracking_recovered"
+          ],
+          "standstill_seconds": 0.0,
+          "fault_stops": 0,
+          "minimum_rolling_speed": 0.10913054816290524,
+          "endpoint_error": 0.3809020457893647
+        },
+        "tb3_1": {
+          "accepted": false,
+          "failed_checks": [
+            "tracking_recovered"
+          ],
+          "standstill_seconds": 0.0,
+          "fault_stops": 0,
+          "minimum_rolling_speed": 0.07678942088987295,
+          "endpoint_error": 1.0298991345077573
+        },
+        "tb3_2": {
+          "accepted": false,
+          "failed_checks": [
+            "no_sustained_standstill",
+            "no_crawling_time_avoidance",
+            "tracking_recovered"
+          ],
+          "standstill_seconds": 0.27899999999999636,
+          "fault_stops": 0,
+          "minimum_rolling_speed": 0.032811038050859054,
+          "endpoint_error": 1.1697326093763272
+        },
+        "tb3_3": {
+          "accepted": true,
+          "failed_checks": [],
+          "standstill_seconds": 0.0,
+          "fault_stops": 0,
+          "minimum_rolling_speed": 0.08489063135659913,
+          "endpoint_error": 0.2400366215234978
+        },
+        "tb3_4": {
+          "accepted": true,
+          "failed_checks": [],
+          "standstill_seconds": 0.0,
+          "fault_stops": 0,
+          "minimum_rolling_speed": 0.08964326519628152,
+          "endpoint_error": 0.2369459521253641
+        }
+      },
+      "minimum_actor_proxy_clearance": 0.1806187432863341,
+      "minimum_peer_proxy_clearance": 0.17583405352021564,
+      "final_pair_error": 1.3833077134284535,
+      "all_external_geometry_and_required_passes": true,
+      "all_peer_proxy_clearance_positive": true,
+      "fault_stops": 0,
+      "publication_p95_ms": {
+        "0": 13.869180384790525,
+        "1": 8.155944134341553,
+        "2": 7.820356829324736,
+        "3": 8.331286389147863,
+        "4": 7.998263096669688
+      },
+      "handoff_counts": {
+        "tb3_0": 1,
+        "tb3_1": 1,
+        "tb3_2": 0,
+        "tb3_3": 0,
+        "tb3_4": 1
+      }
+    },
+    {
+      "seed": 6203,
+      "case": "five_double_6203",
+      "completed": true,
+      "passed": false,
+      "failure": null,
+      "failed_checks": [
+        "all_robot_motion_accepted",
+        "relative_formation_recovered"
+      ],
+      "robots": {
+        "tb3_0": {
+          "accepted": false,
+          "failed_checks": [
+            "tracking_recovered"
+          ],
+          "standstill_seconds": 0.0,
+          "fault_stops": 0,
+          "minimum_rolling_speed": 0.1037612001338688,
+          "endpoint_error": 0.3732920333760751
+        },
+        "tb3_1": {
+          "accepted": false,
+          "failed_checks": [
+            "tracking_recovered"
+          ],
+          "standstill_seconds": 0.0,
+          "fault_stops": 0,
+          "minimum_rolling_speed": 0.08129952489674785,
+          "endpoint_error": 0.40746367578023784
+        },
+        "tb3_2": {
+          "accepted": false,
+          "failed_checks": [
+            "no_crawling_time_avoidance",
+            "tracking_recovered"
+          ],
+          "standstill_seconds": 0.0,
+          "fault_stops": 0,
+          "minimum_rolling_speed": 0.07100956792789503,
+          "endpoint_error": 1.23452155579644
+        },
+        "tb3_3": {
+          "accepted": true,
+          "failed_checks": [],
+          "standstill_seconds": 0.0,
+          "fault_stops": 0,
+          "minimum_rolling_speed": 0.10746334072100394,
+          "endpoint_error": 0.006149019138234757
+        },
+        "tb3_4": {
+          "accepted": true,
+          "failed_checks": [],
+          "standstill_seconds": 0.0,
+          "fault_stops": 0,
+          "minimum_rolling_speed": 0.0955268686051709,
+          "endpoint_error": 0.003956407791420462
+        }
+      },
+      "minimum_actor_proxy_clearance": 0.1995338954199587,
+      "minimum_peer_proxy_clearance": 0.10412340241736256,
+      "final_pair_error": 1.2353173704350362,
+      "all_external_geometry_and_required_passes": true,
+      "all_peer_proxy_clearance_positive": true,
+      "fault_stops": 0,
+      "publication_p95_ms": {
+        "0": 17.329690977931023,
+        "1": 9.924342972226441,
+        "2": 9.148493059910834,
+        "3": 10.558818932622671,
+        "4": 9.577427990734577
+      },
+      "handoff_counts": {
+        "tb3_0": 1,
+        "tb3_1": 1,
+        "tb3_2": 0,
+        "tb3_3": 0,
+        "tb3_4": 1
+      }
+    },
+    {
+      "seed": 6301,
+      "case": "five_double_6301",
+      "completed": true,
+      "passed": false,
+      "failure": null,
+      "failed_checks": [
+        "all_robot_motion_accepted",
+        "relative_formation_recovered"
+      ],
+      "robots": {
+        "tb3_0": {
+          "accepted": false,
+          "failed_checks": [
+            "tracking_recovered"
+          ],
+          "standstill_seconds": 0.0,
+          "fault_stops": 0,
+          "minimum_rolling_speed": 0.10921666846040412,
+          "endpoint_error": 0.4250971756209908
+        },
+        "tb3_1": {
+          "accepted": false,
+          "failed_checks": [
+            "no_crawling_time_avoidance",
+            "tracking_recovered"
+          ],
+          "standstill_seconds": 0.0,
+          "fault_stops": 0,
+          "minimum_rolling_speed": 0.06295706127234002,
+          "endpoint_error": 1.0652865332837211
+        },
+        "tb3_2": {
+          "accepted": false,
+          "failed_checks": [
+            "no_crawling_time_avoidance",
+            "tracking_recovered"
+          ],
+          "standstill_seconds": 0.054999999999999716,
+          "fault_stops": 0,
+          "minimum_rolling_speed": 0.0449934245031578,
+          "endpoint_error": 0.9896850262627516
+        },
+        "tb3_3": {
+          "accepted": true,
+          "failed_checks": [],
+          "standstill_seconds": 0.0,
+          "fault_stops": 0,
+          "minimum_rolling_speed": 0.09708053323176591,
+          "endpoint_error": 0.0032634379716800317
+        },
+        "tb3_4": {
+          "accepted": true,
+          "failed_checks": [],
+          "standstill_seconds": 0.0,
+          "fault_stops": 0,
+          "minimum_rolling_speed": 0.0801031912639063,
+          "endpoint_error": 0.004314548664360739
+        }
+      },
+      "minimum_actor_proxy_clearance": 0.19081124285431644,
+      "minimum_peer_proxy_clearance": 0.17528656712163726,
+      "final_pair_error": 1.0657406936875076,
+      "all_external_geometry_and_required_passes": true,
+      "all_peer_proxy_clearance_positive": true,
+      "fault_stops": 0,
+      "publication_p95_ms": {
+        "0": 14.530462981201707,
+        "1": 10.708682879339904,
+        "2": 11.201799189439042,
+        "3": 10.221067920792848,
+        "4": 10.243412881391123
+      },
+      "handoff_counts": {
+        "tb3_0": 1,
+        "tb3_1": 0,
+        "tb3_2": 1,
+        "tb3_3": 0,
+        "tb3_4": 1
+      }
+    }
+  ],
+  "completed": 3,
+  "passed": 0,
+  "scope": "Three frozen five-robot/two-actor development regressions; no between-run tuning.",
+  "limits": "Three development seeds, not statistical/physical/hardware safety; proxy clearances and original motion thresholds only",
+  "source_commit": "6333138d6c9f4a66f2831c56761469197b0831dc",
+  "date": "2026-12-12",
+  "unit_checks": 432,
+  "audits": {
+    "normal_first_steps": 6025,
+    "uncertified_other_commands": 0,
+    "full_current_candidates": 5981,
+    "first_step_candidates": 44,
+    "worker_inputs": 6010,
+    "successor_witnesses": 44,
+    "focus_handoffs": 9
+  },
+  "valid_runs": 3,
+  "startup_failures_retained": 1,
+  "external_geometry_and_required_passes": 3,
+  "peer_proxy_clearance_positive": 3,
+  "fault_stops": 0,
+  "evidence": "\u56db\u811a\u672c\u5bf9\u6bd4\u8bc1\u636e/\u4e94\u673a\u53cc\u969c\u9a8c\u8bc1_2026-12-12_v2",
+  "startup_failure_evidence": "\u56db\u811a\u672c\u5bf9\u6bd4\u8bc1\u636e/\u4e94\u673a\u53cc\u969c\u51c6\u5907_2026-12-12/five_double_6103",
+  "controller_and_mpc_code_unchanged_from": "4ea38ee",
+  "qualified_for_display": false,
+  "raw_results_uploaded": false,
+  "interpretation": "Three complete runs passed all declared robot/actor geometry/passing and peer proxy-clearance checks with zero fault-stop commands. All failed final relative formation recovery; upper robots retained large nominal tracking errors and some low-speed episodes. Not a claim of physical safety or of a pure computation bottleneck.",
+  "next_task": "Read-only diagnose upper-robot support/active-reference/return chain on these same inputs, then minimal protected recovery repair; no third actor or curve expansion yet."
+}

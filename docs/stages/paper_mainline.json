@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "Step 5: three fixed five-robot/two-actor regressions after offline formation witness and evaluator qualification",
+  "next_task": "Step 5: offline upper-robot support/active-reference/return-chain diagnosis on retained five-robot/two-actor runs; then minimal recovery repair. Do not add actors, move scene, or relax acceptance.",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -345,7 +345,7 @@
     "qualification": "Not five-robot, hardware, statistical or physical-safety qualification"
   },
   "five_two_actor": {
-    "status": "startup_wiring_corrected_trials_pending",
+    "status": "completed_development_not_qualified",
     "date": "2026-12-12",
     "unit_checks": 432,
     "scene": "active_five_double_crossing_v1",
@@ -371,7 +371,15 @@
     },
     "offline_witness_qualified": true,
     "evidence": "四脚本对比证据/五机双障验证_2026-12-12_v2",
-    "limits": "Offline rigid witness is not a minimum-width plan or actual sensor/controller guarantee. No five-robot outcome yet.",
-    "startup_failure_retained": "四脚本对比证据/五机双障准备_2026-12-12/five_double_6103"
+    "limits": "All three failed formation recovery and some motion criteria. Numerical proxy clearance is not physical safety or full task success.",
+    "startup_failure_retained": "四脚本对比证据/五机双障准备_2026-12-12/five_double_6103",
+    "source_commit": "6333138d6c9f4a66f2831c56761469197b0831dc",
+    "runs": 3,
+    "passed": 0,
+    "external_geometry_and_required_passes": "3/3",
+    "peer_proxy_clearance_positive": "3/3",
+    "fault_stops": 0,
+    "results": "docs/stages/five_two_actor_2026-12-12.json",
+    "qualified_for_display": false
   }
 }
