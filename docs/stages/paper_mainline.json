@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "Step 5: prepare five-robot/two-external-actor recorder/evaluator and formation feasibility, then team regression. V2 single-robot double-actor three trials passed; original formal/display data frozen.",
+  "next_task": "Step 5: three fixed five-robot/two-actor regressions after offline formation witness and evaluator qualification",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -343,5 +343,34 @@
     ],
     "maximum_endpoint_error": 0.060691665061694496,
     "qualification": "Not five-robot, hardware, statistical or physical-safety qualification"
+  },
+  "five_two_actor": {
+    "status": "source_frozen_before_trials",
+    "date": "2026-12-12",
+    "unit_checks": 431,
+    "scene": "active_five_double_crossing_v1",
+    "protocol": "five_robot_two_actor_v1_2026_12_12",
+    "seeds": [
+      6103,
+      6203,
+      6301
+    ],
+    "formation_radius": 0.4,
+    "leader_speed": 0.12,
+    "controller_changed": false,
+    "actor_roles_zero_based": {
+      "cbf_dynamic_0": [
+        0,
+        3,
+        4
+      ],
+      "cbf_dynamic_1": [
+        0,
+        1
+      ]
+    },
+    "offline_witness_qualified": true,
+    "evidence": "四脚本对比证据/五机双障准备_2026-12-12",
+    "limits": "Offline rigid witness is not a minimum-width plan or actual sensor/controller guarantee. No five-robot outcome yet."
   }
 }

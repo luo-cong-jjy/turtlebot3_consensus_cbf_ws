@@ -9,9 +9,9 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'纯仿真代码'))
 from mpc_dcbf_cached_solver import make_validation_problem,rollout
 
 
-def audit(directory):
+def audit(directory,robot='tb3_0'):
     checked=0;errors=[]
-    with (directory/'tb3_0_solver_trace.jsonl').open() as f:
+    with (directory/(robot+'_solver_trace.jsonl')).open() as f:
         for line in f:
             e=json.loads(line);m=e['manager'];s=m['input_snapshot']
             if not s['config'].get('successor_backup_guard'):errors.append([e['cycle_id'],'guard not enabled']);continue

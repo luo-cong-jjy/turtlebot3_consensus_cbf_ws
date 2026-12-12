@@ -1,0 +1,18 @@
+# Exact original two-actor trajectories, now with five robots and leader start (0,0).
+active_five_double_crossing_v1:
+- name: cbf_dynamic_0
+  start:
+  - 1.84
+  - 0.72
+  velocity:
+  - 0.0
+  - -0.06
+  radius: 0.12
+- name: cbf_dynamic_1
+  start:
+  - 1.36
+  - -1.44
+  velocity:
+  - 0.08
+  - 0.06
+  radius: 0.12

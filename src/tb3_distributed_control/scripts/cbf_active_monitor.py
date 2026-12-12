@@ -15,6 +15,7 @@ from evaluate_cbf_active_motion import evaluate_run
 from evaluate_cbf_team_motion import evaluate_team_run
 from evaluate_cbf_five_motion import evaluate_five_run
 from evaluate_cbf_multi_actor_motion import evaluate_run as evaluate_multi_run
+from evaluate_cbf_five_multi_actor import evaluate_run as evaluate_five_multi_run
 
 
 class Monitor:
@@ -26,8 +27,9 @@ class Monitor:
             raise ValueError('Active monitor requires single or explicit two/five-robot experiment')
         scenario=rospy.get_param('/cbf/dynamic_scenario');specs=rospy.get_param('/cbf/scenarios/'+scenario)
         self.multi_actor=bool(rospy.get_param('/cbf/active_protocol/multi_actor',False))
-        if len(specs)!=1 and not (self.multi_actor and len(specs)==2 and len(self.names)==1):
-            raise ValueError('Active monitor requires one actor or an explicit single-robot two-actor protocol')
+        self.five_multi_actor=bool(rospy.get_param('/cbf/active_protocol/five_multi_actor',False))
+        if len(specs)!=1 and not (self.multi_actor and len(specs)==2 and (len(self.names)==1 or len(self.names)==5 and self.five_multi_actor)):
+            raise ValueError('Active monitor requires one actor or explicit single/five-robot two-actor protocol')
         self.actor=specs[0]['name'];self.actors=[s['name'] for s in specs]
         if len(set(self.actors))!=len(self.actors):raise ValueError('Duplicate actor identities')
         while not rospy.is_shutdown():
@@ -59,7 +61,7 @@ class Monitor:
     def report(self):
         deadline=time.monotonic()+30.
         while time.monotonic()<deadline and not rospy.is_shutdown() and not (self.path/'RESULTS_SAVED').exists():time.sleep(.05)
-        try:result=(evaluate_multi_run(self.path) if self.multi_actor else evaluate_run(self.path) if len(self.names)==1 else evaluate_team_run(self.path) if len(self.names)==2 else evaluate_five_run(self.path))
+        try:result=(evaluate_five_multi_run(self.path) if self.five_multi_actor else evaluate_multi_run(self.path) if self.multi_actor else evaluate_run(self.path) if len(self.names)==1 else evaluate_team_run(self.path) if len(self.names)==2 else evaluate_five_run(self.path))
         except Exception as exc:result=dict(passed=False,failed_checks=['evaluation_error'],error=str(exc))
         with (self.path/'active_motion_report.json').open('x') as f:json.dump(result,f,indent=2,allow_nan=False)
         rospy.loginfo('Active avoidance evaluation: passed=%s, failed=%s',result['passed'],result.get('failed_checks'))

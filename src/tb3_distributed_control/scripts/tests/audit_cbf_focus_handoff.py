@@ -7,9 +7,9 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'纯仿真代码'))
 from mpc_dcbf_cached_solver import barrier_values
 
 
-def audit(directory):
+def audit(directory,robot='tb3_0'):
     events=[];errors=[];seen=set()
-    with (directory/'tb3_0_solver_trace.jsonl').open() as f:
+    with (directory/(robot+'_solver_trace.jsonl')).open() as f:
         for line in f:
             e=json.loads(line);w=e['manager'].get('local_worker',{}).get('record',{});r=w.get('spatial_pass',{}).get('focus_handoff')
             if r is None or w['cycle_token'] in seen:continue

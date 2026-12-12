@@ -19,6 +19,8 @@ from evaluate_cbf_active_motion import evaluate_run as evaluate_active_run
 from evaluate_cbf_team_motion import evaluate_team_run
 from evaluate_cbf_five_motion import evaluate_five_run
 from evaluate_cbf_multi_actor_motion import evaluate_run as evaluate_multi_run
+from evaluate_cbf_five_multi_actor import evaluate_run as evaluate_five_multi_run,VERSION as FIVE_MULTI_VERSION
+from cbf_five_two_actor_profile import configure as configure_five_multi,check_metadata as check_five_multi_metadata
 from run_cbf_gazebo import free_port,stop
 from cbf_single_comparison import METHODS, configure as configure_single_comparison, check_metadata as check_single_comparison
 from cbf_single_comparison import effective_spatial_prefix_retention
@@ -35,6 +37,7 @@ def main():
     parser.add_argument('--two-actor-isolation',choices=['first','second'])
     parser.add_argument('--successor-backup-guard',action='store_true')
     parser.add_argument('--return-focus-handoff',action='store_true')
+    parser.add_argument('--five-two-actor-profile',action='store_true')
     parser.add_argument('--check-prediction-markers',action='store_true')
     parser.add_argument('--log-cluster-points',action='store_true',help='Local single-robot diagnostics only')
     parser.add_argument('--log-local-clusters',action='store_true',help='Per-controller files only; no raw-point ROS messages')
@@ -94,7 +97,7 @@ def main():
     parser.add_argument('--circle-prior-retention',choices=['true','false'],default='false')
     parser.add_argument('--open-rviz',action='store_true')
     parser.add_argument('--capture-rviz',action='store_true',help='Capture only this test RViz window via its PID')
-    parser.add_argument('--scenario',default='crossing',choices=['crossing','head_on','overtaking','maneuver','mixed','accelerating_crossing','decelerating_crossing','stop_go_crossing','active_head_on','active_overtaking','active_oblique_crossing','active_double_crossing_v1','active_isolated_first_v1','active_isolated_second_v1'])
+    parser.add_argument('--scenario',default='crossing',choices=['crossing','head_on','overtaking','maneuver','mixed','accelerating_crossing','decelerating_crossing','stop_go_crossing','active_head_on','active_overtaking','active_oblique_crossing','active_double_crossing_v1','active_isolated_first_v1','active_isolated_second_v1','active_five_double_crossing_v1'])
     parser.add_argument('--robots',type=int,default=1,choices=[1,2,5])
     parser.add_argument('--gazebo-seed',type=int,default=None)
     parser.add_argument('--duration',type=float,default=32.)
@@ -143,9 +146,14 @@ def main():
     parser.add_argument('--output',required=True)
     parser.add_argument('--wall-timeout',type=float,default=240.)
     args=parser.parse_args();out=Path(args.output).resolve()
-    if args.return_focus_handoff and not (args.successor_backup_guard and args.two_dynamic_actor_scene):
+    if args.five_two_actor_profile:
+        try:configure_five_multi(args)
+        except ValueError as exc:parser.error(str(exc))
+    if args.scenario=='active_five_double_crossing_v1' and not args.five_two_actor_profile:
+        parser.error('Five/two-actor scene requires its explicit development profile')
+    if args.return_focus_handoff and not (args.successor_backup_guard and (args.two_dynamic_actor_scene or args.five_two_actor_profile)):
         parser.error('Return-focus handoff requires the explicit guarded two-actor development profile')
-    if args.successor_backup_guard and not (args.single_comparison_profile=='cv_spatial' and args.single_comparison_runtime=='worker' and args.single_comparison_horizon==10 and args.backup_increment_boundaries and not args.reference_control_core and (args.two_actor_isolation or args.two_dynamic_actor_scene)):
+    if args.successor_backup_guard and not (args.five_two_actor_profile or args.single_comparison_profile=='cv_spatial' and args.single_comparison_runtime=='worker' and args.single_comparison_horizon==10 and args.backup_increment_boundaries and not args.reference_control_core and (args.two_actor_isolation or args.two_dynamic_actor_scene)):
         parser.error('Successor-backup guard is qualified only on explicit complete-worker isolated/two-actor development profiles')
     if args.two_actor_isolation and not (args.single_comparison_profile=='cv_spatial' and args.single_comparison_runtime=='worker' and args.single_comparison_horizon==10 and args.scenario=='active_isolated_'+args.two_actor_isolation+'_v1' and not args.reference_control_core and not args.two_dynamic_actor_scene):
         parser.error('Actor isolation requires the unchanged complete single CV N10 worker method')
@@ -159,7 +167,7 @@ def main():
         parser.error('Comparison horizon requires an explicit single comparison profile')
     if args.single_comparison_runtime!='sync' and not args.single_comparison_profile:
         parser.error('Single runtime requires an explicit comparison profile')
-    if args.backup_increment_boundaries and not (args.single_comparison_profile in ('cv_dcbf','cv_spatial') and args.single_comparison_runtime=='worker' and args.single_comparison_horizon==10):
+    if args.backup_increment_boundaries and not (args.five_two_actor_profile or args.single_comparison_profile in ('cv_dcbf','cv_spatial') and args.single_comparison_runtime=='worker' and args.single_comparison_horizon==10):
         parser.error('Boundary fix qualification requires the original CV N10 single-worker comparison')
     if args.reference_control_core and not (args.single_comparison_profile=='cv_dcbf' and args.single_comparison_runtime=='worker' and args.single_comparison_horizon==10 and args.backup_increment_boundaries):
         parser.error('Reference adapter wiring requires CV N10 worker, no proposed guidance, and the qualified boundary fix')
@@ -255,6 +263,11 @@ def main():
     if args.successor_backup_guard:
         p=package/'launch/single_turtlebot3_cbf_guarded_backup.launch';shutil.copy2(p,sources/p.name)
         manifest['launch/single_turtlebot3_cbf_guarded_backup.launch']=hashlib.sha256(p.read_bytes()).hexdigest()
+        (sources/'sha256.json').write_text(json.dumps(manifest,indent=2))
+    if args.five_two_actor_profile:
+        for relative in ['scripts/evaluate_cbf_five_multi_actor.py','config/cbf_five_two_actor_protocol.yaml','config/cbf_five_two_actor_scenarios.yaml',
+                         'launch/five_turtlebot3_cbf_two_dynamic.launch','scripts/tests/cbf_five_two_actor_profile.py']:
+            p=package/relative;shutil.copy2(p,sources/p.name);manifest[relative]=hashlib.sha256(p.read_bytes()).hexdigest()
         (sources/'sha256.json').write_text(json.dumps(manifest,indent=2))
     if args.reference_control_core:
         for relative in ['纯仿真代码/mpc_dcbf_reference_adapter.py','launch/single_turtlebot3_cbf_reference_core.launch']:
@@ -382,6 +395,9 @@ def main():
                 protocol='cbf_two_dynamic_actor_protocol.yaml' if args.two_dynamic_actor_scene else 'cbf_single_matched_protocol.yaml'
                 delta_args+=['guard_scene_file:='+str(package/'config'/scene),'guard_protocol_file:='+str(package/'config'/protocol)]
                 if args.return_focus_handoff:delta_args+=['focus_handoff:=true']
+        if args.five_two_actor_profile:
+            name='five_turtlebot3_cbf_two_dynamic.launch'
+            delta_args+=['backup_increment_boundaries:=true']
         process=launch(['roslaunch','tb3_distributed_control',name,'gui:=false','open_rviz:='+str(args.open_rviz or args.capture_rviz).lower(),
             'scenario:='+args.scenario,'total_time:='+str(args.duration),'output_dir:='+str(out),'active_experiment:='+str(active).lower(),'local_reference_mode:='+args.local_reference_mode,'spatial_pass:='+args.spatial_pass,'spatial_lateral_extras:='+args.spatial_lateral_extras,'spatial_shift_durations:='+args.spatial_shift_durations,'spatial_predictive_return:='+args.spatial_predictive_return,'spatial_activation_threshold:='+str(args.spatial_activation_threshold),'spatial_activation_preview_seconds:='+str(args.spatial_activation_preview_seconds),'spatial_compiled_rollout:='+args.spatial_compiled_rollout,'spatial_timeout_carry:='+args.spatial_timeout_carry,'spatial_runtime_guard:='+args.spatial_runtime_guard,'spatial_prefix_retention:='+args.spatial_prefix_retention,
             'gazebo_seed:='+('' if args.gazebo_seed is None else str(args.gazebo_seed)),
@@ -546,6 +562,7 @@ def main():
     result['no_truth_input_passed']=bool(audit) and not any(topic in audit for topic in ('/gazebo/model_states','/cbf/scenario/truth','/gazebo/set_model_state'))
     bin_specs=json.loads((out/'dynamic_scenario.json').read_text()).get('specifications',[]) if (out/'dynamic_scenario.json').exists() else []
     expected_version=({'control':'five_robot_bin012_v1_2026_11_19','low_original':'five_robot_speed012_original_v1_2026_12_01','low_aligned':'five_robot_speed012_aligned_v1_2026_12_01'}[args.leader_speed_profile] if args.leader_speed_profile else 'five_robot_bin012_v1_2026_11_19')
+    if args.five_two_actor_profile:expected_version=FIVE_MULTI_VERSION
     expected_speed=.12 if args.leader_speed_profile in ('low_original','low_aligned') else .15
     result['leader_speed_configured']=(not args.leader_speed_profile or (meta.get('leader_line_velocity')==expected_speed and meta.get('active_protocol',{}).get('reference_velocity')==[expected_speed,0.]))
     result['bin_profile_configured']=not args.five_bin_profile or (meta.get('active_protocol',{}).get('version')==expected_version and bool(bin_specs) and all(s['radius']==.12 for s in bin_specs))
@@ -553,6 +570,7 @@ def main():
         if '/tb3_controller_cbf_'+str(i) in members and topic.endswith('/scan'))==['/tb3_'+str(i)+'/scan'] for i in range(args.robots))
     if args.single_comparison_profile:
         result['single_comparison']=check_single_comparison(meta,args)
+    if args.five_two_actor_profile:result['five_two_actor_profile']=check_five_multi_metadata(meta)
     result['passed']=(failure is None and bool(completed) and (out/'RESULTS_SAVED').exists()
         and (not args.check_prediction_markers or result['prediction_markers']['passed'])
         and (not args.capture_rviz or result['rviz_capture']['passed'])
@@ -562,10 +580,12 @@ def main():
         and all(s['last_time']>args.duration-.5 and s['dynamic_cycles']>0 and np.isfinite(s['window_final_error']) and s['window_final_error']<.25
                 for s in result['robot_statistics'].values()))
     if active:
+        if args.five_two_actor_profile:result['passed'] &= result['five_two_actor_profile']['passed']
         if args.single_comparison_profile:
             result['passed'] &= result['single_comparison']['passed']
         result['base_passed']=result['passed']
-        try:continuous=(evaluate_team_run(out,base_passed=result['base_passed']) if args.robots==2
+        try:continuous=(evaluate_five_multi_run(out,base_passed=result['base_passed']) if args.five_two_actor_profile
+                        else evaluate_team_run(out,base_passed=result['base_passed']) if args.robots==2
                         else evaluate_five_run(out,base_passed=result['base_passed']) if args.five_motion_profile
                         else evaluate_multi_run(out,base_passed=result['base_passed']) if args.two_dynamic_actor_scene
                         else evaluate_active_run(out,base_passed=result['base_passed']))
@@ -573,6 +593,7 @@ def main():
         (out/'active_evaluation.json').write_text(json.dumps(continuous,indent=2,allow_nan=False))
         result.update(acceptance_protocol=expected_version if args.leader_speed_profile else 'five_robot_bin012_v1' if args.five_bin_profile else 'five_robot_motion_v1' if args.five_motion_profile else 'two_robot_motion_v1' if args.robots==2 else 'active_motion_v1',active_motion=continuous,passed=continuous['passed'])
         if args.two_dynamic_actor_scene:result['acceptance_protocol']='single_two_actor_v1_2026_12_12'
+        if args.five_two_actor_profile:result['acceptance_protocol']=FIVE_MULTI_VERSION
     (out/'evaluation.json').write_text(json.dumps(result,indent=2));print(json.dumps(result,indent=2),flush=True)
     if not result['passed']:raise SystemExit(1)
 
