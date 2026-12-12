@@ -321,5 +321,17 @@
     "isolated_passed": "6/6",
     "double_passed": "0/3",
     "results": "docs/stages/backup_successor_v1_2026-12-12.json"
+  },
+  "focus_handoff": {
+    "status": "source_frozen_before_trials",
+    "default": false,
+    "unit_checks": 422,
+    "seeds": [
+      6103,
+      6203,
+      6301
+    ],
+    "scope": "Only cleared returning external focus yields to closer triggered external target; all hard constraints unchanged",
+    "evidence": "四脚本对比证据/双障目标切换验证_2026-12-12"
   }
 }

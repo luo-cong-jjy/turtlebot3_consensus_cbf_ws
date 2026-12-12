@@ -1,4 +1,6 @@
 <launch>
+  <arg name="focus_handoff" default="false" />
+  <param name="/cbf/mpc/spatial_focus_handoff" value="$(arg focus_handoff)" type="bool" />
   <arg name="guard_scene_file" default="$(find tb3_distributed_control)/config/cbf_two_dynamic_actor_scenarios.yaml" />
   <arg name="guard_protocol_file" default="$(find tb3_distributed_control)/config/cbf_two_dynamic_actor_protocol.yaml" />
   <param name="/cbf/mpc/successor_backup_guard" value="true" type="bool" />

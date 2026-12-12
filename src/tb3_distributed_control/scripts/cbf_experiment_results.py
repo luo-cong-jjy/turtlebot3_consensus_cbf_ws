@@ -579,6 +579,7 @@ class ExperimentRecorder:
             control_dt=rospy.get_param('/cbf/mpc/dt',.1),
             mpc_horizon=rospy.get_param('/cbf/mpc/horizon',10),
             successor_backup_guard=rospy.get_param('/cbf/mpc/successor_backup_guard',False),
+            spatial_focus_handoff=rospy.get_param('/cbf/mpc/spatial_focus_handoff',False),
             realtime_solver=rospy.get_param('/cbf/realtime_solver',True),
             control_budget_ms=rospy.get_param('/cbf/control_budget_ms',100.),
             nlp_budget_ms=rospy.get_param('/cbf/nlp_budget_ms',65.),

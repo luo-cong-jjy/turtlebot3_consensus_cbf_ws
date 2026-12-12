@@ -34,6 +34,7 @@ def main():
     parser.add_argument('--two-dynamic-actor-scene',action='store_true')
     parser.add_argument('--two-actor-isolation',choices=['first','second'])
     parser.add_argument('--successor-backup-guard',action='store_true')
+    parser.add_argument('--return-focus-handoff',action='store_true')
     parser.add_argument('--check-prediction-markers',action='store_true')
     parser.add_argument('--log-cluster-points',action='store_true',help='Local single-robot diagnostics only')
     parser.add_argument('--log-local-clusters',action='store_true',help='Per-controller files only; no raw-point ROS messages')
@@ -142,6 +143,8 @@ def main():
     parser.add_argument('--output',required=True)
     parser.add_argument('--wall-timeout',type=float,default=240.)
     args=parser.parse_args();out=Path(args.output).resolve()
+    if args.return_focus_handoff and not (args.successor_backup_guard and args.two_dynamic_actor_scene):
+        parser.error('Return-focus handoff requires the explicit guarded two-actor development profile')
     if args.successor_backup_guard and not (args.single_comparison_profile=='cv_spatial' and args.single_comparison_runtime=='worker' and args.single_comparison_horizon==10 and args.backup_increment_boundaries and not args.reference_control_core and (args.two_actor_isolation or args.two_dynamic_actor_scene)):
         parser.error('Successor-backup guard is qualified only on explicit complete-worker isolated/two-actor development profiles')
     if args.two_actor_isolation and not (args.single_comparison_profile=='cv_spatial' and args.single_comparison_runtime=='worker' and args.single_comparison_horizon==10 and args.scenario=='active_isolated_'+args.two_actor_isolation+'_v1' and not args.reference_control_core and not args.two_dynamic_actor_scene):
@@ -378,6 +381,7 @@ def main():
                 scene='cbf_two_dynamic_actor_scenarios.yaml' if args.two_dynamic_actor_scene else 'cbf_two_actor_isolation_scenarios.yaml'
                 protocol='cbf_two_dynamic_actor_protocol.yaml' if args.two_dynamic_actor_scene else 'cbf_single_matched_protocol.yaml'
                 delta_args+=['guard_scene_file:='+str(package/'config'/scene),'guard_protocol_file:='+str(package/'config'/protocol)]
+                if args.return_focus_handoff:delta_args+=['focus_handoff:=true']
         process=launch(['roslaunch','tb3_distributed_control',name,'gui:=false','open_rviz:='+str(args.open_rviz or args.capture_rviz).lower(),
             'scenario:='+args.scenario,'total_time:='+str(args.duration),'output_dir:='+str(out),'active_experiment:='+str(active).lower(),'local_reference_mode:='+args.local_reference_mode,'spatial_pass:='+args.spatial_pass,'spatial_lateral_extras:='+args.spatial_lateral_extras,'spatial_shift_durations:='+args.spatial_shift_durations,'spatial_predictive_return:='+args.spatial_predictive_return,'spatial_activation_threshold:='+str(args.spatial_activation_threshold),'spatial_activation_preview_seconds:='+str(args.spatial_activation_preview_seconds),'spatial_compiled_rollout:='+args.spatial_compiled_rollout,'spatial_timeout_carry:='+args.spatial_timeout_carry,'spatial_runtime_guard:='+args.spatial_runtime_guard,'spatial_prefix_retention:='+args.spatial_prefix_retention,
             'gazebo_seed:='+('' if args.gazebo_seed is None else str(args.gazebo_seed)),

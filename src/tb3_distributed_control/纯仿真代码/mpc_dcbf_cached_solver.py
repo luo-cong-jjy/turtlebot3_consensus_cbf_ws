@@ -1471,6 +1471,26 @@ def persistent_return_durations(previous, current, dt):
     return sorted(set(previous['qualified']) & set(current['qualified']))
 
 
+def return_focus_handoff(state,goals,obstacles,config,memory,old):
+    """Release a cleared returning focus for an already triggered nearer target.
+
+    Reference selection only. All original obstacles remain in every safety
+    check; candidate rollout starts from measured position/previous velocity.
+    """
+    if not config.get('spatial_focus_handoff',False) or old is None or not old.get('returning'):return None
+    active=[o for o in obstacles if o.get('name')!='inactive' and not o.get('peer',False)]
+    if len(active)<2:return None
+    names=[o['name'] for o in active]
+    if old['name'] not in names:return None
+    h=barrier_values(np.asarray(state)[None,:],active,config['margin'])[:,0]
+    old_index=names.index(old['name']);new_index=int(np.argmin(h));threshold=float(config.get('spatial_activation_threshold',.22))
+    if new_index==old_index or h[old_index]<=threshold or h[new_index]+.05>=h[old_index]:return None
+    gate=spatial_activation_measurement(state,goals,[active[new_index]],config,memory)
+    if not gate['triggered']:return None
+    return dict(from_obstacle=old['name'],to_obstacle=names[new_index],from_h=float(h[old_index]),to_h=float(h[new_index]),
+        clearance_hysteresis=.05,activation=gate,scope='Reference focus only; original all-obstacle hard constraints retained')
+
+
 def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     """Early bounded side-shift/hold/return candidates for CV dynamic scenes.
 
@@ -1489,9 +1509,11 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     feed = (goals[-1, :2] - goals[-2, :2]) / dt
     speed = float(np.linalg.norm(feed))
     memory.pop('progress_plan', None)
+    handoff=None
 
     def abstain(mode):
         memory['spatial_summary'] = dict(mode=mode)
+        if handoff is not None:memory['spatial_summary']['focus_handoff']=handoff
         return _legacy_continuous_guidance(state, goals, obstacles, config, memory)
 
     if speed < .02:
@@ -1510,6 +1532,11 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     if obs is None:
         old = None
         obs = min(moving, key=lambda o: np.linalg.norm(state[:2] - o['center']) - o['a'])
+    handoff=return_focus_handoff(state,goals,moving,config,memory,old)
+    if handoff is not None:
+        obs=next(o for o in moving if o['name']==handoff['to_obstacle'])
+        old=None
+        memory.pop('spatial_selected',None)
     stamp = max(((o.get('guidance_motion') or {}).get('stamp', 0.) for o in moving))
     last_stamp = memory.get('spatial_stamp', 0.)
     elapsed = stamp-last_stamp if stamp > last_stamp > 0. else dt
@@ -1731,6 +1758,7 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
             full_soft_candidates=int(full_valid.sum()),hard_steps=n,soft_seconds=steps*dt)
     if not valid.any():
         memory['spatial_summary'] = dict(mode='no_valid_spatial_reference', candidates=count)
+        if handoff is not None:memory['spatial_summary']['focus_handoff']=handoff
         if admission is not None:memory['spatial_summary']['return_admission'] = admission
         return _legacy_continuous_guidance(state, goals, obstacles, config, memory)
     error = states[:, :, :2] - targets[None]
@@ -1783,6 +1811,7 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         selected_return_qualified=bool(selected['returning'] and full_valid[chosen]),
         early_return_started=bool(not was_returning and chosen in qualified_returns and not passed_now),
         hard_steps=n, soft_seconds=steps*dt, far_axes='held_final_hard_envelope')
+    if handoff is not None:memory['spatial_summary']['focus_handoff']=handoff
     if admission is not None:
         admission['selected_duration'] = selected['duration'] if chosen in qualified_returns else None
         memory['spatial_summary']['return_admission'] = admission
