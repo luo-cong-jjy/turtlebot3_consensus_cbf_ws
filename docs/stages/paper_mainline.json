@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-11",
+  "updated": "2026-12-12",
   "canonical_document": "docs/第二篇论文主线与实验计划.md",
   "status": {
     "method_prototype": "implemented",
@@ -88,18 +88,16 @@
     }
   ],
   "next_task": {
-    "id": "execute_formal_single_robot_comparison",
-    "status": "ready_not_started",
-    "phase": "formal",
-    "manifest": "docs/stages/three_group_v1_formal_manifest.json",
-    "evaluation_revision": 2,
-    "planned_runs": 30,
+    "id": "straight_two_dynamic_actor_scene_and_evaluation",
+    "status": "ready_to_design",
+    "scope": "Design two-actor straight-line encounters and extend recording/evaluation to all actors before controlled experiments; do not bypass curve guards",
     "completion": [
-      "Verify sealed sources/configuration/software against manifest",
-      "Run all five-seed two-scene B/O/A cases without tuning or overwriting failures",
-      "Separate algorithm and infrastructure/data failures; include all completed outcomes in statistics",
-      "Report safe clearance, task progress, recovery, lateral space, control variation and foreground/backend timing tradeoffs"
-    ]
+      "Nominal encounter times and speeds/radii specified before controller results",
+      "Multi-actor truth and per-actor/overall clearance and progress metrics",
+      "Offline geometry/limited-input feasibility check of candidate scene",
+      "Small single-robot validation before five-robot or curve expansion"
+    ],
+    "known_limit": "One O head-on run had 0.365s longest standstill; retain and disclose it, no retrospective threshold tuning"
   },
   "sequence": [
     "mainline_frozen",
@@ -165,7 +163,7 @@
     "status": "completed_with_effective_flag_review_v2",
     "actual_development_runs": 6,
     "formal_manifest_ready": true,
-    "formal_runs_executed": 0,
+    "formal_runs_executed": 30,
     "tests": 399,
     "formal_manifest": "docs/stages/three_group_v1_formal_manifest.json",
     "results": "docs/stages/three_group_preflight_2026-12-11.json"
@@ -214,5 +212,20 @@
       }
     ],
     "limits": "Curve reference/guidance adaptation and multi-actor evaluation required; current accepted continuous guidance supports timed straight lines only"
+  },
+  "formal_comparison": {
+    "status": "completed",
+    "date": "2026-12-12",
+    "source_commit": "8bfd718",
+    "runs": 30,
+    "development_included": 0,
+    "own_task_passed": {
+      "head_on": "4/5",
+      "oblique_crossing": "5/5"
+    },
+    "own_positive_proxy_clearance": "10/10",
+    "own_endpoint_recovery": "10/10",
+    "results": "docs/stages/three_group_formal_v1_2026-12-12.json",
+    "evidence": "四脚本对比证据/三组正式对比_v1"
   }
 }

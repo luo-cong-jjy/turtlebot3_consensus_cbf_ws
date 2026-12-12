@@ -1,0 +1,762 @@
+{
+  "date": "2026-12-12",
+  "source_commit": "8bfd718e2984007716441c1177857311b8e90f56",
+  "configuration_sha256": "7231e463265aa3d19c5704cad18cc12a955f728224deba8ba2bd87741da68fc3",
+  "formal_completed": 30,
+  "development_samples_included": 0,
+  "counts": [
+    {
+      "scenario": "active_head_on",
+      "group": "B",
+      "completed": 5,
+      "task_passed": 0,
+      "positive_proxy_clearance": 4,
+      "zero_fault_stops": 0,
+      "final_tracking_recovered": 0
+    },
+    {
+      "scenario": "active_head_on",
+      "group": "O",
+      "completed": 5,
+      "task_passed": 4,
+      "positive_proxy_clearance": 5,
+      "zero_fault_stops": 5,
+      "final_tracking_recovered": 5
+    },
+    {
+      "scenario": "active_head_on",
+      "group": "A",
+      "completed": 5,
+      "task_passed": 0,
+      "positive_proxy_clearance": 0,
+      "zero_fault_stops": 0,
+      "final_tracking_recovered": 0
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "group": "B",
+      "completed": 5,
+      "task_passed": 0,
+      "positive_proxy_clearance": 5,
+      "zero_fault_stops": 4,
+      "final_tracking_recovered": 5
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "group": "O",
+      "completed": 5,
+      "task_passed": 5,
+      "positive_proxy_clearance": 5,
+      "zero_fault_stops": 5,
+      "final_tracking_recovered": 5
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "group": "A",
+      "completed": 5,
+      "task_passed": 0,
+      "positive_proxy_clearance": 5,
+      "zero_fault_stops": 2,
+      "final_tracking_recovered": 5
+    }
+  ],
+  "audit": {
+    "normal_first_steps": 11113,
+    "uncertified_other_commands": 918,
+    "full_current_candidates": 9826,
+    "first_step_only_candidates": 1287,
+    "linked_worker_inputs": 11997,
+    "passed": true
+  },
+  "statistics": {
+    "groups": [
+      {
+        "scenario": "active_head_on",
+        "group": "B",
+        "planned": 5,
+        "completed": 5,
+        "task_passed": 0,
+        "metrics": {
+          "minimum_rolling_speed": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.0002486856219423572,
+            "mean": 0.0026714407383685137,
+            "minimum": 6.76574722957568e-05,
+            "maximum": 0.012320481038677666
+          },
+          "total_standstill_seconds": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 5.425999999999991,
+            "mean": 5.233399999999998,
+            "minimum": 3.8979999999999997,
+            "maximum": 6.956000000000008
+          },
+          "final_position_error": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 4.9568442375965205,
+            "mean": 4.914965228837815,
+            "minimum": 4.587384042893344,
+            "maximum": 5.049255307412877
+          },
+          "proxy_clearance_min": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.045644523939894766,
+            "mean": 0.033914239954714084,
+            "minimum": -0.0935293448074184,
+            "maximum": 0.12402089421296847
+          },
+          "position_rmse": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 2.5440234160013055,
+            "mean": 2.535818278544556,
+            "minimum": 2.4598922357482285,
+            "maximum": 2.566540728104011
+          },
+          "peak_lateral_error": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.20041313039488007,
+            "mean": 0.21221238548490357,
+            "minimum": 0.002572700933728671,
+            "maximum": 0.4364496201664061
+          },
+          "omega_total_variation": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 8.76285396934919,
+            "mean": 8.273357211969351,
+            "minimum": 0.4412165098249832,
+            "maximum": 14.784583206646463
+          },
+          "timing_p95_ms": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 26.543457992374897,
+            "mean": 18.924503825837746,
+            "minimum": 6.133108981885016,
+            "maximum": 27.919169078813866
+          },
+          "timing_max_ms": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 34.860281040892005,
+            "mean": 32.64553020708263,
+            "minimum": 18.823008984327316,
+            "maximum": 39.333650027401745
+          }
+        }
+      },
+      {
+        "scenario": "active_head_on",
+        "group": "O",
+        "planned": 5,
+        "completed": 5,
+        "task_passed": 4,
+        "metrics": {
+          "minimum_rolling_speed": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.10390547760196411,
+            "mean": 0.09629266491434012,
+            "minimum": 0.05022506287773343,
+            "maximum": 0.11742904473869586
+          },
+          "total_standstill_seconds": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.0,
+            "mean": 0.09140000000000015,
+            "minimum": 0.0,
+            "maximum": 0.45700000000000074
+          },
+          "final_position_error": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.0015232042342127636,
+            "mean": 0.0017163463753575327,
+            "minimum": 0.0012431666721170933,
+            "maximum": 0.002402230517764027
+          },
+          "proxy_clearance_min": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.20973298670659007,
+            "mean": 0.2096775805094678,
+            "minimum": 0.20256026818327216,
+            "maximum": 0.2213542832086065
+          },
+          "position_rmse": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.16603545133841136,
+            "mean": 0.21260455505370685,
+            "minimum": 0.159565102911037,
+            "maximum": 0.40978979222200956
+          },
+          "peak_lateral_error": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.4760115569229274,
+            "mean": 0.48391272366038535,
+            "minimum": 0.46978041328640263,
+            "maximum": 0.5027018767310514
+          },
+          "omega_total_variation": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 9.80625873375554,
+            "mean": 12.066770456699592,
+            "minimum": 9.02416654981059,
+            "maximum": 22.277382881621428
+          },
+          "timing_p95_ms": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 5.3844270296394825,
+            "mean": 10.459580621682107,
+            "minimum": 4.95186704210937,
+            "maximum": 18.407892086543143
+          },
+          "timing_max_ms": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 19.62602196726948,
+            "mean": 17.994211590848863,
+            "minimum": 6.010259035974741,
+            "maximum": 25.564262992702425
+          }
+        }
+      },
+      {
+        "scenario": "active_head_on",
+        "group": "A",
+        "planned": 5,
+        "completed": 5,
+        "task_passed": 0,
+        "metrics": {
+          "minimum_rolling_speed": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 4.199919904168681e-05,
+            "mean": 0.0001207502160081475,
+            "minimum": 7.254211635832064e-07,
+            "maximum": 0.0004274093588758632
+          },
+          "total_standstill_seconds": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 8.187999999999999,
+            "mean": 8.385399999999999,
+            "minimum": 7.319000000000003,
+            "maximum": 9.884999999999994
+          },
+          "final_position_error": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 3.348680656558806,
+            "mean": 3.4232976278920844,
+            "minimum": 1.7514603893360894,
+            "maximum": 4.412213116682735
+          },
+          "proxy_clearance_min": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": -0.0564931946779533,
+            "mean": -0.060563969516857,
+            "minimum": -0.09337778102611943,
+            "maximum": -0.018448412648080698
+          },
+          "position_rmse": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 2.176920482852892,
+            "mean": 2.123426439643507,
+            "minimum": 1.566364959990451,
+            "maximum": 2.4308376095955326
+          },
+          "peak_lateral_error": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.23820661110842103,
+            "mean": 0.24458982938263538,
+            "minimum": 0.21808795699937777,
+            "maximum": 0.27542957400371304
+          },
+          "omega_total_variation": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 10.742995007954535,
+            "mean": 10.206121433467407,
+            "minimum": 3.9490063761694563,
+            "maximum": 14.701539029810705
+          },
+          "timing_p95_ms": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 21.74633171525784,
+            "mean": 21.67792394873686,
+            "minimum": 16.058281995356083,
+            "maximum": 26.929047075100243
+          },
+          "timing_max_ms": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 32.43109304457903,
+            "mean": 30.96382119692862,
+            "minimum": 20.121025037951767,
+            "maximum": 37.5264500034973
+          }
+        }
+      },
+      {
+        "scenario": "active_oblique_crossing",
+        "group": "B",
+        "planned": 5,
+        "completed": 5,
+        "task_passed": 0,
+        "metrics": {
+          "minimum_rolling_speed": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.011893736021881374,
+            "mean": 0.01038412641371358,
+            "minimum": 0.00487061907120645,
+            "maximum": 0.013955157652453476
+          },
+          "total_standstill_seconds": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 2.6189999999999998,
+            "mean": 2.9596,
+            "minimum": 2.4800000000000004,
+            "maximum": 3.812999999999997
+          },
+          "final_position_error": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.014723829919006136,
+            "mean": 0.014289814904968681,
+            "minimum": 0.012899264206285318,
+            "maximum": 0.014946205563704188
+          },
+          "proxy_clearance_min": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.1891353866051534,
+            "mean": 0.18841602461647033,
+            "minimum": 0.18609541188750828,
+            "maximum": 0.18959748555098427
+          },
+          "position_rmse": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.18451830974340086,
+            "mean": 0.18575602609718675,
+            "minimum": 0.17938555413061405,
+            "maximum": 0.19475519990903117
+          },
+          "peak_lateral_error": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.059497730698072786,
+            "mean": 0.06062798512086116,
+            "minimum": 0.03116839159655655,
+            "maximum": 0.0999176888217434
+          },
+          "omega_total_variation": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 6.1679317278078605,
+            "mean": 6.02442879970633,
+            "minimum": 4.6730293865746395,
+            "maximum": 7.529236172962221
+          },
+          "timing_p95_ms": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 15.663346974179149,
+            "mean": 12.700032209977508,
+            "minimum": 5.003324011340737,
+            "maximum": 19.363429048098624
+          },
+          "timing_max_ms": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 20.931340055540204,
+            "mean": 17.560143605805933,
+            "minimum": 7.403110037557781,
+            "maximum": 22.68538693897426
+          }
+        }
+      },
+      {
+        "scenario": "active_oblique_crossing",
+        "group": "O",
+        "planned": 5,
+        "completed": 5,
+        "task_passed": 5,
+        "metrics": {
+          "minimum_rolling_speed": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.1164722922858783,
+            "mean": 0.1153041227654041,
+            "minimum": 0.11063498671844973,
+            "maximum": 0.11704384611200558
+          },
+          "total_standstill_seconds": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "maximum": 0.0
+          },
+          "final_position_error": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.0015064248621397863,
+            "mean": 0.0012425935697319573,
+            "minimum": 0.0005921752512031047,
+            "maximum": 0.0016173774066541029
+          },
+          "proxy_clearance_min": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.23052425046073244,
+            "mean": 0.23265637276793458,
+            "minimum": 0.216947584502569,
+            "maximum": 0.24640520957617562
+          },
+          "position_rmse": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.12866053806488048,
+            "mean": 0.13148584208824743,
+            "minimum": 0.12507194777650804,
+            "maximum": 0.1463590542038606
+          },
+          "peak_lateral_error": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.4115568986069521,
+            "mean": 0.43075860633487695,
+            "minimum": 0.3998053115907428,
+            "maximum": 0.5195613883027194
+          },
+          "omega_total_variation": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 7.9548737881277845,
+            "mean": 8.467835808578737,
+            "minimum": 6.430666008171348,
+            "maximum": 10.30144716018794
+          },
+          "timing_p95_ms": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 16.068160999566317,
+            "mean": 12.270707194693387,
+            "minimum": 4.622837994247675,
+            "maximum": 17.580001964233816
+          },
+          "timing_max_ms": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 21.5887880185619,
+            "mean": 19.892572169192135,
+            "minimum": 13.39773996733129,
+            "maximum": 24.37635196838528
+          }
+        }
+      },
+      {
+        "scenario": "active_oblique_crossing",
+        "group": "A",
+        "planned": 5,
+        "completed": 5,
+        "task_passed": 0,
+        "metrics": {
+          "minimum_rolling_speed": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.0241471939475697,
+            "mean": 0.025037931077142694,
+            "minimum": 0.016508104660720724,
+            "maximum": 0.041534233498238704
+          },
+          "total_standstill_seconds": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.8719999999999999,
+            "mean": 0.9187999999999998,
+            "minimum": 0.4599999999999991,
+            "maximum": 1.424999999999999
+          },
+          "final_position_error": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.0019313645829640124,
+            "mean": 0.0018269778413853867,
+            "minimum": 0.0012717385609425007,
+            "maximum": 0.002223705961456017
+          },
+          "proxy_clearance_min": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.18641312570545532,
+            "mean": 0.18620068313461813,
+            "minimum": 0.1831282045842889,
+            "maximum": 0.19023387258969682
+          },
+          "position_rmse": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.1856866959954753,
+            "mean": 0.17382373475566412,
+            "minimum": 0.15192484578631638,
+            "maximum": 0.19025552511327853
+          },
+          "peak_lateral_error": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 0.09797167939861662,
+            "mean": 0.11918047806946576,
+            "minimum": 0.06903095504387438,
+            "maximum": 0.19159924191596625
+          },
+          "omega_total_variation": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 10.421053965820674,
+            "mean": 10.768756475592088,
+            "minimum": 7.689891861401234,
+            "maximum": 13.034313281525783
+          },
+          "timing_p95_ms": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 14.933960046619177,
+            "mean": 12.047695782966912,
+            "minimum": 4.99763002153486,
+            "maximum": 18.544774036854506
+          },
+          "timing_max_ms": {
+            "samples": 5,
+            "missing_in_completed": 0,
+            "median": 20.483465981669724,
+            "mean": 19.70103702042252,
+            "minimum": 13.65485298447311,
+            "maximum": 23.559447028674185
+          }
+        }
+      }
+    ],
+    "note": "All completed algorithm outcomes included, including task failures. Missing values are not zero. Timing summaries aggregate per-run statistics, not pooled backend computation."
+  },
+  "paired_descriptive_differences": [
+    {
+      "scenario": "active_head_on",
+      "contrast": "O-minus-B",
+      "metric": "total_standstill_seconds",
+      "samples": 5,
+      "median": -4.9689999999999905,
+      "minimum": -6.956000000000008,
+      "maximum": -3.8979999999999997
+    },
+    {
+      "scenario": "active_head_on",
+      "contrast": "O-minus-B",
+      "metric": "final_position_error",
+      "samples": 5,
+      "median": -4.9544420070787565,
+      "minimum": -5.04801214074076,
+      "maximum": -4.586032921978489
+    },
+    {
+      "scenario": "active_head_on",
+      "contrast": "O-minus-B",
+      "metric": "position_rmse",
+      "samples": 5,
+      "median": -2.3762985918061745,
+      "minimum": -2.3995546087932995,
+      "maximum": -2.1567509358820014
+    },
+    {
+      "scenario": "active_head_on",
+      "contrast": "O-minus-B",
+      "metric": "peak_lateral_error",
+      "samples": 5,
+      "median": 0.3022887463361713,
+      "minimum": 0.03956193675652131,
+      "maximum": 0.46720771235267394
+    },
+    {
+      "scenario": "active_head_on",
+      "contrast": "O-minus-B",
+      "metric": "timing_p95_ms",
+      "samples": 5,
+      "median": -8.679669932462275,
+      "minimum": -21.159030962735415,
+      "maximum": -0.8917090017348528
+    },
+    {
+      "scenario": "active_head_on",
+      "contrast": "O-minus-A",
+      "metric": "total_standstill_seconds",
+      "samples": 5,
+      "median": -8.187999999999999,
+      "minimum": -9.884999999999994,
+      "maximum": -6.862000000000002
+    },
+    {
+      "scenario": "active_head_on",
+      "contrast": "O-minus-A",
+      "metric": "final_position_error",
+      "samples": 5,
+      "median": -3.347157452324593,
+      "minimum": -4.410969950010618,
+      "maximum": -1.7501092684212345
+    },
+    {
+      "scenario": "active_head_on",
+      "contrast": "O-minus-A",
+      "metric": "position_rmse",
+      "samples": 5,
+      "median": -2.009195658657761,
+      "minimum": -2.2712725066844954,
+      "maximum": -1.4064573553885056
+    },
+    {
+      "scenario": "active_head_on",
+      "contrast": "O-minus-A",
+      "metric": "peak_lateral_error",
+      "samples": 5,
+      "median": 0.25742232070521415,
+      "minimum": 0.1943508392826896,
+      "maximum": 0.27585861756161567
+    },
+    {
+      "scenario": "active_head_on",
+      "contrast": "O-minus-A",
+      "metric": "timing_p95_ms",
+      "samples": 5,
+      "median": -12.319178902544081,
+      "minimum": -21.977180032990873,
+      "maximum": 2.2540349746122956
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "contrast": "O-minus-B",
+      "metric": "total_standstill_seconds",
+      "samples": 5,
+      "median": -2.6189999999999998,
+      "minimum": -3.812999999999997,
+      "maximum": -2.4800000000000004
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "contrast": "O-minus-B",
+      "metric": "final_position_error",
+      "samples": 5,
+      "median": -0.01321740505686635,
+      "minimum": -0.013511030544345961,
+      "maximum": -0.01191827480965438
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "contrast": "O-minus-B",
+      "metric": "position_rmse",
+      "samples": 5,
+      "median": -0.05431360635410601,
+      "minimum": -0.06642790139303387,
+      "maximum": -0.041728751757306254
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "contrast": "O-minus-B",
+      "metric": "peak_lateral_error",
+      "samples": 5,
+      "median": 0.3593465376040935,
+      "minimum": 0.2998876227689994,
+      "maximum": 0.4883929967061628
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "contrast": "O-minus-B",
+      "metric": "timing_p95_ms",
+      "samples": 5,
+      "median": -1.783427083864808,
+      "minimum": -12.48762698378414,
+      "maximum": 12.100100982934237
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "contrast": "O-minus-A",
+      "metric": "total_standstill_seconds",
+      "samples": 5,
+      "median": -0.8719999999999999,
+      "minimum": -1.424999999999999,
+      "maximum": -0.4599999999999991
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "contrast": "O-minus-A",
+      "metric": "final_position_error",
+      "samples": 5,
+      "median": -0.0006768751917184731,
+      "minimum": -0.001242716564825079,
+      "maximum": -8.77911567428915e-06
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "contrast": "O-minus-A",
+      "metric": "position_rmse",
+      "samples": 5,
+      "median": -0.056676324115484567,
+      "minimum": -0.061829159107025855,
+      "maximum": -0.007991445795855867
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "contrast": "O-minus-A",
+      "metric": "peak_lateral_error",
+      "samples": 5,
+      "median": 0.3208725889035497,
+      "minimum": 0.2629190344833634,
+      "maximum": 0.34252594356307775
+    },
+    {
+      "scenario": "active_oblique_crossing",
+      "contrast": "O-minus-A",
+      "metric": "timing_p95_ms",
+      "samples": 5,
+      "median": 1.1342009529471397,
+      "minimum": -13.92193604260683,
+      "maximum": 12.582371942698956
+    }
+  ],
+  "own_failure": {
+    "case": "formal_r5_active_head_on_O_4513",
+    "classification": "Short low-speed/standstill episode; proxy clearance, forward pass and tracking recovery passed; no fault stop",
+    "total_standstill_seconds": 0.457,
+    "longest_standstill_seconds": 0.365,
+    "minimum_rolling_speed": 0.05022506287773343,
+    "final_position_error": 0.0015232042342127636,
+    "proxy_clearance_min": 0.2213542832086065
+  },
+  "limits": [
+    "Five runs per cell with fixed development-selected configurations; not universal or statistical-significance proof",
+    "B is an adapted control core, not the complete reference-author system",
+    "All completed task failures included; missing values are not zeros",
+    "Circular sampled/swept proxy clearance is not full-mesh continuous physical safety",
+    "Foreground publication time is separate from delivered backend-record compute time"
+  ],
+  "evidence": "四脚本对比证据/三组正式对比_v1",
+  "next": "Design and validate straight-line two-dynamic-actor recording/evaluation and scene, keeping this formal batch unchanged; curve guidance adaptation remains later"
+}
