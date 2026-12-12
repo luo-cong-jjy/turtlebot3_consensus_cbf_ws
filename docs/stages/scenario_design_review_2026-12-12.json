@@ -1,0 +1,101 @@
+{
+  "status": "geometry_audited_proposal_not_controller_qualified",
+  "manifest_sha256": "1aa21107ad277532916a69f73f416533d0a782f04e3e0f681a0ad9a065eb1deb",
+  "audit_source_sha256": "4d1784a4f9ba94f3db378ced20700c7917d350f1904d2e5bb309ec2120b4e89e",
+  "limits": [
+    "No bounded continuous-avoidance witness for the full proposed suite yet",
+    "Nominal parking clearance does not guarantee clearance from an actually deviating formation",
+    "Field sizes are nominal occupied boxes, not required avoidance-space bounds",
+    "Existing line-only controller/evaluator guards remain unchanged"
+  ],
+  "cases": [
+    {
+      "kind": "line",
+      "duration": 60.0,
+      "nominal_geometry_screen_passed": true,
+      "nominal_speed_min": 0.12,
+      "nominal_speed_max": 0.12,
+      "nominal_omega_max": 0.0,
+      "old_absolute_075_rule_would_reject_nominal": false,
+      "nominal_peer_proxy_clearance": 0.2102282018339785,
+      "last_nominal_conflict": 44.95,
+      "nominal_recovery_tail": 15.049999999999997,
+      "nominal_and_actor_occupied_bbox": {
+        "minimum": [
+          -0.45360679774997903,
+          -0.9833855196625957
+        ],
+        "maximum": [
+          7.7299999999999995,
+          0.685685424949238
+        ],
+        "size": [
+          8.18360679774998,
+          1.6690709446118337
+        ]
+      },
+      "classification": "nominal_geometry_only_not_controller_qualified"
+    },
+    {
+      "kind": "s",
+      "duration": 47.12388980384689,
+      "nominal_geometry_screen_passed": true,
+      "nominal_speed_min": 0.08000002774701494,
+      "nominal_speed_max": 0.11999975027732739,
+      "nominal_omega_max": 0.15999887780469013,
+      "old_absolute_075_rule_would_reject_nominal": false,
+      "nominal_peer_proxy_clearance": 0.2102282018339785,
+      "last_nominal_conflict": 32.58194713903306,
+      "nominal_recovery_tail": 14.541942664813831,
+      "nominal_and_actor_occupied_bbox": {
+        "minimum": [
+          -0.45360679774997903,
+          -1.2604204592795631
+        ],
+        "maximum": [
+          3.53,
+          1.2604204592795631
+        ],
+        "size": [
+          3.983606797749979,
+          2.5208409185591263
+        ]
+      },
+      "classification": "nominal_geometry_only_not_controller_qualified"
+    },
+    {
+      "kind": "eight",
+      "duration": 292.70061379336363,
+      "nominal_geometry_screen_passed": true,
+      "nominal_speed_min": 0.037349698940148876,
+      "nominal_speed_max": 0.12,
+      "nominal_omega_max": 0.12517433341894346,
+      "old_absolute_075_rule_would_reject_nominal": true,
+      "nominal_peer_proxy_clearance": 0.2102282018339785,
+      "last_nominal_conflict": 241.9591751938309,
+      "nominal_recovery_tail": 50.74143859953273,
+      "nominal_and_actor_occupied_bbox": {
+        "minimum": [
+          -2.9536067077803425,
+          -3.0104225165484246
+        ],
+        "maximum": [
+          3.029999910030363,
+          3.0145598803267077
+        ],
+        "size": [
+          5.983606617810706,
+          6.024982396875132
+        ]
+      },
+      "classification": "nominal_geometry_only_not_controller_qualified"
+    }
+  ],
+  "date": "2026-12-12",
+  "unit_checks": 438,
+  "controller_runs": 0,
+  "production_files_changed": false,
+  "document": "docs/三类轨迹与动态障碍场景设计方案.md",
+  "evidence": "四脚本对比证据/三类轨迹场景设计复核_2026-12-12",
+  "private_notes_uploaded": false
+}

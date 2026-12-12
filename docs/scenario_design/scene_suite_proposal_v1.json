@@ -1,0 +1,525 @@
+{
+  "version": "scenario_design_proposal_v1_2026_12_12",
+  "status": "proposal_only_not_ros_configuration",
+  "purpose": "Scene design before controller tuning; original data/protocols remain unchanged",
+  "parking_center_distance_threshold": 0.7,
+  "actor_pair_center_distance_threshold": 0.26,
+  "initial_formation": "world-fixed pentagon offsets, not rotating offsets",
+  "planning_bounds": {
+    "v": [
+      -0.22,
+      0.22
+    ],
+    "omega": [
+      -2.84,
+      2.84
+    ],
+    "delta_v": 0.06,
+    "delta_omega": 0.5,
+    "control_dt": 0.1
+  },
+  "primary_cases": [
+    {
+      "kind": "line",
+      "duration": 60.0,
+      "actors": [
+        {
+          "name": "design_line_actor_0",
+          "event": 18,
+          "start": 9.166666666666666,
+          "end": 26.833333333333336,
+          "speed": 0.06,
+          "target_slot": 4,
+          "direction_degrees": 105.00000000000001,
+          "relative_direction": 105,
+          "back": 0.5,
+          "forward": 0.5,
+          "parking_before": 1.2580498487662048,
+          "parking_after": 0.7559122890734953,
+          "roles": [
+            false,
+            false,
+            false,
+            true,
+            true
+          ],
+          "closest_times": [
+            17.3,
+            20.05,
+            22.450000000000003,
+            21.200000000000003,
+            18.0
+          ],
+          "closest_distances": [
+            0.45845868238759047,
+            0.6995732995388885,
+            0.39013392039208356,
+            0.04236463244903724,
+            0.0
+          ],
+          "threat_window": [
+            16.35,
+            22.8
+          ],
+          "initial": [
+            2.4130163203012396,
+            -0.8633855196625957
+          ],
+          "final": [
+            2.154197275198719,
+            0.10254030662647268
+          ],
+          "direction": [
+            -0.25881904510252085,
+            0.9659258262890683
+          ],
+          "found": true,
+          "radius": 0.12,
+          "ramp_seconds": 1.0,
+          "motion": "scheduled_straight_trapezoid_then_park",
+          "role_basis": "Sampled nominal robot-center distance < 0.25 m; dense interpolation audit accompanies proposal, not control input"
+        },
+        {
+          "name": "design_line_actor_1",
+          "event": 30,
+          "start": 23.25,
+          "end": 36.75,
+          "speed": 0.08,
+          "target_slot": 1,
+          "direction_degrees": 180.0,
+          "relative_direction": 180,
+          "back": 0.5,
+          "forward": 0.5,
+          "parking_before": 1.1070246851258374,
+          "parking_after": 0.8808543457599155,
+          "roles": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "closest_times": [
+            28.6,
+            30.0,
+            32.25,
+            32.25,
+            30.0
+          ],
+          "closest_distances": [
+            0.3804397042108053,
+            0.0,
+            0.14533521889086162,
+            0.6155430141346915,
+            0.760845213036123
+          ],
+          "threat_window": [
+            28.8,
+            33.25
+          ],
+          "initial": [
+            4.223606797749978,
+            0.38042260651806137
+          ],
+          "final": [
+            3.2236067977499787,
+            0.3804226065180615
+          ],
+          "direction": [
+            -1.0,
+            1.2246467991473532e-16
+          ],
+          "found": true,
+          "radius": 0.12,
+          "ramp_seconds": 1.0,
+          "motion": "scheduled_straight_trapezoid_then_park",
+          "role_basis": "Sampled nominal robot-center distance < 0.25 m; dense interpolation audit accompanies proposal, not control input"
+        },
+        {
+          "name": "design_line_actor_2",
+          "event": 40,
+          "start": 34.5,
+          "end": 48.5,
+          "speed": 0.1,
+          "target_slot": 0,
+          "direction_degrees": 135.0,
+          "relative_direction": 135,
+          "back": 0.5,
+          "forward": 0.8,
+          "parking_before": 1.0791149689770039,
+          "parking_after": 0.9288906842425457,
+          "roles": [
+            true,
+            false,
+            true,
+            false,
+            false
+          ],
+          "closest_times": [
+            40.0,
+            41.900000000000006,
+            43.75,
+            42.95,
+            40.6
+          ],
+          "closest_distances": [
+            0.0,
+            0.2606534219902806,
+            0.031214136876683132,
+            0.4720205648084635,
+            0.4528073883336638
+          ],
+          "threat_window": [
+            38.800000000000004,
+            44.95
+          ],
+          "initial": [
+            5.553553390593274,
+            -0.3535533905932738
+          ],
+          "final": [
+            4.634314575050762,
+            0.5656854249492381
+          ],
+          "direction": [
+            -0.7071067811865475,
+            0.7071067811865476
+          ],
+          "found": true,
+          "radius": 0.12,
+          "ramp_seconds": 1.0,
+          "motion": "scheduled_straight_trapezoid_then_park",
+          "role_basis": "Sampled nominal robot-center distance < 0.25 m; dense interpolation audit accompanies proposal, not control input"
+        }
+      ],
+      "status": "geometry_audited_draft_not_controller_qualified",
+      "leader_peak_speed": 0.12,
+      "formation_radius": 0.4,
+      "body_proxy_radius": 0.13,
+      "reference_geometry": {
+        "speed": 0.12,
+        "source_type": "line"
+      }
+    },
+    {
+      "kind": "s",
+      "duration": 47.12388980384689,
+      "actors": [
+        {
+          "name": "design_s_actor_0",
+          "event": 17.314617438862225,
+          "start": 8.481284105528891,
+          "end": 31.147950772195557,
+          "speed": 0.06,
+          "target_slot": 4,
+          "direction_degrees": -125.99996499303704,
+          "relative_direction": -90,
+          "back": 0.5,
+          "forward": 0.8,
+          "parking_before": 0.8867229434082822,
+          "parking_after": 0.7837461851220568,
+          "roles": [
+            false,
+            false,
+            false,
+            true,
+            true
+          ],
+          "closest_times": [
+            15.041665780443177,
+            24.086654173334257,
+            25.535851208659345,
+            21.388149348935812,
+            17.29041980077521
+          ],
+          "closest_distances": [
+            0.3886510050942819,
+            0.697825208120771,
+            0.2715412530796672,
+            0.047697684029894806,
+            0.003246868797426153
+          ],
+          "threat_window": [
+            15.541388896072519,
+            24.586377288963597
+          ],
+          "initial": [
+            1.6083377452420882,
+            0.6308490853616961
+          ],
+          "final": [
+            0.8442175598502946,
+            -0.42087347419325183
+          ],
+          "direction": [
+            -0.5877847579936873,
+            -0.8090173535038061
+          ],
+          "found": true,
+          "radius": 0.12,
+          "ramp_seconds": 1.0,
+          "motion": "scheduled_straight_trapezoid_then_park",
+          "role_basis": "Sampled nominal robot-center distance < 0.25 m; dense interpolation audit accompanies proposal, not control input"
+        },
+        {
+          "name": "design_s_actor_1",
+          "event": 28.629986078681583,
+          "start": 21.879986078681583,
+          "end": 39.12998607868158,
+          "speed": 0.08,
+          "target_slot": 0,
+          "direction_degrees": 103.20000683746679,
+          "relative_direction": 150,
+          "back": 0.5,
+          "forward": 0.8,
+          "parking_before": 1.0079118733399888,
+          "parking_after": 0.7564090668862593,
+          "roles": [
+            true,
+            true,
+            false,
+            false,
+            false
+          ],
+          "closest_times": [
+            28.634134525561265,
+            31.13275010370797,
+            32.731864073721866,
+            30.083331560886354,
+            27.434799048050845
+          ],
+          "closest_distances": [
+            0.0008005997227640472,
+            0.01777583519180795,
+            0.3859051797777337,
+            0.7281861597827339,
+            0.4230410144326687
+          ],
+          "threat_window": [
+            27.38482673648791,
+            32.58194713903306
+          ],
+          "initial": [
+            2.2174490838494214,
+            -1.000199832502133
+          ],
+          "final": [
+            1.9205928016672655,
+            0.26545270580725167
+          ],
+          "direction": [
+            -0.2283509862939659,
+            0.9735788756226036
+          ],
+          "found": true,
+          "radius": 0.12,
+          "ramp_seconds": 1.0,
+          "motion": "scheduled_straight_trapezoid_then_park",
+          "role_basis": "Sampled nominal robot-center distance < 0.25 m; dense interpolation audit accompanies proposal, not control input"
+        }
+      ],
+      "status": "geometry_audited_draft_not_controller_qualified",
+      "leader_peak_speed": 0.12,
+      "formation_radius": 0.4,
+      "body_proxy_radius": 0.13,
+      "reference_geometry": {
+        "radius": 0.75,
+        "original_mean_speed": 0.15,
+        "original_speed_amplitude": 0.03,
+        "time_scale": 1.5,
+        "source_type": "real_circle_s_trajectory"
+      }
+    },
+    {
+      "kind": "eight",
+      "duration": 292.70061379336363,
+      "actors": [
+        {
+          "name": "design_eight_actor_0",
+          "event": 54.88136508625568,
+          "start": 37.71469841958901,
+          "end": 63.71469841958901,
+          "speed": 0.06,
+          "target_slot": 4,
+          "direction_degrees": 254.85849218561552,
+          "relative_direction": 90,
+          "back": 1.0,
+          "forward": 0.5,
+          "parking_before": 0.8462305230009965,
+          "parking_after": 0.9008959008251082,
+          "roles": [
+            false,
+            false,
+            true,
+            false,
+            true
+          ],
+          "closest_times": [
+            53.29100842079003,
+            47.24202904094426,
+            47.04206278045349,
+            51.24135425075965,
+            54.89073850471619
+          ],
+          "closest_distances": [
+            0.44728807399341425,
+            0.3789388187148703,
+            0.09102989474979448,
+            0.290711455545493,
+            0.0009271075132003152
+          ],
+          "threat_window": [
+            44.59247608944156,
+            57.34032519572811
+          ],
+          "initial": [
+            2.15257762568009,
+            2.8945598803267076
+          ],
+          "final": [
+            1.7607718132344767,
+            1.4466343969768796
+          ],
+          "direction": [
+            -0.26120387496374203,
+            -0.965283655566552
+          ],
+          "found": true,
+          "radius": 0.12,
+          "ramp_seconds": 1.0,
+          "motion": "scheduled_straight_trapezoid_then_park",
+          "role_basis": "Sampled nominal robot-center distance < 0.25 m; dense interpolation audit accompanies proposal, not control input"
+        },
+        {
+          "name": "design_eight_actor_1",
+          "event": 128.05651853459656,
+          "start": 119.43151853459656,
+          "end": 134.80651853459656,
+          "speed": 0.08,
+          "target_slot": 1,
+          "direction_degrees": 101.84415826801151,
+          "relative_direction": 135,
+          "back": 0.65,
+          "forward": 0.5,
+          "parking_before": 0.7125474782188959,
+          "parking_after": 1.0073566471314592,
+          "roles": [
+            true,
+            true,
+            false,
+            false,
+            false
+          ],
+          "closest_times": [
+            125.02890437185353,
+            128.07838984433778,
+            128.97823801654624,
+            126.42866819528892,
+            123.82910680890892
+          ],
+          "closest_distances": [
+            0.013286458698824558,
+            0.0034500164254335545,
+            0.44666088246609725,
+            0.719844262946515,
+            0.4237940025740903
+          ],
+          "threat_window": [
+            123.37918272280469,
+            129.57813679801853
+          ],
+          "initial": [
+            -1.5107473879710682,
+            0.7009700179651044
+          ],
+          "final": [
+            -1.7467853607897177,
+            1.82648593317362
+          ],
+          "direction": [
+            -0.2052504111466516,
+            0.9787094914856658
+          ],
+          "found": true,
+          "radius": 0.12,
+          "ramp_seconds": 1.0,
+          "motion": "scheduled_straight_trapezoid_then_park",
+          "role_basis": "Sampled nominal robot-center distance < 0.25 m; dense interpolation audit accompanies proposal, not control input"
+        },
+        {
+          "name": "design_eight_actor_2",
+          "event": 237.81924870710796,
+          "start": 232.31924870710796,
+          "end": 246.31924870710796,
+          "speed": 0.1,
+          "target_slot": 3,
+          "direction_degrees": 344.8584921856155,
+          "relative_direction": 180,
+          "back": 0.5,
+          "forward": 0.8,
+          "parking_before": 0.972953548629092,
+          "parking_after": 0.866526228251076,
+          "roles": [
+            false,
+            false,
+            false,
+            true,
+            true
+          ],
+          "closest_times": [
+            241.4092679774813,
+            239.30962224232823,
+            237.15998494205246,
+            237.80987528864745,
+            240.50941980527284
+          ],
+          "closest_distances": [
+            0.42853597779420577,
+            0.7131266778271846,
+            0.4543322663920317,
+            0.001674445399687637,
+            0.01656858794164969
+          ],
+          "threat_window": [
+            236.46010303033475,
+            241.9591751938309
+          ],
+          "initial": [
+            -2.5740155784996244,
+            -2.4142109947133346
+          ],
+          "final": [
+            -1.3191468262631068,
+            -2.7537760321661993
+          ],
+          "direction": [
+            0.965283655566552,
+            -0.2612038749637421
+          ],
+          "found": true,
+          "radius": 0.12,
+          "ramp_seconds": 1.0,
+          "motion": "scheduled_straight_trapezoid_then_park",
+          "role_basis": "Sampled nominal robot-center distance < 0.25 m; dense interpolation audit accompanies proposal, not control input"
+        }
+      ],
+      "status": "geometry_audited_draft_not_controller_qualified",
+      "leader_peak_speed": 0.12,
+      "formation_radius": 0.4,
+      "body_proxy_radius": 0.13,
+      "reference_geometry": {
+        "amplitude": 2.5,
+        "phase_rate": 0.02146625258399798,
+        "period": 292.70061379336363,
+        "source_type": "eight_slow_slow",
+        "time_scale": 1.552824984374854
+      }
+    }
+  ],
+  "open_items": [
+    "Physical field dimensions unknown; nominal footprint is not required avoidance space",
+    "Curve guidance and evaluation are not implemented by this file; original line-only guard remains",
+    "Independent bounded continuous-avoidance witness and controller/sensor validation still required",
+    "New curve progress criterion must be frozen before experiments; old results must not be regraded"
+  ]
+}

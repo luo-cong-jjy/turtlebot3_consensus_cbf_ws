@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "Step 5: offline upper-robot support/active-reference/return-chain diagnosis on retained five-robot/two-actor runs; then minimal recovery repair. Do not add actors, move scene, or relax acceptance.",
+  "next_task": "User priority: finalize line/S/eight dynamic-scene design and physical constraints before control tuning; nominal geometry only, no new controller/Gazebo trial",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -381,5 +381,17 @@
     "fault_stops": 0,
     "results": "docs/stages/five_two_actor_2026-12-12.json",
     "qualified_for_display": false
+  },
+  "scenario_design_review": {
+    "status": "nominal_geometry_audited_proposal",
+    "date": "2026-12-12",
+    "document": "docs/三类轨迹与动态障碍场景设计方案.md",
+    "manifest": "docs/scenario_design/scene_suite_proposal_v1.json",
+    "summary": "docs/stages/scenario_design_review_2026-12-12.json",
+    "controller_runs": 0,
+    "unit_checks": 438,
+    "curve_control_ready": false,
+    "hardware_field_dimensions_known": false,
+    "historical_results_regraded": false
   }
 }
