@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "Step 5: run nine fixed single/double-actor regressions with default-off successor-backup guard; no side-score, scene, or constraint tuning",
+  "next_task": "Step 5: fix explicit cleared-target return handoff, then exactly three unchanged double-actor regressions; preserve failed V1 and old formal data",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -298,7 +298,7 @@
     "next": "Candidate-side / forecast-update / future input feasibility replay before control changes"
   },
   "successor_backup_guard": {
-    "status": "source_frozen_before_trials",
+    "status": "completed_not_promoted",
     "date": "2026-12-12",
     "default": false,
     "first_step_only_path": true,
@@ -315,6 +315,11 @@
     "runs_planned": 9,
     "unit_checks": 418,
     "evidence": "四脚本对比证据/预测选侧修复_2026-12-12",
-    "limits": "Finite extra-step witness is not recursive feasibility or physical safety; no second command is committed."
+    "limits": "Finite extra-step witness is not recursive feasibility or physical safety; no second command is committed.",
+    "source_commit": "db37121a55bfdba4341ce9aaf02f68c13d67e2f6",
+    "runs": 9,
+    "isolated_passed": "6/6",
+    "double_passed": "0/3",
+    "results": "docs/stages/backup_successor_v1_2026-12-12.json"
   }
 }
