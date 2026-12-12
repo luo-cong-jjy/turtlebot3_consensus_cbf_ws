@@ -345,9 +345,9 @@
     "qualification": "Not five-robot, hardware, statistical or physical-safety qualification"
   },
   "five_two_actor": {
-    "status": "source_frozen_before_trials",
+    "status": "startup_wiring_corrected_trials_pending",
     "date": "2026-12-12",
-    "unit_checks": 431,
+    "unit_checks": 432,
     "scene": "active_five_double_crossing_v1",
     "protocol": "five_robot_two_actor_v1_2026_12_12",
     "seeds": [
@@ -370,7 +370,8 @@
       ]
     },
     "offline_witness_qualified": true,
-    "evidence": "四脚本对比证据/五机双障准备_2026-12-12",
-    "limits": "Offline rigid witness is not a minimum-width plan or actual sensor/controller guarantee. No five-robot outcome yet."
+    "evidence": "四脚本对比证据/五机双障验证_2026-12-12_v2",
+    "limits": "Offline rigid witness is not a minimum-width plan or actual sensor/controller guarantee. No five-robot outcome yet.",
+    "startup_failure_retained": "四脚本对比证据/五机双障准备_2026-12-12/five_double_6103"
   }
 }
