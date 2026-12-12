@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "Step 5: first isolate both fixed actor routes (six development runs) before changing control; then decide individual-route versus interaction repair",
+  "next_task": "Step 5: replay two-side candidates and forecast/input feasibility for failed first isolated route, then minimal protected repair and fixed regression; do not attribute all failures solely to second encounter",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -270,7 +270,7 @@
     "results": "docs/stages/two_actor_scene_v1_2026-12-12.json"
   },
   "actor_isolation": {
-    "status": "source_frozen_before_trials",
+    "status": "completed_development_diagnosis",
     "date": "2026-12-12",
     "seeds": [
       6103,
@@ -287,6 +287,14 @@
     "shared_acceptance_rules_changed": false,
     "unit_checks": 412,
     "evidence": "四脚本对比证据/双障路线单独验证_2026-12-12",
-    "limits": "Actor removal changes sensor returns/scheduling; same seed is not identical noise or a causal proof."
+    "limits": "Actor removal changes sensor returns/scheduling; same seed is not identical noise or a causal proof.",
+    "source_commit": "c7d01e176cb07814f34f0f685a1c4676928ee9f8",
+    "runs": 6,
+    "passed": 5,
+    "first_route": "2/3",
+    "second_route": "3/3",
+    "results": "docs/stages/actor_isolation_2026-12-12.json",
+    "safety_limit": "Failed first route has circle-proxy overlap; no physical safety guarantee",
+    "next": "Candidate-side / forecast-update / future input feasibility replay before control changes"
   }
 }

@@ -1,0 +1,324 @@
+{
+  "cases": [
+    {
+      "seed": 6103,
+      "actor": "first",
+      "case": "O_isolated_first_6103",
+      "completed": true,
+      "passed": false,
+      "failure": null,
+      "checks": {
+        "truth_covers_motion_window": true,
+        "task_endpoint_fresh": true,
+        "sampled_proxy_clearance_positive": false,
+        "linear_swept_proxy_clearance_positive": false,
+        "no_sustained_standstill": false,
+        "total_standstill_within_measurement_tolerance": false,
+        "no_crawling_time_avoidance": false,
+        "passed_actor": true,
+        "spatial_detour_observed": true,
+        "tracking_recovered": false,
+        "no_fault_stop": false
+      },
+      "failed_checks": [
+        "sampled_proxy_clearance_positive",
+        "linear_swept_proxy_clearance_positive",
+        "no_sustained_standstill",
+        "total_standstill_within_measurement_tolerance",
+        "no_crawling_time_avoidance",
+        "tracking_recovered",
+        "no_fault_stop"
+      ],
+      "minimum_proxy_clearance": -0.04287493897303146,
+      "standstill_seconds": 7.557,
+      "longest_standstill_seconds": 3.7040000000000006,
+      "minimum_rolling_speed": 0.00014514588990111044,
+      "fault_stops": 185,
+      "final_position_error": 1.3986662507161718,
+      "first_spatial_selection": {
+        "publication_trajectory_time": 5.069000000000001,
+        "worker_cycle": 62,
+        "side": -1,
+        "obstacle": "tracked_1",
+        "preview_scope": "extended_preview_qualified",
+        "crossing_side_preference": null,
+        "target_offset": -0.5169910060422649
+      },
+      "fixed_window_y_extrema": {
+        "window": [
+          4,
+          15
+        ],
+        "minimum": -0.5256943441604758,
+        "maximum": 0.0001605178327717507
+      },
+      "first_fault": {
+        "trajectory_time": 11.668999999999999,
+        "cycle_id": 129,
+        "recorded_first_step_infeasible": true,
+        "input_sha256": "2fd194ade860d8d7fa7c2fea807d69fc61ac33a1939b740526758ec1c3cd5d45"
+      }
+    },
+    {
+      "seed": 6103,
+      "actor": "second",
+      "case": "O_isolated_second_6103",
+      "completed": true,
+      "passed": true,
+      "failure": null,
+      "checks": {
+        "truth_covers_motion_window": true,
+        "task_endpoint_fresh": true,
+        "sampled_proxy_clearance_positive": true,
+        "linear_swept_proxy_clearance_positive": true,
+        "no_sustained_standstill": true,
+        "total_standstill_within_measurement_tolerance": true,
+        "no_crawling_time_avoidance": true,
+        "passed_actor": true,
+        "spatial_detour_observed": true,
+        "tracking_recovered": true,
+        "no_fault_stop": true
+      },
+      "failed_checks": [],
+      "minimum_proxy_clearance": 0.20494447714830127,
+      "standstill_seconds": 0.0,
+      "longest_standstill_seconds": 0.0,
+      "minimum_rolling_speed": 0.11677709764441424,
+      "fault_stops": 0,
+      "final_position_error": 0.0009492992543331314,
+      "first_spatial_selection": {
+        "publication_trajectory_time": 12.411,
+        "worker_cycle": 136,
+        "side": 1,
+        "obstacle": "tracked_1",
+        "preview_scope": "extended_preview_qualified",
+        "crossing_side_preference": null,
+        "target_offset": 0.2725128326646957
+      },
+      "fixed_window_y_extrema": {
+        "window": [
+          14,
+          30
+        ],
+        "minimum": 0.030339489471243923,
+        "maximum": 0.812609406117166
+      },
+      "first_fault": null
+    },
+    {
+      "seed": 6203,
+      "actor": "first",
+      "case": "O_isolated_first_6203",
+      "completed": true,
+      "passed": true,
+      "failure": null,
+      "checks": {
+        "truth_covers_motion_window": true,
+        "task_endpoint_fresh": true,
+        "sampled_proxy_clearance_positive": true,
+        "linear_swept_proxy_clearance_positive": true,
+        "no_sustained_standstill": true,
+        "total_standstill_within_measurement_tolerance": true,
+        "no_crawling_time_avoidance": true,
+        "passed_actor": true,
+        "spatial_detour_observed": true,
+        "tracking_recovered": true,
+        "no_fault_stop": true
+      },
+      "failed_checks": [],
+      "minimum_proxy_clearance": 0.192546404813847,
+      "standstill_seconds": 0.0,
+      "longest_standstill_seconds": 0.0,
+      "minimum_rolling_speed": 0.11444643867488136,
+      "fault_stops": 0,
+      "final_position_error": 0.002252120489242451,
+      "first_spatial_selection": {
+        "publication_trajectory_time": 4.928999999999999,
+        "worker_cycle": 61,
+        "side": 1,
+        "obstacle": "tracked_1",
+        "preview_scope": "extended_preview_qualified",
+        "crossing_side_preference": null,
+        "target_offset": 0.5155519553580843
+      },
+      "fixed_window_y_extrema": {
+        "window": [
+          4,
+          15
+        ],
+        "minimum": 9.981349821082032e-05,
+        "maximum": 0.5540125763423989
+      },
+      "first_fault": null
+    },
+    {
+      "seed": 6203,
+      "actor": "second",
+      "case": "O_isolated_second_6203",
+      "completed": true,
+      "passed": true,
+      "failure": null,
+      "checks": {
+        "truth_covers_motion_window": true,
+        "task_endpoint_fresh": true,
+        "sampled_proxy_clearance_positive": true,
+        "linear_swept_proxy_clearance_positive": true,
+        "no_sustained_standstill": true,
+        "total_standstill_within_measurement_tolerance": true,
+        "no_crawling_time_avoidance": true,
+        "passed_actor": true,
+        "spatial_detour_observed": true,
+        "tracking_recovered": true,
+        "no_fault_stop": true
+      },
+      "failed_checks": [],
+      "minimum_proxy_clearance": 0.21261625599051176,
+      "standstill_seconds": 0.0,
+      "longest_standstill_seconds": 0.0,
+      "minimum_rolling_speed": 0.10701984355004412,
+      "fault_stops": 0,
+      "final_position_error": 0.003249386052804341,
+      "first_spatial_selection": {
+        "publication_trajectory_time": 12.445,
+        "worker_cycle": 137,
+        "side": 1,
+        "obstacle": "tracked_1",
+        "preview_scope": "extended_preview_qualified",
+        "crossing_side_preference": null,
+        "target_offset": 0.2984495001389562
+      },
+      "fixed_window_y_extrema": {
+        "window": [
+          14,
+          30
+        ],
+        "minimum": 0.04364688463159032,
+        "maximum": 0.7904204492197255
+      },
+      "first_fault": null
+    },
+    {
+      "seed": 6301,
+      "actor": "first",
+      "case": "O_isolated_first_6301",
+      "completed": true,
+      "passed": true,
+      "failure": null,
+      "checks": {
+        "truth_covers_motion_window": true,
+        "task_endpoint_fresh": true,
+        "sampled_proxy_clearance_positive": true,
+        "linear_swept_proxy_clearance_positive": true,
+        "no_sustained_standstill": true,
+        "total_standstill_within_measurement_tolerance": true,
+        "no_crawling_time_avoidance": true,
+        "passed_actor": true,
+        "spatial_detour_observed": true,
+        "tracking_recovered": true,
+        "no_fault_stop": true
+      },
+      "failed_checks": [],
+      "minimum_proxy_clearance": 0.18556174314441737,
+      "standstill_seconds": 0.0,
+      "longest_standstill_seconds": 0.0,
+      "minimum_rolling_speed": 0.10745244355956984,
+      "fault_stops": 0,
+      "final_position_error": 0.0018269306143032659,
+      "first_spatial_selection": {
+        "publication_trajectory_time": 5.09,
+        "worker_cycle": 61,
+        "side": 1,
+        "obstacle": "tracked_1",
+        "preview_scope": "extended_preview_qualified",
+        "crossing_side_preference": null,
+        "target_offset": 0.5262089161188644
+      },
+      "fixed_window_y_extrema": {
+        "window": [
+          4,
+          15
+        ],
+        "minimum": -0.0002480693264379104,
+        "maximum": 0.4970070202031836
+      },
+      "first_fault": null
+    },
+    {
+      "seed": 6301,
+      "actor": "second",
+      "case": "O_isolated_second_6301",
+      "completed": true,
+      "passed": true,
+      "failure": null,
+      "checks": {
+        "truth_covers_motion_window": true,
+        "task_endpoint_fresh": true,
+        "sampled_proxy_clearance_positive": true,
+        "linear_swept_proxy_clearance_positive": true,
+        "no_sustained_standstill": true,
+        "total_standstill_within_measurement_tolerance": true,
+        "no_crawling_time_avoidance": true,
+        "passed_actor": true,
+        "spatial_detour_observed": true,
+        "tracking_recovered": true,
+        "no_fault_stop": true
+      },
+      "failed_checks": [],
+      "minimum_proxy_clearance": 0.20236373941203584,
+      "standstill_seconds": 0.0,
+      "longest_standstill_seconds": 0.0,
+      "minimum_rolling_speed": 0.10416522323223454,
+      "fault_stops": 0,
+      "final_position_error": 0.05102388833901051,
+      "first_spatial_selection": {
+        "publication_trajectory_time": 12.558,
+        "worker_cycle": 138,
+        "side": 1,
+        "obstacle": "tracked_1",
+        "preview_scope": "extended_preview_qualified",
+        "crossing_side_preference": null,
+        "target_offset": 0.2742291581375365
+      },
+      "fixed_window_y_extrema": {
+        "window": [
+          14,
+          30
+        ],
+        "minimum": 0.011919295779168943,
+        "maximum": 0.7335057758213812
+      },
+      "first_fault": null
+    }
+  ],
+  "completed": 6,
+  "passed": 5,
+  "scope": "Six frozen route-isolation development runs; never tune between outcomes.\n\nEach existing actor is run alone at its original start/velocity/radius/name.\nRemoving one actor changes sensor returns and scheduling; a shared seed is not\nidentical noise or a causal proof. Original two-actor failures stay unchanged.\n",
+  "limits": "Development diagnosis only; no new method comparison, physical safety proof or matched-noise causal attribution",
+  "source_commit": "c7d01e176cb07814f34f0f685a1c4676928ee9f8",
+  "date": "2026-12-12",
+  "unit_checks": 412,
+  "route_results": {
+    "first": {
+      "passed": 2,
+      "runs": 3
+    },
+    "second": {
+      "passed": 3,
+      "runs": 3
+    }
+  },
+  "audits": {
+    "normal_first_steps": 2222,
+    "uncertified_other_commands": 185,
+    "full_current_candidates": 2201,
+    "first_step_candidates": 21,
+    "worker_inputs": 2401
+  },
+  "previous_double_task_passed": "0/3",
+  "previous_double_geometry_and_passing": "3/3",
+  "interpretation": "Both routes have successful isolated runs. The only failure selected negative-y for a downward-crossing actor; both successful first-route runs selected positive-y. The failure had an initially qualified extended preview, followed by recorded first-step infeasibility. This motivates checking side ranking/commitment, forecast updates and future input feasibility; it does not establish side as the sole cause.",
+  "next_task": "Read-only two-side candidate and forecast/viability replay for the failed isolated first route and successful controls; then a minimal protected control change and fixed regression. Original dual scene, limits and data stay unchanged.",
+  "original_controller_changed": false,
+  "original_double_scene_changed": false,
+  "raw_results_uploaded": false
+}
