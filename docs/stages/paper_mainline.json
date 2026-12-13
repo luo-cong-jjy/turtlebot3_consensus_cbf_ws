@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "canonical_document": "docs/第二篇论文主线与实验计划.md",
   "status": {
     "method_prototype": "implemented",
@@ -393,5 +393,13 @@
     "curve_control_ready": false,
     "hardware_field_dimensions_known": false,
     "historical_results_regraded": false
+  },
+  "feng_scene_review": {
+    "status": "literature_review_only",
+    "date": "2026-12-13",
+    "summary": "docs/stages/feng_scene_review_2026-12-13.json",
+    "document": "docs/文献补充_Feng2026实验设置核查.md",
+    "scene_parameters_changed": false,
+    "controller_runs": 0
   }
 }

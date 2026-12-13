@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-13",
+  "doi": "10.1109/JIOT.2026.3757306",
+  "version": "Accepted author version, pending final editing per local header",
+  "local_pdf_sha256": "96ae02e1ec71feeb6b9bd30692b8f46a08ee5d253d2d1f57dd155ef57a79d2ed",
+  "source_pages": [
+    8,
+    9
+  ],
+  "physical_robots": 5,
+  "virtual_leader": 1,
+  "reference": "composite U-curve; full formula not supplied",
+  "validation": "numerical simulation example, not demonstrated hardware/Gazebo",
+  "formation_radius": 0.7,
+  "adjacent_nominal_distance": 0.8228993532094624,
+  "our_adjacent_nominal_distance": 0.4702282018339785,
+  "v_limits": [
+    -0.22,
+    0.22
+  ],
+  "omega_limits": [
+    -2.8,
+    2.8
+  ],
+  "input_delta": [
+    0.18,
+    0.18,
+    0.18,
+    2.5
+  ],
+  "dt": 0.1,
+  "prediction_horizon": 3,
+  "control_horizon": 2,
+  "safety_ds": 0.25,
+  "warning_parameter_dw": 0.3,
+  "dynamic_obstacle_motion_specified": false,
+  "obstacle_positions_sizes_exactly_reproducible": false,
+  "implications": [
+    "Add separate static-formation recovery calibration before dynamic tests",
+    "Retain line/S/eight proposal and current R0.4/input constraints",
+    "Report individual/centroid/relative recovery separately",
+    "Do not interpret MPC robot prediction as a documented obstacle-motion predictor",
+    "Check squared-CBF warning parameter units before numeric reuse"
+  ],
+  "controller_changes": 0,
+  "simulation_runs": 0,
+  "proposal_trajectory_or_actor_changes": 0,
+  "artifact": "docs/文献补充_Feng2026实验设置核查.md",
+  "page_images_or_fulltext_uploaded": false
+}
