@@ -1,0 +1,20 @@
+<launch>
+  <!-- Environment preview only: no robots, observer, planner or controller. -->
+  <arg name="scene" default="line" />
+  <arg name="gui" default="true" />
+  <arg name="autoplay" default="false" />
+  <arg name="start_time" default="0" />
+  <arg name="output_dir" default="" />
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(find tb3_distributed_control)/worlds/consensus_dynamic_obstacles.world" />
+    <arg name="gui" value="$(arg gui)" />
+    <arg name="use_sim_time" value="true" />
+  </include>
+  <node pkg="tb3_distributed_control" type="cbf_scene_preview.py" name="scene_preview" output="screen" required="true">
+    <param name="scene" value="$(arg scene)" />
+    <param name="autoplay" value="$(arg autoplay)" />
+    <param name="start_time" value="$(arg start_time)" type="double" />
+    <param name="output_dir" value="$(arg output_dir)" />
+    <param name="manifest" value="$(find tb3_distributed_control)/../../docs/scenario_design/scene_suite_proposal_v1.json" />
+  </node>
+</launch>

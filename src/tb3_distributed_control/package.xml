@@ -25,6 +25,8 @@
   <build_depend>message_generation</build_depend>
 
   <!-- Runtime dependencies -->
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>gazebo_ros</exec_depend>
   <exec_depend>rospy</exec_depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>geometry_msgs</exec_depend>

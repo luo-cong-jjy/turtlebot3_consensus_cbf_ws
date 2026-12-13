@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Isolated headless scene playback check; no robot/control experiment."""
+import argparse,json,os,subprocess,time,sys
+from pathlib import Path
+import xmlrpc.client
+import numpy as np
+from run_cbf_single_comparison import REPO
+from run_cbf_gazebo import free_port,stop
+from design_cbf_scenario_suite import MANIFEST,actor_motion
+
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--scene',required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
+    a.output.mkdir(parents=True,exist_ok=False);case=next(c for c in json.loads(MANIFEST.read_text())['primary_cases'] if c['kind']==a.scene)
+    initial=case['actors'][0]['event']-1.5
+    env=os.environ.copy();env.pop('ROS_HOSTNAME',None);env.update(ROS_MASTER_URI='http://127.0.0.1:'+str(free_port()),ROS_IP='127.0.0.1',GAZEBO_MASTER_URI='http://127.0.0.1:'+str(free_port()),ROS_HOME=str(a.output/'ros_home'),ROS_LOG_DIR=str(a.output/'roslog'))
+    os.environ.update(env);processes=[];streams=[];result=dict(scene=a.scene,passed=False,controller_experiment=False)
+    try:
+        for cmd,label in [(['roscore'],'master'),(['roslaunch','tb3_distributed_control','gazebo_scene_preview.launch','scene:='+a.scene,'gui:=false','start_time:='+str(initial),'output_dir:='+str(a.output/'playback')],'launch')]:
+            f=(a.output/(label+'.log')).open('w');streams.append(f);processes.append(subprocess.Popen(cmd,cwd=REPO,env=env,stdout=f,stderr=subprocess.STDOUT,start_new_session=True))
+            if label=='master':time.sleep(2)
+        import rospy,rosnode
+        from gazebo_msgs.srv import GetWorldProperties,GetModelState
+        from std_srvs.srv import Trigger
+        rospy.init_node('scene_only_validation',anonymous=True,disable_signals=True)
+        end=time.monotonic()+90
+        while time.monotonic()<end and not rospy.get_param('/scene_preview/ready',False):time.sleep(.1)
+        assert rospy.get_param('/scene_preview/ready',False),'Scene not ready'
+        nodes=rosnode.get_node_names();assert not any('controller' in n or 'leader' in n for n in nodes),nodes
+        world=rospy.ServiceProxy('/gazebo/get_world_properties',GetWorldProperties)();assert not any('tb3' in n or 'jackal' in n for n in world.model_names)
+        get=rospy.ServiceProxy('/gazebo/get_model_state',GetModelState)
+        def error():
+            stamp=rospy.get_param('/scene_preview/scene_time');values=[]
+            for actor in case['actors']:
+                observed=get(actor['name'],'world');assert observed.success;expected,_=actor_motion(actor,np.array([stamp]));values.append(float(np.linalg.norm(np.array([observed.pose.position.x,observed.pose.position.y])-expected[0])))
+            return max(values)
+        time.sleep(.2);before=rospy.get_param('/scene_preview/scene_time');assert abs(before-initial)<1e-8;assert error()<.025
+        assert rospy.ServiceProxy('/scene_preview/start',Trigger)().success
+        end=time.monotonic()+10
+        while rospy.get_param('/scene_preview/scene_time')<initial+2 and time.monotonic()<end:time.sleep(.05)
+        assert rospy.get_param('/scene_preview/scene_time')>=initial+2
+        running_error=error();assert running_error<.025,running_error
+        assert rospy.ServiceProxy('/scene_preview/pause',Trigger)().success;time.sleep(.15);paused=rospy.get_param('/scene_preview/scene_time');time.sleep(.25);assert rospy.get_param('/scene_preview/scene_time')==paused
+        assert rospy.ServiceProxy('/scene_preview/reset',Trigger)().success;time.sleep(.15);assert abs(rospy.get_param('/scene_preview/scene_time')-initial)<1e-8;assert error()<.025
+        result.update(passed=True,model_names=world.model_names,node_names=nodes,actor_count=len(case['actors']),start_time=initial,maximum_running_pose_error=running_error,pause_reset_passed=True,no_robots_or_controllers=True)
+    except Exception as exc:result['error']=repr(exc);raise
+    finally:
+        for child in reversed(processes):stop(child)
+        for f in streams:f.close()
+        (a.output/'validation.json').write_text(json.dumps(result,indent=2))
+
+
+if __name__=='__main__':main()
