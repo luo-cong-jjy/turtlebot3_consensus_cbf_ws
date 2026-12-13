@@ -14,6 +14,7 @@ import sys
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parent/'tests'))
 from design_cbf_scenario_suite import reference,actor_motion,audit_case
+from cbf_scene_arena import prepare_case,preview_reference
 
 
 def visual(name,xy,size,color,yaw=0.,z=.012):
@@ -22,7 +23,7 @@ def visual(name,xy,size,color,yaw=0.,z=.012):
 
 def layout_sdf(case):
     """Ground markings have visuals only; they cannot block a future robot."""
-    t=np.linspace(0,case['duration'],181);p,_=reference(case['kind'],t);parts=[]
+    t=np.linspace(0,case['duration'],181);p,_=preview_reference(case,t);parts=[]
     def line(points,prefix,color,width):
         for i,(a,b) in enumerate(zip(points[:-1],points[1:])):
             delta=b-a
@@ -58,10 +59,11 @@ class ScenePreview:
         self.ros=rospy;self.ModelState=ModelState;self.Response=TriggerResponse;self.String=String
         self.lock=threading.RLock();self.playing=False;self.elapsed=0.;self.last=0.;self.closed=False;self.run=0
         manifest=Path(rospy.get_param('~manifest'));self.case=next(c for c in json.loads(manifest.read_text())['primary_cases'] if c['kind']==rospy.get_param('~scene','line'))
-        self.elapsed=float(rospy.get_param('~start_time',0.))
-        if not np.isfinite(self.elapsed) or not 0<=self.elapsed<=self.case['duration']:raise ValueError('start_time outside scene duration')
         audit,*_=audit_case(self.case)
         if not audit['nominal_geometry_screen_passed']:raise ValueError('Unscreened scene')
+        self.case=prepare_case(self.case,rospy.get_param('~arena','simulation'))
+        self.elapsed=float(rospy.get_param('~start_time',0.))
+        if not np.isfinite(self.elapsed) or not 0<=self.elapsed<=self.case['duration']:raise ValueError('start_time outside transformed scene duration')
         requested=rospy.get_param('~output_dir','')
         self.path=Path(requested) if requested else manifest.parents[2]/'scene_preview_output'/datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d-%H-%M-%S-%f')
         self.path.mkdir(parents=True,exist_ok=False)
