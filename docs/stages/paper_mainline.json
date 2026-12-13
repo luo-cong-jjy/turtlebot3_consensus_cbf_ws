@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "User priority: finalize line/S/eight dynamic-scene design and physical constraints before control tuning; nominal geometry only, no new controller/Gazebo trial",
+  "next_task": "User priority: standalone Gazebo scene design/viewing, no formation experiments; review layout/timing before control integration",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -401,5 +401,65 @@
     "document": "docs/文献补充_Feng2026实验设置核查.md",
     "scene_parameters_changed": false,
     "controller_runs": 0
+  },
+  "standalone_scene_preview": {
+    "date": "2026-12-13",
+    "status": "standalone_environment_preview_verified",
+    "runtime_commit": "69a49a468a74d46a031a4f974c32db23febb4926",
+    "scenes": [
+      {
+        "scene": "line",
+        "actors": 3,
+        "pose_error": 0.0010799999999988605,
+        "late_actor_checks": [
+          {
+            "actor": "design_line_actor_1",
+            "scene_time": 29.5,
+            "pose_error": 0.002080000000000304
+          },
+          {
+            "actor": "design_line_actor_2",
+            "scene_time": 39.5,
+            "pose_error": 0.0029000000000023226
+          }
+        ]
+      },
+      {
+        "scene": "s",
+        "actors": 2,
+        "pose_error": 0.0006599999999992122,
+        "late_actor_checks": [
+          {
+            "actor": "design_s_actor_1",
+            "scene_time": 28.129986078681583,
+            "pose_error": 0.0010399999999993446
+          }
+        ]
+      },
+      {
+        "scene": "eight",
+        "actors": 3,
+        "pose_error": 0.0004799999999999086,
+        "late_actor_checks": [
+          {
+            "actor": "design_eight_actor_1",
+            "scene_time": 127.55651853459656,
+            "pose_error": 0.0011200000000011427
+          },
+          {
+            "actor": "design_eight_actor_2",
+            "scene_time": 237.31924870710796,
+            "pose_error": 0.0012000000000013248
+          }
+        ]
+      }
+    ],
+    "robots_spawned": 0,
+    "formation_experiments": 0,
+    "unit_tests": 2,
+    "documentation": "docs/Gazebo独立场景预览.md",
+    "evidence": "四脚本对比证据/独立场景预览_2026-12-13_v2",
+    "limits": "Short headless environment playback only; no formation or avoidance performance qualification",
+    "raw_data_uploaded": false
   }
 }
