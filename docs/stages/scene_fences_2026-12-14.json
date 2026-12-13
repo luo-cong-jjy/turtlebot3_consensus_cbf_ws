@@ -1,0 +1,166 @@
+{
+  "date": "2026-12-14",
+  "runtime_commit": "01c9e11",
+  "status": "six_fenced_environment_previews_checked",
+  "rows": [
+    {
+      "arena": "simulation",
+      "scene": "line",
+      "transform": {
+        "scale": 0.9,
+        "translation": [
+          -3.2631966011250104,
+          0.23798617294691393
+        ],
+        "speeds_and_actor_radius_scaled": false,
+        "limitation": "New boundary-preview geometry; original CPA roles/control qualifications are not inherited"
+      },
+      "actor_count": 3,
+      "maximum_running_pose_error": 0.0006600000000000833,
+      "late_actor_checks": [
+        {
+          "actor": "design_line_actor_1",
+          "scene_time": 26.5,
+          "pose_error": 0.0012799999999999478
+        },
+        {
+          "actor": "design_line_actor_2",
+          "scene_time": 35.5,
+          "pose_error": 0.002200000000000126
+        }
+      ]
+    },
+    {
+      "arena": "simulation",
+      "scene": "s",
+      "transform": {
+        "scale": 1.0,
+        "translation": [
+          0.0,
+          0.0
+        ],
+        "speeds_and_actor_radius_scaled": false,
+        "limitation": "New boundary-preview geometry; original CPA roles/control qualifications are not inherited"
+      },
+      "actor_count": 2,
+      "maximum_running_pose_error": 0.00017999999999978515,
+      "late_actor_checks": [
+        {
+          "actor": "design_s_actor_1",
+          "scene_time": 28.129986078681583,
+          "pose_error": 0.0011199999999992943
+        }
+      ]
+    },
+    {
+      "arena": "simulation",
+      "scene": "eight",
+      "transform": {
+        "scale": 1.0,
+        "translation": [
+          0.0,
+          0.0
+        ],
+        "speeds_and_actor_radius_scaled": false,
+        "limitation": "New boundary-preview geometry; original CPA roles/control qualifications are not inherited"
+      },
+      "actor_count": 3,
+      "maximum_running_pose_error": 0.00035999999999993145,
+      "late_actor_checks": [
+        {
+          "actor": "design_eight_actor_1",
+          "scene_time": 127.55651853459656,
+          "pose_error": 0.000640000000000653
+        },
+        {
+          "actor": "design_eight_actor_2",
+          "scene_time": 237.31924870710796,
+          "pose_error": 0.0014000000000015458
+        }
+      ]
+    },
+    {
+      "arena": "real",
+      "scene": "line",
+      "transform": {
+        "scale": 0.53,
+        "translation": [
+          -0.49619660112501074,
+          2.0229851719833016
+        ],
+        "speeds_and_actor_radius_scaled": false,
+        "limitation": "New boundary-preview geometry; original CPA roles/control qualifications are not inherited"
+      },
+      "actor_count": 3,
+      "maximum_running_pose_error": 0.0007200000000012168,
+      "late_actor_checks": [
+        {
+          "actor": "design_line_actor_1",
+          "scene_time": 15.4,
+          "pose_error": 0.00032000000000032003
+        },
+        {
+          "actor": "design_line_actor_2",
+          "scene_time": 20.700000000000003,
+          "pose_error": 0.0008999999999991843
+        }
+      ]
+    },
+    {
+      "arena": "real",
+      "scene": "s",
+      "transform": {
+        "scale": 1.0,
+        "translation": [
+          -0.0881966011250106,
+          1.9
+        ],
+        "speeds_and_actor_radius_scaled": false,
+        "limitation": "New boundary-preview geometry; original CPA roles/control qualifications are not inherited"
+      },
+      "actor_count": 2,
+      "maximum_running_pose_error": 0.0005999999999983857,
+      "late_actor_checks": [
+        {
+          "actor": "design_s_actor_1",
+          "scene_time": 28.129986078681583,
+          "pose_error": 0.0008800000000006345
+        }
+      ]
+    },
+    {
+      "arena": "real",
+      "scene": "eight",
+      "transform": {
+        "scale": 0.64,
+        "translation": [
+          1.4118033988749894,
+          1.9
+        ],
+        "speeds_and_actor_radius_scaled": false,
+        "limitation": "New boundary-preview geometry; original CPA roles/control qualifications are not inherited"
+      },
+      "actor_count": 3,
+      "maximum_running_pose_error": 0.00035999999999899345,
+      "late_actor_checks": [
+        {
+          "actor": "design_eight_actor_1",
+          "scene_time": 81.4561718621418,
+          "pose_error": 0.0009599999999980981
+        },
+        {
+          "actor": "design_eight_actor_2",
+          "scene_time": 151.7043191725491,
+          "pose_error": 0.0013000000000000353
+        }
+      ]
+    }
+  ],
+  "scene_checks": 6,
+  "unit_tests": 12,
+  "robots_spawned": 0,
+  "formation_experiments": 0,
+  "physical_controller_qualification": false,
+  "evidence": "四脚本对比证据/场景围栏_2026-12-14",
+  "limits": "Boundary fit uses nominal footprint and prescribed actor path, not actual avoidance routes. Original control/CPA qualifications are not inherited by resized scenes."
+}

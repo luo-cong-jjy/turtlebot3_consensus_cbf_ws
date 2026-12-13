@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-13",
+  "updated": "2026-12-14",
   "canonical_document": "docs/第二篇论文主线与实验计划.md",
   "status": {
     "method_prototype": "implemented",
@@ -461,5 +461,10 @@
     "evidence": "四脚本对比证据/独立场景预览_2026-12-13_v2",
     "limits": "Short headless environment playback only; no formation or avoidance performance qualification",
     "raw_data_uploaded": false
+  },
+  "scene_fences": {
+    "status": "six_fenced_environment_previews_checked",
+    "record": "docs/stages/scene_fences_2026-12-14.json",
+    "formation_experiments": 0
   }
 }
