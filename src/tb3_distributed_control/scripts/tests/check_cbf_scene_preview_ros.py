@@ -42,7 +42,16 @@ def main():
         running_error=error();assert running_error<.025,running_error
         assert rospy.ServiceProxy('/scene_preview/pause',Trigger)().success;time.sleep(.15);paused=rospy.get_param('/scene_preview/scene_time');time.sleep(.25);assert rospy.get_param('/scene_preview/scene_time')==paused
         assert rospy.ServiceProxy('/scene_preview/reset',Trigger)().success;time.sleep(.15);assert abs(rospy.get_param('/scene_preview/scene_time')-initial)<1e-8;assert error()<.025
-        result.update(passed=True,model_names=world.model_names,node_names=nodes,actor_count=len(case['actors']),start_time=initial,maximum_running_pose_error=running_error,pause_reset_passed=True,no_robots_or_controllers=True)
+        late=[]
+        for actor in case['actors'][1:]:
+            stamp=actor['event']-.5;rospy.set_param('/scene_preview/start_time',stamp)
+            assert rospy.ServiceProxy('/scene_preview/reset',Trigger)().success;time.sleep(.1);assert error()<.025
+            assert rospy.ServiceProxy('/scene_preview/start',Trigger)().success;end=time.monotonic()+10
+            while rospy.get_param('/scene_preview/scene_time')<stamp+1 and time.monotonic()<end:time.sleep(.05)
+            assert rospy.get_param('/scene_preview/scene_time')>=stamp+1
+            measured=error();assert measured<.025;late.append(dict(actor=actor['name'],scene_time=stamp,pose_error=measured))
+            rospy.ServiceProxy('/scene_preview/pause',Trigger)()
+        result.update(passed=True,model_names=world.model_names,node_names=nodes,actor_count=len(case['actors']),start_time=initial,maximum_running_pose_error=running_error,pause_reset_passed=True,no_robots_or_controllers=True,late_actor_checks=late)
     except Exception as exc:result['error']=repr(exc);raise
     finally:
         for child in reversed(processes):stop(child)

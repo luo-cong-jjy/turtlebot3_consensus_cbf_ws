@@ -32,6 +32,8 @@ def layout_sdf(case):
     colors=['1 .45 .05 1','.15 .7 .2 1','.85 .1 .25 1']
     for i,a in enumerate(case['actors']):
         line(np.array([a['initial'],a['final']]),'route_'+str(i),colors[i],.016)
+        tip=np.array(a['final']);direction=np.array(a['direction']);normal=np.array([-direction[1],direction[0]])
+        line(np.array([tip-.2*direction+.08*normal,tip,tip-.2*direction-.08*normal]),'arrow_'+str(i),colors[i],.022)
         for j,point in enumerate((a['initial'],a['final'])):
             parts.append(visual(f'endpoint_{i}_{j}',point,[.16,.16,.012],colors[i]))
     return '<sdf version="1.6"><model name="scene_layout"><static>true</static><link name="markings">'+''.join(parts)+'</link></model></sdf>'
