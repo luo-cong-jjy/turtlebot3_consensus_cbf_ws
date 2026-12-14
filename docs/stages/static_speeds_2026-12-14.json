@@ -1,0 +1,387 @@
+{
+  "date": "2026-12-14",
+  "runtime_commit": "827e5a12bb4e37d248c8897bea6f5a59ba5b65b0",
+  "status": "static_world_and_three_peak_speeds_verified",
+  "scenes": [
+    {
+      "scene": "eight",
+      "world": "consensus_obstacle_1.world",
+      "reference": {
+        "type": "eight_slow_slow",
+        "x0": 0.3,
+        "y0": 0.0,
+        "duration": 180.0,
+        "source_launch": "multi_turtlebot3_consensus_gazebo.launch",
+        "source_sha256": "3c2939c2fe71c006550ea47356d47c1b3c637c66b91555a3d6adb2eafffa1fbd",
+        "lookahead": 0.1
+      },
+      "actors": [
+        {
+          "name": "baseline_eight_actor_0",
+          "speed": 0.05,
+          "period": 81.68140899333461,
+          "amplitude": 0.65,
+          "event": 30.0,
+          "center": [
+            3.0662573214945086,
+            2.1081682858111255
+          ],
+          "direction": [
+            -0.5369818335270238,
+            -0.8435938065573713
+          ],
+          "minimum_static_surface_gap_m": 1.4422061104999515
+        },
+        {
+          "name": "baseline_eight_actor_1",
+          "speed": 0.1,
+          "period": 40.84070449666731,
+          "amplitude": 0.65,
+          "event": 85.0,
+          "center": [
+            -1.5363738083903606,
+            1.044449069243754
+          ],
+          "direction": [
+            0.5028928974626574,
+            0.8643487338346791
+          ],
+          "minimum_static_surface_gap_m": 1.2256235797693944
+        },
+        {
+          "name": "baseline_eight_actor_2",
+          "speed": 0.15,
+          "period": 27.22713633111154,
+          "amplitude": 0.65,
+          "event": 140.0,
+          "center": [
+            0.6661996049742772,
+            -2.973282562365539
+          ],
+          "direction": [
+            0.021259709062651563,
+            -0.9997739868443125
+          ],
+          "minimum_static_surface_gap_m": 0.14538046683709105
+        }
+      ],
+      "gazebo_check": {
+        "scene": "eight",
+        "passed": true,
+        "controller_experiment": false,
+        "reference_mode": "baseline",
+        "reverse_checks": [
+          {
+            "actor": "baseline_eight_actor_0",
+            "time": 70.59070449666731,
+            "reverse_speed": -0.049986686981362716
+          },
+          {
+            "actor": "baseline_eight_actor_1",
+            "time": 105.17035224833366,
+            "reverse_speed": -0.09992365941926033
+          },
+          {
+            "actor": "baseline_eight_actor_2",
+            "time": 153.36356816555576,
+            "reverse_speed": -0.14964544922917006
+          }
+        ],
+        "arena": "simulation",
+        "transform": null,
+        "model_names": [
+          "ground_plane",
+          "Untitled",
+          "obstacles",
+          "scene_layout",
+          "baseline_eight_actor_0",
+          "baseline_eight_actor_1",
+          "baseline_eight_actor_2"
+        ],
+        "node_names": [
+          "/rosout",
+          "/scene_only_validation_845492_1797233925655",
+          "/gazebo",
+          "/scene_preview"
+        ],
+        "actor_count": 3,
+        "start_time": 28.5,
+        "maximum_running_pose_error": 0.0013381550017168287,
+        "pause_reset_passed": true,
+        "no_robots_or_controllers": true,
+        "late_actor_checks": [
+          {
+            "actor": "baseline_eight_actor_1",
+            "scene_time": 84.5,
+            "pose_error": 0.0017999165480836062
+          },
+          {
+            "actor": "baseline_eight_actor_2",
+            "scene_time": 139.5,
+            "pose_error": 0.0008925219288485686
+          }
+        ]
+      }
+    },
+    {
+      "scene": "line",
+      "world": "consensus_obstacle_real_experiment_line.world",
+      "reference": {
+        "type": "real_experiment_trajectory_line",
+        "x0": -0.3,
+        "y0": 0.0,
+        "duration": 32.0,
+        "source_launch": "multi_turtlebot3_consensus_gazebo_real_experiment_line.launch",
+        "source_sha256": "3c2939c2fe71c006550ea47356d47c1b3c637c66b91555a3d6adb2eafffa1fbd",
+        "lookahead": 0.1
+      },
+      "actors": [
+        {
+          "name": "baseline_line_actor_0",
+          "speed": 0.05,
+          "period": 81.68140899333461,
+          "amplitude": 0.65,
+          "event": 8.0,
+          "center": [
+            1.0591347391416552,
+            0.8591347391416552
+          ],
+          "direction": [
+            -0.7071067811865476,
+            0.7071067811865476
+          ],
+          "minimum_static_surface_gap_m": 0.17134698309213686
+        },
+        {
+          "name": "baseline_line_actor_1",
+          "speed": 0.1,
+          "period": 40.84070449666731,
+          "amplitude": 0.65,
+          "event": 19.0,
+          "center": [
+            1.321352430911985,
+            2.3197535542456955
+          ],
+          "direction": [
+            -0.7071067811865476,
+            0.7071067811865476
+          ],
+          "minimum_static_surface_gap_m": 0.3741927011918846
+        },
+        {
+          "name": "baseline_line_actor_2",
+          "speed": 0.15,
+          "period": 27.22713633111154,
+          "amplitude": 0.65,
+          "event": 27.0,
+          "center": [
+            2.72889756271079,
+            3.349917323670893
+          ],
+          "direction": [
+            -0.7071067811865476,
+            0.7071067811865476
+          ],
+          "minimum_static_surface_gap_m": 0.5249363326177636
+        }
+      ],
+      "gazebo_check": {
+        "scene": "line",
+        "passed": true,
+        "controller_experiment": false,
+        "reference_mode": "baseline",
+        "reverse_checks": [
+          {
+            "actor": "baseline_line_actor_0",
+            "time": 48.59070449666731,
+            "reverse_speed": -0.04999030563872879
+          },
+          {
+            "actor": "baseline_line_actor_1",
+            "time": 39.17035224833366,
+            "reverse_speed": -0.09991815436221764
+          },
+          {
+            "actor": "baseline_line_actor_2",
+            "time": 40.36356816555577,
+            "reverse_speed": -0.14962126481100063
+          }
+        ],
+        "arena": "real",
+        "transform": null,
+        "model_names": [
+          "ground_plane",
+          "boundary_walls",
+          "obstacles",
+          "scene_layout",
+          "baseline_line_actor_0",
+          "baseline_line_actor_1",
+          "baseline_line_actor_2"
+        ],
+        "node_names": [
+          "/gazebo",
+          "/rosout",
+          "/scene_only_validation_844814_1797233897595",
+          "/scene_preview"
+        ],
+        "actor_count": 3,
+        "start_time": 6.5,
+        "maximum_running_pose_error": 0.0012907605431845763,
+        "pause_reset_passed": true,
+        "no_robots_or_controllers": true,
+        "late_actor_checks": [
+          {
+            "actor": "baseline_line_actor_1",
+            "scene_time": 18.5,
+            "pose_error": 0.0024917239911164783
+          },
+          {
+            "actor": "baseline_line_actor_2",
+            "scene_time": 26.5,
+            "pose_error": 0.002679906226570645
+          }
+        ]
+      }
+    },
+    {
+      "scene": "s",
+      "world": "consensus_obstacle_real_experiment.world",
+      "reference": {
+        "type": "real_experiment_trajectory",
+        "x0": 0.0,
+        "y0": 0.0,
+        "duration": 68.0,
+        "source_launch": "multi_turtlebot3_consensus_gazebo_real_experiment.launch",
+        "source_sha256": "3c2939c2fe71c006550ea47356d47c1b3c637c66b91555a3d6adb2eafffa1fbd",
+        "lookahead": 0.1
+      },
+      "actors": [
+        {
+          "name": "baseline_s_actor_0",
+          "speed": 0.05,
+          "period": 50.26548245743669,
+          "amplitude": 0.39999999999999997,
+          "event": 13.0,
+          "center": [
+            0.5,
+            1.9649999999999999
+          ],
+          "direction": [
+            -1.0,
+            0.0
+          ],
+          "minimum_static_surface_gap_m": 0.03879203718901325
+        },
+        {
+          "name": "baseline_s_actor_1",
+          "speed": 0.1,
+          "period": 40.84070449666731,
+          "amplitude": 0.65,
+          "event": 32.0,
+          "center": [
+            1.0954915028125263,
+            2.6350871163385814
+          ],
+          "direction": [
+            1.0,
+            0.0
+          ],
+          "minimum_static_surface_gap_m": 0.4194032363912372
+        },
+        {
+          "name": "baseline_s_actor_2",
+          "speed": 0.15,
+          "period": 27.22713633111154,
+          "amplitude": 0.65,
+          "event": 51.0,
+          "center": [
+            2.980887364464961,
+            0.2945890464403873
+          ],
+          "direction": [
+            -0.7685051563699828,
+            0.6398435938827145
+          ],
+          "minimum_static_surface_gap_m": 0.05252664528477799
+        }
+      ],
+      "gazebo_check": {
+        "scene": "s",
+        "passed": true,
+        "controller_experiment": false,
+        "reference_mode": "baseline",
+        "reverse_checks": [
+          {
+            "actor": "baseline_s_actor_0",
+            "time": 37.882741228718345,
+            "reverse_speed": -0.049975392253110616
+          },
+          {
+            "actor": "baseline_s_actor_1",
+            "time": 52.17035224833366,
+            "reverse_speed": -0.09989633034331856
+          },
+          {
+            "actor": "baseline_s_actor_2",
+            "time": 64.36356816555578,
+            "reverse_speed": -0.14962371911094394
+          }
+        ],
+        "arena": "real",
+        "transform": null,
+        "model_names": [
+          "ground_plane",
+          "boundary_walls",
+          "obstacles",
+          "scene_layout",
+          "baseline_s_actor_0",
+          "baseline_s_actor_1",
+          "baseline_s_actor_2"
+        ],
+        "node_names": [
+          "/scene_preview",
+          "/gazebo",
+          "/scene_only_validation_845168_1797233911789",
+          "/rosout"
+        ],
+        "actor_count": 3,
+        "start_time": 11.5,
+        "maximum_running_pose_error": 0.0009641694498999709,
+        "pause_reset_passed": true,
+        "no_robots_or_controllers": true,
+        "late_actor_checks": [
+          {
+            "actor": "baseline_s_actor_1",
+            "scene_time": 31.5,
+            "pose_error": 0.0008972958593724822
+          },
+          {
+            "actor": "baseline_s_actor_2",
+            "scene_time": 50.5,
+            "pose_error": 0.0022349789614641707
+          }
+        ]
+      }
+    }
+  ],
+  "unit_tests": 7,
+  "reverse_checks": 9,
+  "robot_runs": 0,
+  "formation_experiments": 0,
+  "old_peak_speeds_m_s": [
+    0.06,
+    0.08,
+    0.1
+  ],
+  "new_peak_speeds_m_s": [
+    0.05,
+    0.1,
+    0.15
+  ],
+  "speed_semantics": "sinusoidal round trips; peak magnitude, not constant speed",
+  "reference_trajectories_modified": false,
+  "world_files_modified": false,
+  "evidence": "四脚本对比证据/静态障碍与三档速度_2026-12-14",
+  "limits": "Environment playback and nominal timed encounters only; no new controller performance qualification",
+  "raw_data_uploaded": false
+}

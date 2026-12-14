@@ -473,5 +473,17 @@
     "S_user_confirmed": "68s full real_experiment_trajectory",
     "simulation_reference_modified": false,
     "formation_experiments": 0
+  },
+  "static_speeds_scene_preview": {
+    "status": "static_world_and_three_peak_speeds_verified",
+    "record": "docs/stages/static_speeds_2026-12-14.json",
+    "speeds_m_s": [
+      0.05,
+      0.1,
+      0.15
+    ],
+    "speed_semantics": "peak, not constant",
+    "eight_world": "consensus_obstacle_1.world",
+    "formation_experiments": 0
   }
 }
