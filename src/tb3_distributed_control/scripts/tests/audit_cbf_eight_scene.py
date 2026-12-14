@@ -55,7 +55,7 @@ def plot(path,case,p,robots):
     import matplotlib.pyplot as plt
     from matplotlib.patches import Circle,Rectangle
     from matplotlib.transforms import Affine2D
-    fig,ax=plt.subplots(figsize=(9,9),layout='constrained')
+    fig,ax=plt.subplots(figsize=(9,9),constrained_layout=True)
     ax.add_patch(Rectangle((-4.085,-4.015),8.2,8.2,fill=False,lw=2,color='black'))
     world=ET.parse(PACKAGE/'worlds'/world_name('eight')).getroot().find('world')
     for m in world.findall('model'):
