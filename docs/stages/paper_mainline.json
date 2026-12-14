@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "User priority: standalone Gazebo scene design/viewing, no formation experiments; review layout/timing before control integration",
+  "next_task": "Review exact original hierarchical-baseline worlds/references with continuously oscillating obstacles; no trajectory scaling/translation/slowing, no formation experiments",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -465,6 +465,13 @@
   "scene_fences": {
     "status": "six_fenced_environment_previews_checked",
     "record": "docs/stages/scene_fences_2026-12-14.json",
+    "formation_experiments": 0
+  },
+  "baseline_loop_scenes": {
+    "record": "docs/stages/baseline_loop_scenes_2026-12-14.json",
+    "status": "three_original_environments_verified",
+    "S_user_confirmed": "68s full real_experiment_trajectory",
+    "simulation_reference_modified": false,
     "formation_experiments": 0
   }
 }

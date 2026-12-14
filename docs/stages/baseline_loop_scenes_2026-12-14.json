@@ -1,0 +1,372 @@
+{
+  "date": "2026-12-14",
+  "status": "exact_baseline_reference_periodic_environment_checked",
+  "reference_runs": [
+    {
+      "kind": "eight",
+      "reference": {
+        "type": "eight_slow_slow",
+        "x0": 0.3,
+        "y0": 0.0,
+        "duration": 180.0,
+        "source_launch": "multi_turtlebot3_consensus_gazebo.launch",
+        "source_sha256": "3c2939c2fe71c006550ea47356d47c1b3c637c66b91555a3d6adb2eafffa1fbd",
+        "lookahead": 0.1
+      },
+      "actors": [
+        {
+          "name": "baseline_eight_actor_0",
+          "event": 30.0,
+          "peak_speed": 0.06,
+          "period": 68.06784082777885,
+          "center": [
+            3.0662573214945086,
+            2.1081682858111255
+          ],
+          "amplitude": 0.65,
+          "nominal_checks": [
+            {
+              "radius": 0.4,
+              "minimum_center_distance": 0.09348629872324926,
+              "robots_threatened": [
+                true,
+                false,
+                false,
+                false,
+                false
+              ]
+            },
+            {
+              "radius": 0.5,
+              "minimum_center_distance": 0.0,
+              "robots_threatened": [
+                true,
+                false,
+                false,
+                false,
+                false
+              ]
+            }
+          ]
+        },
+        {
+          "name": "baseline_eight_actor_1",
+          "event": 85.0,
+          "peak_speed": 0.08,
+          "period": 51.050880620834135,
+          "center": [
+            -1.5363738083903606,
+            1.044449069243754
+          ],
+          "amplitude": 0.65,
+          "nominal_checks": [
+            {
+              "radius": 0.4,
+              "minimum_center_distance": 0.036779926337760185,
+              "robots_threatened": [
+                false,
+                false,
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "radius": 0.5,
+              "minimum_center_distance": 0.0,
+              "robots_threatened": [
+                false,
+                false,
+                true,
+                false,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "name": "baseline_eight_actor_2",
+          "event": 140.0,
+          "peak_speed": 0.1,
+          "period": 40.84070449666731,
+          "center": [
+            0.6661996049742772,
+            -2.973282562365539
+          ],
+          "amplitude": 0.65,
+          "nominal_checks": [
+            {
+              "radius": 0.4,
+              "minimum_center_distance": 0.015236220377928256,
+              "robots_threatened": [
+                false,
+                false,
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "radius": 0.5,
+              "minimum_center_distance": 0.0,
+              "robots_threatened": [
+                false,
+                false,
+                false,
+                true,
+                true
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "line",
+      "reference": {
+        "type": "real_experiment_trajectory_line",
+        "x0": -0.3,
+        "y0": 0.0,
+        "duration": 32.0,
+        "source_launch": "multi_turtlebot3_consensus_gazebo_real_experiment_line.launch",
+        "source_sha256": "3c2939c2fe71c006550ea47356d47c1b3c637c66b91555a3d6adb2eafffa1fbd",
+        "lookahead": 0.1
+      },
+      "actors": [
+        {
+          "name": "baseline_line_actor_0",
+          "event": 8.0,
+          "peak_speed": 0.06,
+          "period": 68.06784082777885,
+          "center": [
+            1.0591347391416552,
+            0.8591347391416552
+          ],
+          "amplitude": 0.65,
+          "nominal_checks": [
+            {
+              "radius": 0.4,
+              "minimum_center_distance": 0.039524076407422754,
+              "robots_threatened": [
+                true,
+                false,
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "radius": 0.5,
+              "minimum_center_distance": 0.0,
+              "robots_threatened": [
+                true,
+                false,
+                false,
+                true,
+                false
+              ]
+            }
+          ]
+        },
+        {
+          "name": "baseline_line_actor_1",
+          "event": 19.0,
+          "peak_speed": 0.08,
+          "period": 51.050880620834135,
+          "center": [
+            1.321352430911985,
+            2.3197535542456955
+          ],
+          "amplitude": 0.65,
+          "nominal_checks": [
+            {
+              "radius": 0.4,
+              "minimum_center_distance": 0.07651132624072926,
+              "robots_threatened": [
+                false,
+                true,
+                true,
+                false,
+                false
+              ]
+            },
+            {
+              "radius": 0.5,
+              "minimum_center_distance": 0.0,
+              "robots_threatened": [
+                false,
+                true,
+                true,
+                false,
+                false
+              ]
+            }
+          ]
+        },
+        {
+          "name": "baseline_line_actor_2",
+          "event": 27.0,
+          "peak_speed": 0.1,
+          "period": 40.84070449666731,
+          "center": [
+            2.72889756271079,
+            3.349917323670893
+          ],
+          "amplitude": 0.65,
+          "nominal_checks": [
+            {
+              "radius": 0.4,
+              "minimum_center_distance": 0.0872799279964779,
+              "robots_threatened": [
+                false,
+                true,
+                true,
+                false,
+                false
+              ]
+            },
+            {
+              "radius": 0.5,
+              "minimum_center_distance": 0.0,
+              "robots_threatened": [
+                false,
+                true,
+                true,
+                false,
+                false
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "s",
+      "reference": {
+        "type": "real_experiment_trajectory",
+        "x0": 0.0,
+        "y0": 0.0,
+        "duration": 68.0,
+        "source_launch": "multi_turtlebot3_consensus_gazebo_real_experiment.launch",
+        "source_sha256": "3c2939c2fe71c006550ea47356d47c1b3c637c66b91555a3d6adb2eafffa1fbd",
+        "lookahead": 0.1
+      },
+      "actors": [
+        {
+          "name": "baseline_s_actor_0",
+          "event": 13.0,
+          "peak_speed": 0.06,
+          "period": 41.88790204786391,
+          "center": [
+            0.5,
+            1.9649999999999999
+          ],
+          "amplitude": 0.39999999999999997,
+          "nominal_checks": [
+            {
+              "radius": 0.4,
+              "minimum_center_distance": 0.0929077371728888,
+              "robots_threatened": [
+                true,
+                false,
+                false,
+                false,
+                false
+              ]
+            },
+            {
+              "radius": 0.5,
+              "minimum_center_distance": 0.0,
+              "robots_threatened": [
+                true,
+                false,
+                false,
+                false,
+                false
+              ]
+            }
+          ]
+        },
+        {
+          "name": "baseline_s_actor_1",
+          "event": 32.0,
+          "peak_speed": 0.08,
+          "period": 51.050880620834135,
+          "center": [
+            1.0954915028125263,
+            2.6350871163385814
+          ],
+          "amplitude": 0.65,
+          "nominal_checks": [
+            {
+              "radius": 0.4,
+              "minimum_center_distance": 0.09909609237027686,
+              "robots_threatened": [
+                true,
+                false,
+                true,
+                false,
+                true
+              ]
+            },
+            {
+              "radius": 0.5,
+              "minimum_center_distance": 0.0,
+              "robots_threatened": [
+                true,
+                false,
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "name": "baseline_s_actor_2",
+          "event": 51.0,
+          "peak_speed": 0.1,
+          "period": 40.84070449666731,
+          "center": [
+            2.980887364464961,
+            0.2945890464403873
+          ],
+          "amplitude": 0.65,
+          "nominal_checks": [
+            {
+              "radius": 0.4,
+              "minimum_center_distance": 0.09922671556531394,
+              "robots_threatened": [
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "radius": 0.5,
+              "minimum_center_distance": 0.0,
+              "robots_threatened": [
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "runtime_commit": "3fb8891",
+  "scene_checks": 3,
+  "actor_reverse_checks": 9,
+  "unit_tests": 5,
+  "formation_experiments": 0,
+  "automatic_reference_fitting": false,
+  "S_choice_user_confirmed": "68s real_experiment_trajectory",
+  "evidence": "四脚本对比证据/原基线路线往返障碍_2026-12-14_v2",
+  "limits": "Nominal timed intersections only; actual arrival after avoidance not guaranteed. No formation/avoidance experiment."
+}
