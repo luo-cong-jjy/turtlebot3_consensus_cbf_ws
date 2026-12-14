@@ -8,7 +8,7 @@
   <arg name="start_time" default="0" />
   <arg name="output_dir" default="" />
   <include file="$(find gazebo_ros)/launch/empty_world.launch">
-    <arg name="world_name" value="$(eval find('tb3_distributed_control') + '/worlds/' + (('consensus_empty.world' if arg('scene') in ['eight','s_arc'] else 'consensus_obstacle_real_experiment_line.world' if arg('scene') == 'line' else 'consensus_obstacle_real_experiment.world') if arg('reference_mode') == 'baseline' else {'auto':'scene_preview_simulation.world','simulation':'scene_preview_simulation.world','real':'scene_preview_real.world','none':'scene_preview.world'}[arg('arena')]))" />
+    <arg name="world_name" value="$(eval find('tb3_distributed_control') + '/worlds/' + (('consensus_obstacle_1.world' if arg('scene') == 'eight' else 'consensus_empty.world' if arg('scene') == 's_arc' else 'consensus_obstacle_real_experiment_line.world' if arg('scene') == 'line' else 'consensus_obstacle_real_experiment.world') if arg('reference_mode') == 'baseline' else {'auto':'scene_preview_simulation.world','simulation':'scene_preview_simulation.world','real':'scene_preview_real.world','none':'scene_preview.world'}[arg('arena')]))" />
     <arg name="gui" value="$(arg gui)" />
     <arg name="use_sim_time" value="true" />
   </include>

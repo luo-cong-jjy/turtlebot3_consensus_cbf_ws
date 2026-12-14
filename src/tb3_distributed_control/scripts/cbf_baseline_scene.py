@@ -57,7 +57,7 @@ def loop_motion(a,t):
 
 
 def world_name(kind):
-    return 'consensus_empty.world' if kind in ('eight','s_arc') else 'consensus_obstacle_real_experiment_line.world' if kind=='line' else 'consensus_obstacle_real_experiment.world'
+    return 'consensus_obstacle_1.world' if kind=='eight' else 'consensus_empty.world' if kind=='s_arc' else 'consensus_obstacle_real_experiment_line.world' if kind=='line' else 'consensus_obstacle_real_experiment.world'
 
 
 def static_clearance(kind,center,direction,amplitude):
@@ -93,7 +93,7 @@ def make_case(kind):
         amplitude=min(.65,float(room))
         while amplitude>.10 and static_clearance(kind,center,direction,amplitude)<.025:amplitude-=.05
         if amplitude<=.10 or room<.10:raise ValueError('No physical obstacle sweep fits original world')
-        peak=(.06,.08,.10)[i];period=2*np.pi*amplitude/peak
+        peak=(.05,.10,.15)[i];period=2*np.pi*amplitude/peak
         actors.append(dict(name='baseline_'+kind+'_actor_'+str(i),center=center.tolist(),initial=(center-amplitude*direction).tolist(),final=(center+amplitude*direction).tolist(),
             direction=direction.tolist(),amplitude=amplitude,period=period,event=event,target_slot=slot,radius=.12,speed=peak,motion='periodic_round_trip'))
     return dict(kind=kind,duration=duration,reference_mode='exact_baseline',baseline=cfg,actors=actors,arena_name='simulation' if kind in ('eight','s_arc') else 'real',

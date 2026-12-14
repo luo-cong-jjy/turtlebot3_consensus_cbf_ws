@@ -2,7 +2,7 @@ import json,sys,unittest
 from pathlib import Path
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from cbf_baseline_scene import baseline_reference,make_case,loop_motion,static_clearance
+from cbf_baseline_scene import baseline_reference,make_case,loop_motion,static_clearance,world_name,PACKAGE
 
 
 class BaselineSceneTests(unittest.TestCase):
@@ -36,3 +36,17 @@ class BaselineSceneTests(unittest.TestCase):
         for k in ('line','s','eight'):
             for a in make_case(k)['actors']:
                 self.assertGreater(static_clearance(k,np.array(a['center']),np.array(a['direction']),a['amplitude']),.025)
+
+    def test_eight_uses_original_four_static_obstacles(self):
+        import xml.etree.ElementTree as ET
+        self.assertEqual(world_name('eight'),'consensus_obstacle_1.world')
+        root=ET.parse(PACKAGE/'worlds'/world_name('eight')).getroot()
+        obstacles=next(m for m in root.find('world').findall('model') if m.get('name')=='obstacles')
+        self.assertEqual(len(obstacles.findall('link')),4)
+
+    def test_each_scene_uses_three_distinct_physical_peak_speeds(self):
+        for k in ('eight','line','s'):
+            actors=make_case(k)['actors'];self.assertEqual([a['speed'] for a in actors],[.05,.10,.15])
+            for a in actors:
+                _,v=loop_motion(a,np.array([a['event'],a['event']+a['period']/2]))
+                np.testing.assert_allclose(np.linalg.norm(v,axis=1),a['speed'])

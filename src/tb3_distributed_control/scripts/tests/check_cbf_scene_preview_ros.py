@@ -35,6 +35,12 @@ def main():
         nodes=rosnode.get_node_names();assert not any('controller' in n or 'leader' in n for n in nodes),nodes
         world=rospy.ServiceProxy('/gazebo/get_world_properties',GetWorldProperties)();assert not any('tb3' in n or 'jackal' in n for n in world.model_names)
         if a.arena!='none':assert ARENAS[a.arena]['wall_model'] in world.model_names
+        if a.reference_mode=='baseline':
+            assert 'obstacles' in world.model_names,'Original static obstacle model missing'
+            from gazebo_msgs.srv import GetModelProperties
+            props=rospy.ServiceProxy('/gazebo/get_model_properties',GetModelProperties)('obstacles')
+            assert props.success
+            if a.scene=='eight':assert len(props.body_names)==4,props.body_names
         get=rospy.ServiceProxy('/gazebo/get_model_state',GetModelState)
         def error():
             stamp=rospy.get_param('/scene_preview/scene_time');values=[]
