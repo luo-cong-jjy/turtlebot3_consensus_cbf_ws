@@ -1,0 +1,226 @@
+{
+  "date": "2026-12-14",
+  "status": "eight_scene_development_geometry_and_environment_checked",
+  "parent_commit": "0e308cca055213e111b01e21d2b555a779d22419",
+  "gazebo_runtime_commit": "5932287",
+  "audit_source_commit": "0527d03c31388dd6638c68afc67a37ca111393a8",
+  "scene_source_sha256": {
+    "src/tb3_distributed_control/scripts/cbf_baseline_scene.py": "cf612fc7813ad6fe0642d0e347c141f0a3cab5487ef5da2fa88dc4a7643b8e20",
+    "src/tb3_distributed_control/config/cbf_eight_scene_v2.json": "027fff7e19b720f1c1c532160d363e485a9318fa5fa0154c12084f1dc7fe43d5",
+    "src/tb3_distributed_control/scripts/cbf_scene_preview.py": "d9b8d00d350244a735ca2c713153dc2ead801f58da6acb23d75c866cac4f6cfe"
+  },
+  "unit_tests": 14,
+  "geometry": {
+    "profile": "eight_dynamic_v2_2026_12_14",
+    "profile_sha256": "027fff7e19b720f1c1c532160d363e485a9318fa5fa0154c12084f1dc7fe43d5",
+    "source_commit": "0527d03c31388dd6638c68afc67a37ca111393a8",
+    "world": "consensus_obstacle_1.world",
+    "reference": {
+      "type": "eight_slow_slow",
+      "x0": 0.3,
+      "y0": 0.0,
+      "duration": 180.0,
+      "source_launch": "multi_turtlebot3_consensus_gazebo.launch",
+      "source_sha256": "3c2939c2fe71c006550ea47356d47c1b3c637c66b91555a3d6adb2eafffa1fbd",
+      "lookahead": 0.1
+    },
+    "nominal_formation_radius": 0.4,
+    "nominal_body_proxy_radius": 0.13,
+    "time_grid_s": 0.02,
+    "actors": [
+      {
+        "name": "baseline_eight_actor_0",
+        "center": [
+          2.9662573214945085,
+          2.1081682858111255
+        ],
+        "radius": 0.18,
+        "peak_speed": 0.05,
+        "event": 30.0,
+        "target_slot": 0,
+        "period": 81.68140899333461,
+        "static_surface_gap_m": 1.3295214207195694,
+        "conservative_static_gap_m": 1.3282214207195693,
+        "wall_surface_gap_m": 0.6197044867129262,
+        "minimum_nominal_center_distance_m": 0.0,
+        "event_center_distance_m": 0.0,
+        "nominal_overlap_windows": [
+          {
+            "robot": 0,
+            "start": 26.72,
+            "end": 33.04
+          },
+          {
+            "robot": 1,
+            "start": 23.44,
+            "end": 28.22
+          }
+        ]
+      },
+      {
+        "name": "baseline_eight_actor_1",
+        "center": [
+          -1.455472108952866,
+          0.9856705440145068
+        ],
+        "radius": 0.22,
+        "peak_speed": 0.1,
+        "event": 85.0,
+        "target_slot": 2,
+        "period": 40.84070449666731,
+        "static_surface_gap_m": 1.2251101978025891,
+        "conservative_static_gap_m": 1.223810197802589,
+        "wall_surface_gap_m": 2.0826475076964064,
+        "minimum_nominal_center_distance_m": 0.0,
+        "event_center_distance_m": 0.0,
+        "nominal_overlap_windows": [
+          {
+            "robot": 2,
+            "start": 83.10000000000001,
+            "end": 86.84
+          },
+          {
+            "robot": 3,
+            "start": 80.96000000000001,
+            "end": 84.22
+          },
+          {
+            "robot": 4,
+            "start": 78.52,
+            "end": 82.64
+          }
+        ]
+      },
+      {
+        "name": "baseline_eight_actor_2",
+        "center": [
+          -0.9504001780860931,
+          -2.77535612762751
+        ],
+        "radius": 0.24,
+        "peak_speed": 0.15,
+        "event": 150.0,
+        "target_slot": 4,
+        "period": 27.22713633111154,
+        "static_surface_gap_m": 1.2032221491622628,
+        "conservative_static_gap_m": 1.2019221491622627,
+        "wall_surface_gap_m": 0.35901657673110443,
+        "minimum_nominal_center_distance_m": 0.0,
+        "event_center_distance_m": 0.0,
+        "nominal_overlap_windows": [
+          {
+            "robot": 2,
+            "start": 144.08,
+            "end": 148.08
+          },
+          {
+            "robot": 3,
+            "start": 146.64000000000001,
+            "end": 149.32
+          },
+          {
+            "robot": 4,
+            "start": 148.20000000000002,
+            "end": 151.82
+          }
+        ]
+      }
+    ],
+    "independent_route_pairs": [
+      {
+        "actors": [
+          0,
+          1
+        ],
+        "route_surface_gap_m": 3.3458311651985286,
+        "conservative_gap_m": 3.3432311651985285
+      },
+      {
+        "actors": [
+          0,
+          2
+        ],
+        "route_surface_gap_m": 4.640140122594406,
+        "conservative_gap_m": 4.637540122594406
+      },
+      {
+        "actors": [
+          1,
+          2
+        ],
+        "route_surface_gap_m": 2.266451885641948,
+        "conservative_gap_m": 2.263851885641948
+      }
+    ],
+    "passed": true,
+    "robot_experiments": 0,
+    "current_spatial_pass_supports_eight": false,
+    "limits": "Nominal timing/geometry only. Does not prove actual arrival, prediction accuracy, feasible curved detours or closed-loop success. Existing timed-line guard remains."
+  },
+  "gazebo": {
+    "scene": "eight",
+    "passed": true,
+    "controller_experiment": false,
+    "reference_mode": "baseline",
+    "reverse_checks": [
+      {
+        "actor": "baseline_eight_actor_0",
+        "time": 70.59070449666731,
+        "reverse_speed": -0.04998695189891025
+      },
+      {
+        "actor": "baseline_eight_actor_1",
+        "time": 105.17035224833366,
+        "reverse_speed": -0.09990048988093496
+      },
+      {
+        "actor": "baseline_eight_actor_2",
+        "time": 163.36356816555576,
+        "reverse_speed": -0.14963345662814423
+      }
+    ],
+    "arena": "simulation",
+    "transform": null,
+    "model_names": [
+      "ground_plane",
+      "Untitled",
+      "obstacles",
+      "scene_layout",
+      "baseline_eight_actor_0",
+      "baseline_eight_actor_1",
+      "baseline_eight_actor_2"
+    ],
+    "node_names": [
+      "/rosout",
+      "/scene_preview",
+      "/scene_only_validation_867044_1797241226658",
+      "/gazebo"
+    ],
+    "actor_count": 3,
+    "start_time": 28.5,
+    "maximum_running_pose_error": 0.0024081935969639053,
+    "pause_reset_passed": true,
+    "no_robots_or_controllers": true,
+    "late_actor_checks": [
+      {
+        "actor": "baseline_eight_actor_1",
+        "scene_time": 84.5,
+        "pose_error": 0.0013079598035146262
+      },
+      {
+        "actor": "baseline_eight_actor_2",
+        "scene_time": 149.5,
+        "pose_error": 0.0013388229347171088
+      }
+    ]
+  },
+  "controller_and_world_files_unchanged_from_parent": true,
+  "other_scene_actor_parameters_unchanged": true,
+  "robot_runs": 0,
+  "formation_runs": 0,
+  "evidence": "四脚本对比证据/八字动态场景优化_2026-12-14",
+  "current_method_eight_ready": false,
+  "next_task": "Curved continuous-guidance/coordination, unified leader/actor clock, and multi-size local geometry qualification before full formation runs",
+  "development_plot_failure_retained": true,
+  "raw_data_uploaded": false
+}

@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "Review exact original hierarchical-baseline worlds/references with continuously oscillating obstacles; no trajectory scaling/translation/slowing, no formation experiments",
+  "next_task": "Adapt continuous guidance/coordination to the original eight trajectory, synchronize scene clock and qualify multiple-size local perception, then run five-robot development; do not remove timed-line guard alone",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -485,5 +485,11 @@
     "speed_semantics": "peak, not constant",
     "eight_world": "consensus_obstacle_1.world",
     "formation_experiments": 0
+  },
+  "eight_scene_v2": {
+    "status": "environment_geometry_and_playback_checked_no_robot_runs",
+    "record": "docs/stages/eight_scene_v2_2026-12-14.json",
+    "profile": "src/tb3_distributed_control/config/cbf_eight_scene_v2.json",
+    "current_spatial_pass_supports_eight": false
   }
 }
