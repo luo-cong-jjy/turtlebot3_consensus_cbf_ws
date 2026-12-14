@@ -12,6 +12,9 @@ ARENAS={
 
 
 def preview_reference(case,t):
+    if case.get('reference_mode')=='exact_baseline':
+        from cbf_baseline_scene import baseline_reference
+        return baseline_reference(case['kind'],t)
     transform=case.get('preview_transform',{});scale=transform.get('scale',1.);shift=np.array(transform.get('translation',[0.,0.]))
     p,v=reference(case['kind'],np.asarray(t)/scale)
     return scale*p+shift,v

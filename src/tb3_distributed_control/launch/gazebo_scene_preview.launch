@@ -1,19 +1,21 @@
 <launch>
   <!-- Environment preview only: no robots, observer, planner or controller. -->
   <arg name="scene" default="line" />
-  <arg name="arena" default="simulation" />
+  <arg name="arena" default="auto" />
+  <arg name="reference_mode" default="baseline" />
   <arg name="gui" default="true" />
-  <arg name="autoplay" default="false" />
+  <arg name="autoplay" default="true" />
   <arg name="start_time" default="0" />
   <arg name="output_dir" default="" />
   <include file="$(find gazebo_ros)/launch/empty_world.launch">
-    <arg name="world_name" value="$(eval find('tb3_distributed_control') + '/worlds/' + {'simulation':'scene_preview_simulation.world','real':'scene_preview_real.world','none':'scene_preview.world'}[arg('arena')])" />
+    <arg name="world_name" value="$(eval find('tb3_distributed_control') + '/worlds/' + (('consensus_empty.world' if arg('scene') in ['eight','s_arc'] else 'consensus_obstacle_real_experiment_line.world' if arg('scene') == 'line' else 'consensus_obstacle_real_experiment.world') if arg('reference_mode') == 'baseline' else {'auto':'scene_preview_simulation.world','simulation':'scene_preview_simulation.world','real':'scene_preview_real.world','none':'scene_preview.world'}[arg('arena')]))" />
     <arg name="gui" value="$(arg gui)" />
     <arg name="use_sim_time" value="true" />
   </include>
   <node pkg="tb3_distributed_control" type="cbf_scene_preview.py" name="scene_preview" output="screen" required="true">
     <param name="scene" value="$(arg scene)" />
     <param name="arena" value="$(arg arena)" />
+    <param name="reference_mode" value="$(arg reference_mode)" />
     <param name="autoplay" value="$(arg autoplay)" />
     <param name="start_time" value="$(arg start_time)" type="double" />
     <param name="output_dir" value="$(arg output_dir)" />

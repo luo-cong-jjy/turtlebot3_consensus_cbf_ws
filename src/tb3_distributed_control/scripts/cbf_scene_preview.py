@@ -13,8 +13,13 @@ import threading
 import sys
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parent/'tests'))
-from design_cbf_scenario_suite import reference,actor_motion,audit_case
+from design_cbf_scenario_suite import reference,actor_motion as design_actor_motion,audit_case
+from cbf_baseline_scene import make_case,loop_motion
 from cbf_scene_arena import prepare_case,preview_reference
+
+
+def actor_motion(actor,t):
+    return loop_motion(actor,t) if actor.get('motion')=='periodic_round_trip' else design_actor_motion(actor,t)
 
 
 def visual(name,xy,size,color,yaw=0.,z=.012):
@@ -58,12 +63,18 @@ class ScenePreview:
         from std_srvs.srv import Trigger,TriggerResponse
         self.ros=rospy;self.ModelState=ModelState;self.Response=TriggerResponse;self.String=String
         self.lock=threading.RLock();self.playing=False;self.elapsed=0.;self.last=0.;self.closed=False;self.run=0
-        manifest=Path(rospy.get_param('~manifest'));self.case=next(c for c in json.loads(manifest.read_text())['primary_cases'] if c['kind']==rospy.get_param('~scene','line'))
-        audit,*_=audit_case(self.case)
-        if not audit['nominal_geometry_screen_passed']:raise ValueError('Unscreened scene')
-        self.case=prepare_case(self.case,rospy.get_param('~arena','simulation'))
+        manifest=Path(rospy.get_param('~manifest'));mode=rospy.get_param('~reference_mode','baseline');kind=rospy.get_param('~scene','line');arena=rospy.get_param('~arena','auto')
+        if mode=='baseline':
+            self.case=make_case(kind)
+            if arena not in ('auto',self.case['arena_name']):raise ValueError('Baseline world is fixed by original launch; automatic fitting is disabled')
+        elif mode=='design':
+            self.case=next(c for c in json.loads(manifest.read_text())['primary_cases'] if c['kind']==kind)
+            audit,*_=audit_case(self.case)
+            if not audit['nominal_geometry_screen_passed']:raise ValueError('Unscreened scene')
+            self.case=prepare_case(self.case,'simulation' if arena=='auto' else arena)
+        else:raise ValueError('Unknown reference_mode')
         self.elapsed=float(rospy.get_param('~start_time',0.))
-        if not np.isfinite(self.elapsed) or not 0<=self.elapsed<=self.case['duration']:raise ValueError('start_time outside transformed scene duration')
+        if not np.isfinite(self.elapsed) or self.elapsed<0 or not self.case.get('loop_playback') and self.elapsed>self.case['duration']:raise ValueError('Invalid start_time')
         requested=rospy.get_param('~output_dir','')
         self.path=Path(requested) if requested else manifest.parents[2]/'scene_preview_output'/datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d-%H-%M-%S-%f')
         self.path.mkdir(parents=True,exist_ok=False)
@@ -92,7 +103,7 @@ class ScenePreview:
 
     def start(self,_):
         with self.lock:
-            if self.elapsed>=self.case['duration']:return self.Response(success=False,message='Finished; reset explicitly before replay')
+            if self.elapsed>=self.case['duration'] and not self.case.get('loop_playback'):return self.Response(success=False,message='Finished; reset explicitly before replay')
             self.last=self.ros.get_time();self.playing=True;self.publish_status('playing')
         return self.Response(success=True,message='Scene clock running')
 
@@ -102,7 +113,7 @@ class ScenePreview:
 
     def reset(self,_):
         value=float(self.ros.get_param('~start_time',0.))
-        if not np.isfinite(value) or not 0<=value<=self.case['duration']:return self.Response(success=False,message='start_time outside scene duration')
+        if not np.isfinite(value) or value<0 or not self.case.get('loop_playback') and value>self.case['duration']:return self.Response(success=False,message='Invalid start_time')
         with self.lock:self.playing=False;self.elapsed=value;self.last=self.ros.get_time();self.run+=1;self.publish_status('reset')
         return self.Response(success=True,message='Explicit reset to initial poses; paused')
 
@@ -110,8 +121,8 @@ class ScenePreview:
         with self.lock:
             if self.closed:return
             now=self.ros.get_time();delta=max(0.,now-self.last);self.last=now
-            if self.playing:self.elapsed=min(self.case['duration'],self.elapsed+delta)
-            if self.elapsed>=self.case['duration'] and self.playing:self.playing=False;self.publish_status('finished')
+            if self.playing:self.elapsed=self.elapsed+delta if self.case.get('loop_playback') else min(self.case['duration'],self.elapsed+delta)
+            if self.elapsed>=self.case['duration'] and self.playing and not self.case.get('loop_playback'):self.playing=False;self.publish_status('finished')
             for a in self.case['actors']:
                 p,v=actor_motion(a,np.array([self.elapsed]));m=self.ModelState();m.model_name=a['name'];m.reference_frame='world'
                 m.pose.position.x=float(p[0,0]);m.pose.position.y=float(p[0,1]);m.pose.position.z=.4;m.pose.orientation.w=1

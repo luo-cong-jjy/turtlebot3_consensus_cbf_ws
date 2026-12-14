@@ -1,0 +1,38 @@
+import json,sys,unittest
+from pathlib import Path
+import numpy as np
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from cbf_baseline_scene import baseline_reference,make_case,loop_motion,static_clearance
+
+
+class BaselineSceneTests(unittest.TestCase):
+    def test_eight_original_origin_speed_and_180_seconds(self):
+        c=make_case('eight');self.assertEqual(c['duration'],180.)
+        t=np.array([0.,30.,90.,179.9]);p,v=baseline_reference('eight',t);z=t+.1
+        np.testing.assert_allclose(p,np.c_[.3+2.5*np.sin(z/15),2.5*np.sin(z/30)])
+        np.testing.assert_allclose(v,np.c_[2.5/15*np.cos(z/15),2.5/30*np.cos(z/30)])
+
+    def test_line_is_original_diagonal_not_scaled_horizontal(self):
+        c=make_case('line');self.assertEqual(c['duration'],32.)
+        t=np.array([0,10,30]);p,v=baseline_reference('line',t)
+        np.testing.assert_allclose(p,[-.3,0]+((t+.1)*.15)[:,None]*np.array([1,1])/np.sqrt(2))
+        np.testing.assert_allclose(np.linalg.norm(v,axis=1),.15)
+
+    def test_s_keeps_original_full_path_and_arc_option_separate(self):
+        self.assertEqual(make_case('s')['duration'],68.)
+        p,_=baseline_reference('s',np.array([0.,10.]));np.testing.assert_allclose(p,[[0,.015],[0,1.515]])
+        self.assertAlmostEqual(make_case('s_arc')['duration'],2*np.pi*.75/.15)
+
+    def test_periodic_motion_has_both_directions_and_hits_reference(self):
+        for k in ('line','s','eight'):
+            for a in make_case(k)['actors']:
+                t=np.array([a['event'],a['event']+a['period']/2,a['event']+a['period']]);p,v=loop_motion(a,t)
+                np.testing.assert_allclose(p,np.tile(a['center'],(3,1)),atol=1e-12)
+                self.assertGreater(v[0]@a['direction'],0);self.assertLess(v[1]@a['direction'],0)
+                q,_=baseline_reference(k,np.array([a['event']]));i=a['target_slot'];offset=.5*np.array([np.cos(2*np.pi*i/5),np.sin(2*np.pi*i/5)])
+                np.testing.assert_allclose(p[0],q[0]+offset)
+
+    def test_entire_actor_sweeps_clear_original_static_obstacles(self):
+        for k in ('line','s','eight'):
+            for a in make_case(k)['actors']:
+                self.assertGreater(static_clearance(k,np.array(a['center']),np.array(a['direction']),a['amplitude']),.025)
