@@ -1166,9 +1166,10 @@ class TurtleBot3CBFController:
         if self.cfg.get('spatial_pass',False) and (not (len(self.names)==1 or
                 len(self.names)==2 and rospy.get_param('/cbf/two_robot_experiment',False)
                 or len(self.names)==5 and rospy.get_param('/cbf/five_robot_experiment',False)) or self.local_reference_mode!='timed'
-                or rospy.get_param('/cbf/trajectory_type','')!='line'
+                or not (rospy.get_param('/cbf/trajectory_type','')=='line' or
+                    self.cfg.get('curved_reference',False) and rospy.get_param('/cbf/trajectory_type','')=='eight_slow_slow')
                 or rospy.get_param('/cbf/dynamic/prediction_mode','cv')!='cv'):
-            raise ValueError('Spatial pass requires single/explicit two/five-robot timed line and CV prediction')
+            raise ValueError('Spatial pass requires explicit robot experiment, timed line or opt-in curved eight, and CV prediction')
         self.control_budget=float(rospy.get_param('/cbf/control_budget_ms',100.))/1000.
         self.sensor_ready_delay=float(rospy.get_param('/cbf/sensor_ready_delay',0.))
         if not np.isfinite(self.sensor_ready_delay) or self.sensor_ready_delay<0:

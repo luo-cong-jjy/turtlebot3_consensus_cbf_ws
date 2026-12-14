@@ -722,7 +722,10 @@ def progress_obstacles(obstacles,times,config):
     return result
 
 
-def progress_targets(goals,times,dt):
+def progress_targets(goals,times,dt,config=None):
+    if config is not None and config.get('curved_reference',False):
+        from mpc_dcbf_curve_reference import extend_targets
+        return extend_targets(goals,times,dt)
     nodes=np.arange(len(goals))*dt
     result=np.column_stack([np.interp(times,nodes,goals[:,j]) for j in (0,1)])
     result+=np.maximum(0.,np.asarray(times)-nodes[-1])[:,None]*(goals[-1,:2]-goals[-2,:2])/dt
@@ -755,7 +758,7 @@ def progress_preview(state,goals,obstacles,selected,mode,config,previous,bounds)
     """A bounded unicycle reference primitive; never an applied command."""
     _check_preview_budget(config)
     dt=config['dt'];steps=max(config['horizon'],int(round(config.get('progress_horizon',4.)/dt)))
-    times=np.arange(steps+1)*dt;targets=progress_targets(goals,times,dt)
+    times=np.arange(steps+1)*dt;targets=progress_targets(goals,times,dt,config)
     feeds=np.diff(targets,axis=0)/dt;feed=feeds[0]
     forecast=progress_obstacles(obstacles,times,config);obs=forecast[selected]
     centers=obs['prediction_centers'];axes=obs['prediction_axes'];angles=obs['prediction_angles']
@@ -1029,8 +1032,8 @@ def rear_pass_guidance(state,goals,obstacles,config,memory):
     safety guarantee or obstacle-negative-velocity command is implied.
     """
     n=config['horizon'];dt=config['dt'];steps=max(n,int(round(config.get('rear_preview_seconds',6.)/dt)))
-    times=np.arange(steps+1)*dt;targets=progress_targets(goals,times,dt)
-    feed=(goals[-1,:2]-goals[-2,:2])/dt;speed=float(np.linalg.norm(feed))
+    times=np.arange(steps+1)*dt;targets=progress_targets(goals,times,dt,config)
+    feed=(goals[1,:2]-goals[0,:2])/dt if config.get('curved_reference',False) else (goals[-1,:2]-goals[-2,:2])/dt;speed=float(np.linalg.norm(feed))
     memory.pop('progress_plan',None)
     def abstain(mode,static=False):
         memory['rear_summary']=dict(mode=mode,hard_steps=n,soft_seconds=steps*dt)
@@ -1212,7 +1215,11 @@ def _spatial_rollout_function(count,steps,dt,allow_build=True):
 def warm_spatial_rollouts(config):
     steps=max(config['horizon'],round(config.get('spatial_preview_seconds',8.)/config['dt']))
     counts=(19,20,21,23,24) if config.get('spatial_predictive_return',False) else (19,20,21)
-    for count in counts:_spatial_rollout_function(count,steps,config['dt'])
+    for count in counts:
+        _spatial_rollout_function(count,steps,config['dt'])
+        if config.get('curved_reference',False):
+            from mpc_dcbf_curve_reference import build
+            build(count,steps,config['dt'])
     if config.get('peer_recovery_corridor',False):
         recovery_steps=max(config['horizon'],round(3./config['dt']))
         for count in (5,6):_spatial_rollout_function(count,recovery_steps,config['dt'])
@@ -1221,6 +1228,11 @@ def warm_spatial_rollouts(config):
 def _spatial_rollout_compiled(state,previous,targets,center,along_support,forward,normal,speed,now,
                               start,duration,initial_y,initial_dy,target_y,returning,bounds,config,steps):
     _check_preview_budget(config)
+    if config.get('curved_reference',False):
+        from mpc_dcbf_curve_reference import evaluate
+        result=evaluate(state,previous,targets,center,along_support,now,start,duration,initial_y,initial_dy,target_y,returning,bounds,config,steps)
+        _check_preview_budget(config)
+        return result
     function=_spatial_rollout_function(len(start),steps,config['dt'],
         allow_build=config.get('_preview_deadline') is None)
     descriptors=np.column_stack((start,duration,initial_y,initial_dy,target_y,returning))
@@ -1233,6 +1245,9 @@ def _spatial_rollout_compiled(state,previous,targets,center,along_support,forwar
 
 def _spatial_rollout_numpy(state,previous,targets,center,along_support,forward,normal,speed,now,
                            start,duration,initial_y,initial_dy,target_y,returning,bounds,config,steps):
+    if config.get('curved_reference',False):
+        return _spatial_rollout_compiled(state,previous,targets,center,along_support,forward,normal,speed,now,
+            start,duration,initial_y,initial_dy,target_y,returning,bounds,config,steps)
     count=len(start);dt=config['dt'];times=np.arange(steps+1)*dt;vmax=min(.22,bounds[1])
     return_at = np.full(count, np.inf)
     states = np.empty((count, steps + 1, 3)); states[:, 0] = state
@@ -1300,7 +1315,8 @@ def ellipse_section_offsets(targets,centers,axes,cosine,sine,normal):
     delta=np.asarray(targets)-np.asarray(centers);axes=np.asarray(axes)
     c,s=np.asarray(cosine),np.asarray(sine);normal=np.asarray(normal)
     local=np.column_stack((c*delta[:,0]+s*delta[:,1],-s*delta[:,0]+c*delta[:,1]))
-    direction=np.column_stack((c*normal[0]+s*normal[1],-s*normal[0]+c*normal[1]))
+    normals=np.broadcast_to(normal,local.shape)
+    direction=np.column_stack((c*normals[:,0]+s*normals[:,1],-s*normals[:,0]+c*normals[:,1]))
     aa=np.sum((direction/axes)**2,axis=1)
     bb=2*np.sum(local*direction/axes**2,axis=1)
     cc=np.sum((local/axes)**2,axis=1)-1.
@@ -1326,7 +1342,7 @@ def spatial_activation_measurement(state,goals,obstacles,config,memory):
     active=[o for o in obstacles if o.get('name')!='inactive' and not o.get('peer',False)]
     if not active:return dict(current_min_h=None,predicted_min_h=None,predicted_steps=0,triggered=False)
     steps=max(0,int(round(seconds/config['dt'])));dt=config['dt']
-    times=np.arange(steps+1)*dt;targets=progress_targets(goals,times,dt)
+    times=np.arange(steps+1)*dt;targets=progress_targets(goals,times,dt,config)
     forecast=active
     if steps>config['horizon']:
         # Auxiliary trigger only: extend existing means, hold final hard axes.
@@ -1505,8 +1521,8 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     shift_durations=spatial_shift_durations(config)
     steps = max(n, int(round(config.get('spatial_preview_seconds', 8.) / dt)))
     times = np.arange(steps + 1) * dt
-    targets = progress_targets(goals, times, dt)
-    feed = (goals[-1, :2] - goals[-2, :2]) / dt
+    targets = progress_targets(goals, times, dt,config)
+    feed = (goals[1,:2]-goals[0,:2])/dt if config.get('curved_reference',False) else (goals[-1, :2] - goals[-2, :2]) / dt
     speed = float(np.linalg.norm(feed))
     memory.pop('progress_plan', None)
     handoff=None
@@ -1551,15 +1567,24 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     center = packed.centers[focus]
     a = packed.axes[focus] * (1 + config['margin'] / packed.axes[focus, :, 1, None])
     c, s = packed.cosine[focus], packed.sine[focus]
+    curve_frames=None
+    if config.get('curved_reference',False):
+        from mpc_dcbf_curve_reference import geometry
+        curve_frames=geometry(targets,dt)
 
     def support(vector):
         return np.sqrt((a[:, 0] * (c * vector[0] + s * vector[1])) ** 2
                        + (a[:, 1] * (-s * vector[0] + c * vector[1])) ** 2)
 
-    along_support, lateral_support = support(forward), support(normal)
+    if curve_frames is None:
+        along_support, lateral_support = support(forward), support(normal)
+    else:
+        def projected(v):
+            return np.sqrt((a[:,0]*(c*v[:,0]+s*v[:,1]))**2+(a[:,1]*(-s*v[:,0]+c*v[:,1]))**2)
+        along_support,lateral_support=projected(curve_frames[0]),projected(curve_frames[1])
     section=None
     if config.get('spatial_section_candidates',False):
-        section=ellipse_section_offsets(targets,center,a,c,s,normal)
+        section=ellipse_section_offsets(targets,center,a,c,s,normal if curve_frames is None else curve_frames[1])
     crossing_side = None
     if config.get('spatial_rear_preference',False):
         velocity = (center[1]-center[0])/dt
@@ -1579,6 +1604,8 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         return abstain('no_forward_reference')
     y0 = float(np.dot(state[:2] - goals[0, :2], normal))
     dy0 = float(previous[0] * np.dot([np.cos(state[2]), np.sin(state[2])], normal))
+    if curve_frames is not None:
+        dy0-=float(feed@normal)+curve_frames[2][0]*float((state[:2]-goals[0,:2])@forward)
     passed_now = np.dot(state[:2] - center[0], forward) > along_support[0] + .12
     predictive_return=bool(config.get('spatial_predictive_return',False))
     was_returning=old is not None and old['returning']
@@ -1829,7 +1856,7 @@ def peer_recovery_guidance(state,goals,obstacles,config,memory,base):
     Uses existing peer odometry; no shared scan, global planner or new target.
     """
     n,dt=config['horizon'],config['dt'];peers=[o for o in obstacles if o.get('peer',False)]
-    feed=(goals[-1,:2]-goals[-2,:2])/dt;speed=float(np.linalg.norm(feed))
+    feed=(goals[1,:2]-goals[0,:2])/dt if config.get('curved_reference',False) else (goals[-1,:2]-goals[-2,:2])/dt;speed=float(np.linalg.norm(feed))
     summary=dict(active=False,mode='inactive',hard_steps=n,soft_seconds=3.)
     memory['peer_recovery_summary']=summary
     if not peers or speed<.02:return base
@@ -1848,7 +1875,7 @@ def peer_recovery_guidance(state,goals,obstacles,config,memory,base):
     now=max(float(o.get('recovery_stamp',0.)) for o in peers)
     previous=np.asarray(memory.get('progress_previous',np.zeros(2)),float)
     bounds=memory.get('progress_bounds',[-.22,.22]);steps=max(n,round(3./dt))
-    times=np.arange(steps+1)*dt;targets=progress_targets(goals,times,dt)
+    times=np.arange(steps+1)*dt;targets=progress_targets(goals,times,dt,config)
     dy=float(previous[0]*np.dot([np.cos(state[2]),np.sin(state[2])],normal))
     descriptors=[dict(start=now,duration=2.,y0=lateral,dy0=dy,target=lateral,mode='hold_lane')]
     # A lane inside the peer belt is not a free passing lane. Construct the
@@ -2011,7 +2038,8 @@ def cohort_return_reference(state,goals,previous,compatible,clock,config,memory,
     for nominal planar feedforward, not a physical/recursive-feasibility proof.
     Original unicycle rollout and current hard validator remain authoritative.
     """
-    speed=float(np.linalg.norm((goals[-1,:2]-goals[-2,:2])/config['dt']))
+    feed=(goals[1,:2]-goals[0,:2])/config['dt'] if config.get('curved_reference',False) else (goals[-1,:2]-goals[-2,:2])/config['dt']
+    speed=float(np.linalg.norm(feed))
     cap2=min(.22,memory.get('progress_bounds',[-.22,.22])[1])**2-speed**2
     if cap2<=0:return None
     cap=math.sqrt(cap2);now=float(clock[0]);old=memory.get('intent_cohort_curve')
@@ -2020,7 +2048,7 @@ def cohort_return_reference(state,goals,previous,compatible,clock,config,memory,
     outbound=[(i,p) for i,p in compatible if p[6]==1]
     returning=any(p[6]==2 for _,p in compatible)
     if old is None and not(outbound and returning):return None
-    forward=(goals[-1,:2]-goals[-2,:2])/(config['dt']*speed);normal=np.array([-forward[1],forward[0]])
+    forward=feed/speed;normal=np.array([-forward[1],forward[0]])
 
     def sample(curve,times):
         packet=[1.,0.,now,0.,0.,0.,2. if curve['returning'] else 1.,
@@ -2110,7 +2138,7 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
     No raw scans, central solve, global agreement or liveness claim.
     """
     n,dt=config['horizon'],config['dt'];robot=int(config['robot_id'])
-    feed=(goals[-1,:2]-goals[-2,:2])/dt;speed=float(np.linalg.norm(feed))
+    feed=(goals[1,:2]-goals[0,:2])/dt if config.get('curved_reference',False) else (goals[-1,:2]-goals[-2,:2])/dt;speed=float(np.linalg.norm(feed))
     peers=[o for o in obstacles if o.get('peer',False)]
     now=max((float(o.get('coordination_stamp',0.)) for o in peers),default=0.)
     summary=dict(mode='inactive',stamp=now,sources=[],hard_steps=n)
@@ -2124,6 +2152,11 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
     previous=np.asarray(memory.get('progress_previous',np.zeros(2)),float)
     lateral=float((state[:2]-goals[0,:2])@normal)
     dy=float(previous[0]*np.dot([np.cos(state[2]),np.sin(state[2])],normal))
+    curve_frames=None
+    if config.get('curved_reference',False):
+        from mpc_dcbf_curve_reference import geometry
+        curve_frames=geometry(goals[:,:2],dt)
+        dy-=float(feed@normal)+curve_frames[2][0]*float((state[:2]-goals[0,:2])@forward)
     selected=memory.get('spatial_selected');phase=0
     start=now;duration=3.;y0=rate=target=0.
     if selected is not None and memory.get('spatial_activation_active',False):
@@ -2213,7 +2246,14 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
     for j in range(n):
         along=float((goals[j+1,:2]-states[j,:2])@forward)
         across=float((states[j,:2]-goals[j+1,:2])@normal)
-        velocity=np.clip(speed+.6*along,.10,bounds[1])*forward+(derivative[j+1]+1.2*(desired[j+1]-across))*normal
+        if curve_frames is None:
+            velocity=np.clip(speed+.6*along,.10,bounds[1])*forward+(derivative[j+1]+1.2*(desired[j+1]-across))*normal
+        else:
+            f,nn,turn=curve_frames
+            current=goals[j,:2]+desired[j]*nn[j]
+            following=goals[j+1,:2]+desired[j+1]*nn[j+1]
+            error=following-states[j,:2]
+            velocity=(following-current)/dt+.6*float(error@f[j])*f[j]+1.2*float(error@nn[j])*nn[j]
         aim=math.atan2(velocity[1],velocity[0]);facing=math.cos(aim-states[j,2])
         reverse=bool(bounds[0]<0 and (facing<-.25 or reverse and facing<.25))
         if j==0:first_reverse=reverse
@@ -2221,7 +2261,7 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
         angle=math.atan2(math.sin(heading-states[j,2]),math.cos(heading-states[j,2]))
         vmax=min(.22,-bounds[0] if reverse else bounds[1])
         command=np.array([(-1. if reverse else 1.)*min(vmax,np.linalg.norm(velocity))*max(math.cos(angle),0.),
-                          np.clip(return_ff[j]+3.*angle,-min(.9,config['omega_max']),min(.9,config['omega_max']))])
+                          np.clip((curve_frames[2][j] if curve_frames is not None else return_ff[j])+3.*angle,-min(.9,config['omega_max']),min(.9,config['omega_max']))])
         control=last+dt/(.2+dt)*(command-last)
         control=np.clip(control,[bounds[0],-config['omega_max']],[bounds[1],config['omega_max']])
         if config['delta_limit']:control=np.clip(control,last-[config['delta_v'],config['delta_w']],last+[config['delta_v'],config['delta_w']])
