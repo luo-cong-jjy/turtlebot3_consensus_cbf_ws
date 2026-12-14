@@ -1,0 +1,13 @@
+{
+  "version": "eight_dynamic_v2_2026_12_14",
+  "world": "consensus_obstacle_1.world",
+  "reference": "original eight_slow_slow, unchanged",
+  "nominal_formation_radius": 0.4,
+  "minimum_static_surface_gap": 0.45,
+  "actors": [
+    {"event": 30.0, "target_slot": 0, "radius": 0.18, "peak_speed": 0.05, "amplitude": 0.65, "role": "slow lateral crossing on upper-right branch"},
+    {"event": 85.0, "target_slot": 2, "radius": 0.22, "peak_speed": 0.10, "amplitude": 0.65, "role": "medium lateral crossing on left branch"},
+    {"event": 150.0, "target_slot": 4, "radius": 0.24, "peak_speed": 0.15, "amplitude": 0.65, "role": "fast lateral crossing on lower-left branch, separated from static rectangle"}
+  ],
+  "scope": "Simulation-only environment development; no controller qualification inherited. Freeze before comparative runs."
+}

@@ -29,13 +29,31 @@ class BaselineSceneTests(unittest.TestCase):
                 t=np.array([a['event'],a['event']+a['period']/2,a['event']+a['period']]);p,v=loop_motion(a,t)
                 np.testing.assert_allclose(p,np.tile(a['center'],(3,1)),atol=1e-12)
                 self.assertGreater(v[0]@a['direction'],0);self.assertLess(v[1]@a['direction'],0)
-                q,_=baseline_reference(k,np.array([a['event']]));i=a['target_slot'];offset=.5*np.array([np.cos(2*np.pi*i/5),np.sin(2*np.pi*i/5)])
+                q,_=baseline_reference(k,np.array([a['event']]));i=a['target_slot'];offset=a['nominal_formation_radius']*np.array([np.cos(2*np.pi*i/5),np.sin(2*np.pi*i/5)])
                 np.testing.assert_allclose(p[0],q[0]+offset)
 
     def test_entire_actor_sweeps_clear_original_static_obstacles(self):
         for k in ('line','s','eight'):
             for a in make_case(k)['actors']:
-                self.assertGreater(static_clearance(k,np.array(a['center']),np.array(a['direction']),a['amplitude']),.025)
+                self.assertGreater(static_clearance(k,np.array(a['center']),np.array(a['direction']),a['amplitude'],a['radius']),.025)
+
+    def test_eight_larger_bodies_have_room_and_reach_current_formation(self):
+        actors=make_case('eight')['actors']
+        self.assertEqual([a['radius'] for a in actors],[.18,.22,.24])
+        for a in actors:
+            self.assertEqual(a['nominal_formation_radius'],.4)
+            center=np.array(a['center']);direction=np.array(a['direction'])
+            # Subtract a grid-resolution bound, rather than ignoring between-sample distances.
+            gap=static_clearance('eight',center,direction,a['amplitude'],a['radius'])-a['amplitude']/500
+            self.assertGreater(gap,.45)
+            points=center+np.array([-1,1])[:,None]*a['amplitude']*direction
+            self.assertTrue(np.all(points-a['radius']>[-4.085,-4.015]))
+            self.assertTrue(np.all(points+a['radius']<[4.115,4.185]))
+            p,_=baseline_reference('eight',np.array([a['event']]))
+            self.assertLess(np.linalg.norm(np.array(a['center'])-p[0]),.41)
+        lower=actors[2]
+        self.assertLess(lower['center'][0],-.8)
+        self.assertGreater(static_clearance('eight',np.array(lower['center']),np.array(lower['direction']),lower['amplitude'],lower['radius']),1.)
 
     def test_eight_uses_original_four_static_obstacles(self):
         import xml.etree.ElementTree as ET

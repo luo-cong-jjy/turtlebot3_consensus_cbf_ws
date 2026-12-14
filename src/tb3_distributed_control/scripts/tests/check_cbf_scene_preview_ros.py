@@ -47,7 +47,7 @@ def main():
             for actor in case['actors']:
                 observed=get(actor['name'],'world');assert observed.success;expected,_=actor_motion(actor,np.array([stamp]));values.append(float(np.linalg.norm(np.array([observed.pose.position.x,observed.pose.position.y])-expected[0])))
                 if a.arena!='none':
-                    xy=np.array([observed.pose.position.x,observed.pose.position.y]);assert np.all(xy-.12>=np.array(ARENAS[a.arena]['inner_min'])) and np.all(xy+.12<=np.array(ARENAS[a.arena]['inner_max']))
+                    xy=np.array([observed.pose.position.x,observed.pose.position.y]);radius=actor['radius'];assert np.all(xy-radius>=np.array(ARENAS[a.arena]['inner_min'])) and np.all(xy+radius<=np.array(ARENAS[a.arena]['inner_max']))
             return max(values)
         time.sleep(.2);before=rospy.get_param('/scene_preview/scene_time');assert abs(before-initial)<1e-8;assert error()<.025
         assert rospy.ServiceProxy('/scene_preview/start',Trigger)().success
