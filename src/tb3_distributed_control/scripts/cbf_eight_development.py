@@ -73,6 +73,10 @@ def leader_node():
 
 
 def baseline_node():
+    import tb3_controller_node as baseline_module
+    # The original executable binds this module global in its __main__ block;
+    # several original diagnostic strings refer to it.
+    baseline_module.robot_id=int(rospy.get_param('~robot_id'))
     from tb3_controller_node import TurtleBot3Controller
     class BaselineAdapter(TurtleBot3Controller):
         def __init__(self,i):

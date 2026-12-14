@@ -81,6 +81,7 @@ def main():
             time.sleep(.1)
         else:raise RuntimeError('Master startup failure')
         import rospy
+        rospy.set_param('/use_sim_time',True)
         from gazebo_msgs.msg import ModelStates
         from geometry_msgs.msg import Twist
         from std_msgs.msg import Bool
@@ -115,6 +116,8 @@ def main():
             if time.monotonic()-last>=15:
                 print(json.dumps(dict(method=a.method,elapsed_wall=round(time.monotonic()-begin),trajectory_time=round(rospy.get_time()-epochs[0],2) if epochs else None,truth_samples=len(truth))),flush=True);last=time.monotonic()
             if finished:
+                if a.method=='baseline' and not all(len(histories[i])>=a.duration*2 for i in range(5)):
+                    raise RuntimeError('Baseline timer/history incomplete; cannot count as a completed comparison')
                 if a.method=='ours':
                     end=time.monotonic()+40
                     while not (out/'RESULTS_SAVED').exists() and time.monotonic()<end:time.sleep(.2)
@@ -122,6 +125,8 @@ def main():
                 time.sleep(.5);break
             time.sleep(.1)
         else:raise TimeoutError('Development run wall timeout')
+        if not truth or not epochs or truth[-1]['ros_time']-epochs[0]<a.duration-.5:
+            raise RuntimeError('Missing full-duration simulated-time truth coverage')
     except Exception as exc:failure=repr(exc);print('FAILURE',failure,flush=True)
     finally:
         for child in reversed(children):stop(child)
