@@ -64,7 +64,9 @@ def main():
         if a.reference_mode=='baseline':
             for actor in case['actors']:
                 stamp=actor['event']+actor['period']/2-.25;rospy.set_param('/scene_preview/start_time',stamp)
-                assert rospy.ServiceProxy('/scene_preview/reset',Trigger)().success;rospy.ServiceProxy('/scene_preview/start',Trigger)();end=time.monotonic()+10
+                assert rospy.ServiceProxy('/scene_preview/reset',Trigger)().success
+                time.sleep(.1);assert abs(rospy.get_param('/scene_preview/scene_time')-stamp)<1e-8
+                rospy.ServiceProxy('/scene_preview/start',Trigger)();end=time.monotonic()+10
                 while rospy.get_param('/scene_preview/scene_time')<stamp+.5 and time.monotonic()<end:time.sleep(.05)
                 measured=get(actor['name'],'world');projection=measured.twist.linear.x*actor['direction'][0]+measured.twist.linear.y*actor['direction'][1]
                 assert projection<-.6*actor['speed'],projection;assert error()<.025
