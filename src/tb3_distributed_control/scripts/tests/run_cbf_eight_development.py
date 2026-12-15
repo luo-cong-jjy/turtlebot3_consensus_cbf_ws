@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Original-paper baseline vs opt-in curved full method: development only."""
-import argparse,csv,json,os,sys,time,subprocess,hashlib,threading
+import argparse,csv,json,os,sys,time,subprocess,hashlib,threading,re
 from pathlib import Path
 import xmlrpc.client
 import numpy as np
@@ -111,8 +111,14 @@ def main():
         last=0.
         while time.monotonic()-begin<a.wall_timeout:
             if process.poll() is not None:raise RuntimeError('Launch exited before completion')
+            if not epochs and time.monotonic()-begin>120:
+                raise TimeoutError('Leader did not start within the 120s startup limit')
+            log_tail=(out/'launch.log').read_text(errors='replace')[-65536:]
+            if re.search(r'process has died.*exit code [1-9]',log_tail):
+                raise RuntimeError('A launched node exited with an error; see retained launch.log')
             if epochs and graph is None:
                 _,_,state=server.getSystemState('/eight_eval');subs=dict(state[1]);graph=dict(scan_subscribers={n:subs.get('/'+n+'/scan',[]) for n in ['tb3_'+str(i) for i in range(5)]},model_states_subscribers=subs.get('/gazebo/model_states',[]))
+                (out/'actual_params.json').write_text(json.dumps(rospy.get_param('/cbf'),indent=2))
             if time.monotonic()-last>=15:
                 print(json.dumps(dict(method=a.method,elapsed_wall=round(time.monotonic()-begin),trajectory_time=round(rospy.get_time()-epochs[0],2) if epochs else None,truth_samples=len(truth))),flush=True);last=time.monotonic()
             if finished:

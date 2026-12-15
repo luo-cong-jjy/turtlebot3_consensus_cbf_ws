@@ -942,6 +942,7 @@
     <param name="robot_id" value="4"/>
   </node>
   <param name="/eight_scene/method" value="$(arg method)" type="str"/>
+  <param name="/cbf/spatial_rear_preference" value="false" type="bool"/>
   <param name="/cbf/mpc/curved_reference" value="true" type="bool"/>
   <param name="/cbf/observer_eta" value=".6" type="double"/>
   <param name="/cbf/mpc/local_worker" value="true" type="bool"/>
