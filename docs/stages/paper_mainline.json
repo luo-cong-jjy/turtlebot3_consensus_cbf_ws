@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-14",
+  "updated": "2026-12-16",
   "canonical_document": "docs/第二篇论文主线与实验计划.md",
   "status": {
     "method_prototype": "implemented",
@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "Adapt continuous guidance/coordination to the original eight trajectory, synchronize scene clock and qualify multiple-size local perception, then run five-robot development; do not remove timed-line guard alone",
+  "next_task": "Preserve observed boundary geometry and screen curved reference candidates against available workspace, then replay the first failed encounter and rerun full development pair",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -491,5 +491,11 @@
     "record": "docs/stages/eight_scene_v2_2026-12-14.json",
     "profile": "src/tb3_distributed_control/config/cbf_eight_scene_v2.json",
     "current_spatial_pass_supports_eight": false
+  },
+  "eight_development_comparison": {
+    "status": "development_pair_completed_new_method_not_qualified",
+    "record": "docs/stages/eight_development_pair_2026-12-16.json",
+    "full_runs": 2,
+    "display_promoted": false
   }
 }

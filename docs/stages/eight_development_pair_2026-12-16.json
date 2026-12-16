@@ -1,0 +1,70 @@
+{
+  "completed_on": "2026-12-16",
+  "started_on": "2026-12-14",
+  "status": "development_pair_completed_new_method_not_qualified",
+  "runtime_commit": "479d6e1f6a0950405b47092c9987aa1cf69823a8",
+  "full_runs": 2,
+  "full_duration_s": 180,
+  "seed": 733,
+  "baseline": "Original published tb3_controller_node.py with radius/startup wrapper only",
+  "algorithm_parameters_changed_between_full_runs": false,
+  "scene_changed_between_full_runs": false,
+  "source_snapshot_difference_between_runs": [
+    "Offline analyze_cbf_eight_development.py only, phase audit duration-window correction; not runtime or control"
+  ],
+  "aggregate": {
+    "baseline": {
+      "mean_position_error_m": 0.11789501121752692,
+      "mean_final_position_error_m": 0.03782459995376018,
+      "maximum_final_relative_error_m": 0.03085563134973124,
+      "longest_command_near_stop_s": 0.3019999999999996,
+      "minimum_peer_proxy_gap_m": -0.07253569801015736,
+      "minimum_dynamic_proxy_gap_m": -0.040977023546245855,
+      "actor_phase_position_error_max_m": 0.001497588161663106
+    },
+    "ours": {
+      "mean_position_error_m": 1.5951341697605186,
+      "mean_final_position_error_m": 1.5201749169725003,
+      "maximum_final_relative_error_m": 6.298968304899912,
+      "longest_command_near_stop_s": 157.282,
+      "minimum_peer_proxy_gap_m": -0.03140678731317731,
+      "minimum_dynamic_proxy_gap_m": -0.06593190799878146,
+      "actor_phase_position_error_max_m": 0.0014907073138837107
+    }
+  },
+  "first_fault": {
+    "robot": 0,
+    "time": 22.629,
+    "cycle": 275,
+    "new_wall_track": "tracked_20",
+    "initial_h": -0.10028761387158532,
+    "dense_grid_points": 10201,
+    "valid_points": 0,
+    "best_dcbf_residual": -0.017392136420874352,
+    "scope": "Finite model replay, not global infeasibility proof or physical collision evidence"
+  },
+  "checks": {
+    "original_baseline_bytes_unchanged": true,
+    "original_nlp_class_ast_unchanged": true,
+    "unit_tests": 456,
+    "own_scan_only": true,
+    "no_model_states_input_to_controllers": true,
+    "adopted_first_steps_checked": 6829,
+    "worker_full_candidates": 6110,
+    "worker_first_step_only_candidates": 719,
+    "worker_inputs_linked": 8704,
+    "all_model_audits_passed": true,
+    "nominal_reference_maximum_residual_m": 1.35e-11
+  },
+  "evidence": "四脚本对比证据/八字新版与原基线开发对照_2026-12-14",
+  "report": "docs/八字开发对照方案与结果_2026-12-15.md",
+  "limitations": [
+    "One development pair, no statistical superiority claim",
+    "Both groups have negative sampled circular proxy clearance; no safety success qualification",
+    "Zero fault commands not certified as safe",
+    "Cause of missing wall envelope upstream of MPC still needs scan/clustering/selection replay",
+    "No promotion of new eight candidate over preserved straight display"
+  ],
+  "next_task": "Preserve observed boundary geometry and screen curved reference candidates against available workspace, then replay the first failed encounter and rerun full development pair",
+  "raw_data_uploaded": false
+}

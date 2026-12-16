@@ -22,6 +22,7 @@ def analyze(directory):
     prescribed=read_csv(directory/'eight_actor_prescription.csv')
     started=[r for r in prescribed if float(r['time'])>0]
     epoch=np.median([float(r['ros_time'])-float(r['time']) for r in started])
+    truth=[r for r in truth if 0<=float(r['ros_time'])-epoch<=meta['duration']]
     phase=[]
     for k,a in enumerate(meta['scene_profile']['actors']):
         times=np.array([float(r['ros_time'])-epoch for r in truth]);wanted,_=loop_motion(a,times)
