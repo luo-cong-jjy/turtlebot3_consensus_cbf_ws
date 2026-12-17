@@ -1,0 +1,157 @@
+{
+  "id": "eight_latest_full_v1_2026_12_18",
+  "duration": 180.0,
+  "seed": 733,
+  "method": "ours",
+  "raw_bag_required": true,
+  "required_parameters": {
+    "/cbf/robot_names": [
+      "tb3_0",
+      "tb3_1",
+      "tb3_2",
+      "tb3_3",
+      "tb3_4"
+    ],
+    "/cbf/formation_radius": 0.4,
+    "/cbf/peer_radius": 0.16,
+    "/cbf/adjacency": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0
+      ]
+    ],
+    "/cbf/pinning": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "/cbf/observer_eta": 0.6,
+    "/cbf/trajectory_type": "eight_slow_slow",
+    "/cbf/local_reference_mode": "timed",
+    "/cbf/execution_backup": true,
+    "/cbf/realtime_solver": true,
+    "/cbf/dynamic_prediction": true,
+    "/cbf/dynamic/prediction_mode": "cv",
+    "/cbf/dynamic/geometry_observer": "circle",
+    "/cbf/dynamic/known_radius": 0.0,
+    "/cbf/dynamic/transport_geometry": true,
+    "/cbf/mpc/curved_reference": true,
+    "/cbf/mpc/spatial_pass": true,
+    "/cbf/mpc/spatial_focus_by_risk": true,
+    "/cbf/mpc/spatial_reference_startup_guard": true,
+    "/cbf/mpc/spatial_compiled_rollout": true,
+    "/cbf/mpc/spatial_predictive_return": true,
+    "/cbf/mpc/spatial_return_admission": true,
+    "/cbf/mpc/spatial_return_stability": true,
+    "/cbf/mpc/formation_intent_support": true,
+    "/cbf/mpc/intent_exchange": true,
+    "/cbf/mpc/intent_aware_screen": true,
+    "/cbf/mpc/intent_cohort_return": true,
+    "/cbf/mpc/intent_return_curvature_ff": true,
+    "/cbf/mpc/local_worker": true,
+    "/cbf/mpc/worker_delay_compensation": true,
+    "/cbf/mpc/log_mpc_inputs": true,
+    "/cbf/mpc/delta_limit": true,
+    "/cbf/mpc/horizon": 10,
+    "/cbf/mpc/delta_v": 0.06,
+    "/cbf/mpc/delta_w": 0.5,
+    "/cbf/mpc/spatial_activation_threshold": 0.22,
+    "/cbf/mpc/spatial_activation_preview_seconds": 2,
+    "/cbf/mpc/constraint_mode": "dcbf",
+    "/tb3_virtual_leader/leader_node/leader_init_x": 0.3,
+    "/tb3_virtual_leader/leader_node/leader_init_y": 0,
+    "/tb3_virtual_leader/leader_node/trajectory_type": "eight_slow_slow",
+    "/cbf/mpc/successor_backup_guard": true,
+    "/tb3_virtual_leader/leader_node/total_time": 180.0
+  },
+  "fixed_source_sha256": {
+    "worlds/consensus_obstacle_1.world": "497c1b952dbb23bcad4e5210d8a520f883f132c8f05f3ce3cb193a7a8af8409a",
+    "scripts/leader_node.py": "cf971563751e2fd7219e325113eadeaa046cc553a24e2f57ac8dabb3be5812d7",
+    "config/cbf_eight_scene_v2.json": "027fff7e19b720f1c1c532160d363e485a9318fa5fa0154c12084f1dc7fe43d5"
+  },
+  "scene_fingerprint": "a4721f3966a303f4b83cde26ed3b6977b531a4153cb8089b5e665d1359809e3a",
+  "effective_model": {
+    "dt": 0.1,
+    "horizon": 10,
+    "plan_v_max": 0.22,
+    "omega_max": 2.84,
+    "margin": 0.12,
+    "gamma": 0.3,
+    "delta_limit": true,
+    "delta_v": 0.06,
+    "delta_w": 0.5,
+    "control_core": "integrated"
+  },
+  "phases": [
+    {
+      "id": "startup_static",
+      "start": 0.0,
+      "end": 20.0
+    },
+    {
+      "id": "encounter_O1",
+      "start": 20.0,
+      "end": 45.0
+    },
+    {
+      "id": "recovery_1",
+      "start": 45.0,
+      "end": 75.0
+    },
+    {
+      "id": "encounter_O2",
+      "start": 75.0,
+      "end": 105.0
+    },
+    {
+      "id": "recovery_2",
+      "start": 105.0,
+      "end": 140.0
+    },
+    {
+      "id": "encounter_O3",
+      "start": 140.0,
+      "end": 170.0
+    },
+    {
+      "id": "final_recovery",
+      "start": 170.0,
+      "end": 180.0
+    }
+  ],
+  "qualification": "Latest development candidate. Full closed-loop effect pending user run. Completion is not safety/task success.",
+  "world_relativepath": "worlds/consensus_obstacle_1.world"
+}

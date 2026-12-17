@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "canonical_document": "docs/第二篇论文主线与实验计划.md",
   "status": {
     "method_prototype": "implemented",
@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "User runs same 15s static diagnostic with opt-in existing successor-backup guard; assistant compares recorded first-step traps and recovery",
+  "next_task": "User runs fixed eight_latest_full_v1 complete 180s with all latest features; assistant analyzes entire run and phases, improves 1-2 evidenced issues and repeats full scenario",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -526,5 +526,18 @@
     "first_valid_user_run": "研究副本/ca_prediction_ws_2026-10-26/src/tb3_distributed_control/data_collect/2026-12-17-18-01-09-447496-eight-ours-static_diagnostic-结果",
     "next_guarded_run": "pending_user",
     "agent_gazebo_runs": 0
+  },
+  "current_phase": "latest_full_eight_effect_development",
+  "older_version_comparisons": "paused until latest full performance is usable and stable",
+  "full_eight_mainline": {
+    "document": "docs/八字完整最新版迭代计划_2026-12-18.md",
+    "profile": "src/tb3_distributed_control/config/cbf_eight_latest_full.json",
+    "entry": "src/tb3_distributed_control/scripts/run_eight_latest_full.sh",
+    "duration": 180,
+    "method": "ours",
+    "full_closed_loop_validation": "pending_user",
+    "short_runs_role": "offline/auxiliary diagnosis only, not primary effect assessment",
+    "new_agent_gazebo_runs": 0,
+    "record": "docs/stages/eight_full_mainline_2026-12-18.json"
   }
 }

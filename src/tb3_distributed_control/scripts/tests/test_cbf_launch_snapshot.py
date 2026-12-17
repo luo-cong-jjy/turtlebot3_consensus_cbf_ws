@@ -13,7 +13,10 @@ class LaunchSnapshotTests(unittest.TestCase):
             off=experiment_launch_command(package,'ours',15.,package/'out',733,True,True,True)
             on=experiment_launch_command(package,'ours',15.,package/'out',733,True,True,True,True)
             self.assertEqual(on[:-1],off);self.assertEqual(on[-1],'successor_backup_guard:=true')
-            with self.assertRaises(ValueError):experiment_launch_command(package,'ours',15.,package/'out',733,True,True,False,True)
+            (package/'launch/eight_dynamic_development.launch').write_text('<launch/>')
+            full=experiment_launch_command(package,'ours',180.,package/'out',733,True,True,False,True)
+            self.assertTrue(full[1].endswith('eight_dynamic_development.launch'));self.assertIn('successor_backup_guard:=true',full)
+            with self.assertRaises(ValueError):experiment_launch_command(package,'baseline',180.,package/'out',733,True,True,False,True)
 
     def test_snapshot_keeps_exact_bytes_without_new_loose_launch_resources(self):
         with tempfile.TemporaryDirectory() as d:

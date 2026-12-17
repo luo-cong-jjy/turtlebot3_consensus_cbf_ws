@@ -17,8 +17,8 @@ def source_archive(package,output):
 
 
 def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False,successor_guard=False):
-    if successor_guard and (not diagnostic or method!='ours'):
-        raise ValueError('Successor guard handoff is limited to the internal static diagnostic')
+    if successor_guard and method!='ours':
+        raise ValueError('Successor guard is an ours control option, not an original-baseline change')
     entry='eight_static_tracking_diagnostic.launch' if diagnostic else 'eight_dynamic_development.launch'
     path=(Path(package)/'launch'/entry).resolve()
     if not path.is_file():raise FileNotFoundError(path)
@@ -91,6 +91,10 @@ def finalize_capture(path,summarizer,arguments,metadata,plotter):
             successor_backup_guard=status.get('successor_backup_guard',False))
         atomic_json(path/'evaluation.json',e)
         evaluation_valid=True
+        if status.get('full_standard',False):
+            from cbf_eight_full_run import write_report
+            write_report(path)
+            status['full_run_report']='full_run_report.json'
     except Exception as exc:status['analysis_errors'].append('Offline summary: '+repr(exc))
     if not status['analysis_errors']:
         try:status['figures']=plotter(path,status['method'],status['static_tracking_diagnostic'])
@@ -120,6 +124,8 @@ def plot_capture(path,method,diagnostic=False):
         q=data['positions'][i];ax.plot(q[:,0],q[:,1],lw=1.1,color=colors[i],label='Robot '+str(i+1))
     title='Static-tracking diagnostic' if diagnostic else method+' (development)'
     manifest=path/'run_manifest.json'
+    if manifest.exists() and json.loads(manifest.read_text()).get('full_standard'):
+        title='Latest full eight candidate (captured %.1fs)'%float(data['time'][-1])
     if diagnostic and manifest.exists() and json.loads(manifest.read_text()).get('successor_backup_guard'):
         title+=' + successor guard'
     ax.set(title=title,xlabel='x (m)',ylabel='y (m)',xlim=(-4.3,4.4),ylim=(-4.3,4.4));ax.set_aspect('equal');ax.grid(alpha=.2);ax.legend(fontsize=8)

@@ -1,0 +1,156 @@
+"""Fixed full eight-run protocol and single-version whole-run reporting."""
+import csv,json,hashlib,math
+from pathlib import Path
+import numpy as np
+P=Path(__file__).resolve().parents[2]
+
+
+def profile(package=P):
+    return json.loads((Path(package)/'config/cbf_eight_latest_full.json').read_text())
+
+
+def validate_cli(args,rule):
+    expected=dict(method='ours',duration=rule['duration'],seed=rule['seed'],static_tracking_diagnostic=False,
+                  successor_backup_guard=True,no_rosbag=False)
+    return {k:dict(expected=v,actual=getattr(args,k)) for k,v in expected.items() if getattr(args,k)!=v}
+
+
+def verify_parameters(params,package=P,rule=None):
+    import sys
+    for folder in ('scripts','纯仿真代码'):
+        path=str(P/folder)
+        if path not in sys.path:sys.path.insert(0,path)
+    from cbf_mpc_core import default_config
+    from cbf_baseline_scene import make_case
+    package=Path(package);rule=rule or profile(package);bad={}
+    for key,wanted in rule['required_parameters'].items():
+        actual=params.get(key)
+        if isinstance(wanted,bool):same=isinstance(actual,bool) and actual==wanted
+        elif isinstance(wanted,(int,float)):same=isinstance(actual,(int,float)) and not isinstance(actual,bool) and math.isclose(actual,wanted,rel_tol=1e-9,abs_tol=1e-9)
+        else:same=actual==wanted
+        if not same:bad[key]=dict(expected=wanted,actual=actual)
+    for relative,digest in rule['fixed_source_sha256'].items():
+        f=package/relative;actual=hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
+        if actual!=digest:bad[relative]=dict(expected=digest,actual=actual)
+    fingerprint=hashlib.sha256(json.dumps(make_case('eight'),sort_keys=True).encode()).hexdigest()
+    if fingerprint!=rule['scene_fingerprint']:bad['scene_fingerprint']=dict(expected=rule['scene_fingerprint'],actual=fingerprint)
+    world=str((package/rule['world_relativepath']).resolve())
+    if params.get('/cbf/world_file')!=world:bad['/cbf/world_file']=dict(expected=world,actual=params.get('/cbf/world_file'))
+    cfg=default_config();cfg.update({k[len('/cbf/mpc/'):]:v for k,v in params.items() if k.startswith('/cbf/mpc/')})
+    cfg.setdefault('control_core','integrated')
+    for k,v in rule['effective_model'].items():
+        if cfg.get(k)!=v:bad['effective_model/'+k]=dict(expected=v,actual=cfg.get(k))
+    return dict(passed=not bad,profile=rule['id'],differences=bad,scope='Fixed task/feature preflight only; not closed-loop qualification')
+
+
+def rows(file):
+    if not file.exists():return []
+    with file.open() as f:return list(csv.DictReader(f))
+
+
+def finite_field(data,key):
+    values=[]
+    for row in data:
+        try:v=float(row[key])
+        except (KeyError,TypeError,ValueError):continue
+        if np.isfinite(v):values.append(v)
+    return values
+
+
+def stat(values):
+    a=np.asarray(values,float)
+    return dict(samples=len(a),mean=float(a.mean()) if len(a) else None,maximum=float(a.max()) if len(a) else None,
+                p95=float(np.percentile(a,95)) if len(a) else None)
+
+
+def command_motion(data,epoch,lo,hi):
+    total=longest=duration=run=variation=angular_variation=0.;speeds=[];angular=[]
+    for j,row in enumerate(data):
+        start=max(lo,float(row['ros_time'])-epoch)
+        end=min(hi,float(data[j+1]['ros_time'])-epoch if j+1<len(data) else hi)
+        if end<=start:continue
+        span=end-start;duration+=span
+        if abs(float(row['v']))<.02:total+=span;run+=span;longest=max(longest,run)
+        else:run=0.
+        speeds.append(abs(float(row['v'])));angular.append(abs(float(row['w'])))
+        if j and lo<=float(row['ros_time'])-epoch<=hi:
+            variation+=abs(float(row['v'])-float(data[j-1]['v']));angular_variation+=abs(float(row['w'])-float(data[j-1]['w']))
+    return dict(observed_seconds=duration,near_stop_seconds=total,longest_near_stop_seconds=longest,v_total_variation=variation,w_total_variation=angular_variation,
+                absolute_v=stat(speeds),absolute_w=stat(angular),
+                near_stop_definition='abs(command v)<0.02m/s; includes startup; not physical stop/contact proof')
+
+
+def write_report(directory):
+    """Whole-run metrics first; shorter windows diagnose the same complete run."""
+    from collections import Counter
+    directory=Path(directory);m=json.loads((directory/'run_manifest.json').read_text());e=json.loads((directory/'evaluation.json').read_text());rule=m.get('full_standard_rule') or profile()
+    report=dict(profile=m.get('full_standard_profile'),method=m['method'],source_commit=m['source_commit'],
+        planned_duration=m['duration'],completed=e['completed'],static_diagnostic=m.get('static_tracking_diagnostic',False),
+        comparisons_performed=False,phase_windows=rule['phases'],
+        limitations='Development-only single-version result. Completion is not task/safety success; circle proxies are sampled, no physical collision certificate.')
+    verification=directory/'full_protocol_verification.json'
+    report['preflight_passed']=json.loads(verification.read_text())['passed'] if verification.exists() else None
+    report['full_standard_verified']=bool(m.get('full_standard') and report['preflight_passed'] is True)
+    is_full=bool(e['completed'] and m['method']=='ours' and not m.get('static_tracking_diagnostic') and m['duration']==180. and e.get('metrics_available'))
+    report['valid_complete_full_run']=is_full
+    if not is_full:
+        report['reason']='Incomplete, short, non-ours or diagnostic run; cannot summarize as full latest performance'
+        (directory/'full_run_report.json').write_text(json.dumps(report,indent=2)+'\n');return report
+    z=np.load(directory/'comparison_arrays.npz');t=z['time'];pos=z['positions'];target=z['targets'];err=z['error']
+    if len(t)<2 or t[-1]<179.5 or np.any(np.diff(t)<=0):
+        report.update(valid_complete_full_run=False,reason='Recorded trajectory does not cover the complete ordered 180s run')
+        (directory/'full_run_report.json').write_text(json.dumps(report,indent=2)+'\n');return report
+    assert pos.shape==target.shape and pos.shape[0]==5 and pos.shape[1]==len(t)
+    assert np.isfinite(pos).all() and np.allclose(err,np.linalg.norm(pos-target,axis=2),atol=1e-12)
+    report['coverage']=dict(start=float(t[0]),end=float(t[-1]),samples=len(t),maximum_gap=float(np.diff(t).max()))
+    report['whole_run_error']=dict(sample_mean=float(err.mean()),maximum=float(err.max()),
+        time_weighted_mean=float(np.trapz(err,t,axis=1).mean()/(t[-1]-t[0])),final_mean=float(err[:,-1].mean()))
+    leader=rows(directory/'live/leader_history.csv')
+    if leader:epoch=float(leader[0]['ros_timestamp'])-float(leader[0]['trajectory_time'])
+    else:
+        a=next(r for r in rows(directory/'eight_actor_prescription.csv') if float(r['time'])>0)
+        epoch=float(a['ros_time'])-float(a['time'])
+    actors=m['scene_profile']['actors'];report['robots']={};report['phases']=[]
+    for i in range(5):
+        table=[r for r in rows(directory/('tb3_'+str(i)+'.csv')) if 0<=float(r['evaluation_time'])<=180.]
+        commands=rows(directory/('command_'+str(i)+'.csv'))
+        failure=next((r for r in table if r['status']=='solver_failed_stop'),None)
+        report['robots'][str(i)]=dict(sample_mean_error=float(err[i].mean()),maximum_error=float(err[i].max()),final_error=float(err[i,-1]),
+            absolute_x_error=stat(np.abs(pos[i,:,0]-target[i,:,0])),absolute_y_error=stat(np.abs(pos[i,:,1]-target[i,:,1])),
+            logged_absolute_heading_error_rad=stat(np.abs(finite_field(table,'legacy_heading_error'))),
+            logged_absolute_observer_x_error=stat(np.abs(finite_field(table,'observer_error_x'))),
+            logged_absolute_observer_y_error=stat(np.abs(finite_field(table,'observer_error_y'))),
+            logged_absolute_plan_execution_x_error=stat(np.abs(finite_field(table,'plan_execution_error_x'))),
+            logged_absolute_plan_execution_y_error=stat(np.abs(finite_field(table,'plan_execution_error_y'))),
+            final_three_seconds_mean=float(err[i,t>=177].mean()) if np.any(t>=177) else None,
+            path_length=float(np.linalg.norm(np.diff(pos[i],axis=0),axis=1).sum()),
+            command_motion=command_motion(commands,epoch,0.,180.),
+            statuses=dict(Counter(r['status'] for r in table)),first_solver_failed_stop=float(failure['evaluation_time']) if failure else None,
+            foreground_command_wall_ms=stat(finite_field(table,'command_wall_ms')),
+            logged_ipopt_wall_ms=stat(finite_field(table,'ipopt_wall_ms')),proxy_clearances=e['robots'][str(i)]['actors'],
+            minimum_static_proxy_gap=e['robots'][str(i)]['minimum_static_proxy_gap'],minimum_wall_proxy_gap=e['robots'][str(i)]['minimum_wall_proxy_gap'])
+        report['robots'][str(i)]['minimum_one_second_world_motion']=e['robots'][str(i)].get('minimum_one_second_motion')
+    for phase in rule['phases']:
+        lo,hi=phase['start'],phase['end'];mask=(t>=lo)&(t<hi if hi<180 else t<=hi)
+        item=dict(phase,samples=int(mask.sum()),mean_error=float(err[:,mask].mean()) if mask.any() else None,maximum_error=float(err[:,mask].max()) if mask.any() else None,robots={})
+        for i in range(5):
+            table=[r for r in rows(directory/('tb3_'+str(i)+'.csv')) if lo<=float(r['evaluation_time'])<(hi if hi<180 else hi+1e-9)]
+            item['robots'][str(i)]=dict(mean_error=float(err[i,mask].mean()) if mask.any() else None,statuses=dict(Counter(r['status'] for r in table)),
+                command_motion=command_motion(rows(directory/('command_'+str(i)+'.csv')),epoch,lo,hi))
+        report['phases'].append(item)
+    report['safety_proxy']=dict(minimum_peer_gap=e['minimum_peer_proxy_gap'],maximum_final_relative_error=e['maximum_final_relative_error'],
+        minimum_external_gap=min(v['minimum_proxy_surface_gap'] for r in e['robots'].values() for v in r['actors'].values()))
+    (directory/'full_run_report.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    fig,axes=plt.subplots(2,1,figsize=(11,7),sharex=True,constrained_layout=True)
+    for i in range(5):axes[0].plot(t,err[i],lw=1.1,label='Robot '+str(i+1))
+    pair=np.stack([np.linalg.norm(pos[i]-pos[j],axis=1)-.26 for i in range(5) for j in range(i+1,5)])
+    axes[1].plot(t,pair.min(0),lw=1.1,label='Minimum peer circle-proxy gap');axes[1].axhline(0,color='red',lw=.8)
+    for ax in axes:
+        for a in actors:ax.axvline(a['event'],color='.5',ls=':',lw=.8)
+        ax.grid(alpha=.2);ax.legend(fontsize=8)
+    axes[0].set(ylabel='Nominal position error (m)',title='Complete eight run: nominal encounters at 30/85/150s; actual timing may shift')
+    axes[1].set(xlabel='Logical time (s)',ylabel='Circle proxy gap (m)');fig.savefig(directory/'full_run_overview.png',dpi=180);plt.close(fig)
+    return report

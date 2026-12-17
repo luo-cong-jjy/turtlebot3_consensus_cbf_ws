@@ -72,20 +72,27 @@ def main():
     p.add_argument('--rviz',action='store_true',help='Show RViz')
     p.add_argument('--no-rosbag',action='store_true',help='Disable raw sensor/TF bag recording explicitly')
     p.add_argument('--static-tracking-diagnostic',action='store_true',help='Internal static tracking branch, never full-method qualification')
-    p.add_argument('--successor-backup-guard',action='store_true',help='Opt-in existing two-step backup check on the static diagnostic only')
+    p.add_argument('--successor-backup-guard',action='store_true',help='Existing extra-step backup check for ours')
+    p.add_argument('--full-standard',action='store_true',help='Fixed complete 180s latest eight run; verifies full features and task parameters')
     a=p.parse_args()
     if a.static_tracking_diagnostic and a.method!='ours':p.error('Static diagnostic is an internal ours branch')
-    if a.successor_backup_guard and not (a.static_tracking_diagnostic and a.method=='ours'):
-        p.error('--successor-backup-guard requires --method ours --static-tracking-diagnostic')
+    if a.successor_backup_guard and a.method!='ours':p.error('--successor-backup-guard requires --method ours')
+    full_rule=None
+    if a.full_standard:
+        from cbf_eight_full_run import profile,validate_cli
+        full_rule=profile();differences=validate_cli(a,full_rule)
+        if differences:p.error('Full standard requires ours, full 180s, seed733, raw bag and successor guard: '+str(differences))
     if not all(np.isfinite(v) and v>0 for v in (a.duration,a.wall_timeout,a.export_timeout)):
         p.error('Durations and timeouts must be finite and positive')
     mode='static_diagnostic' if a.static_tracking_diagnostic else 'full'
     if a.successor_backup_guard:mode+='_successor'
+    if a.full_standard:mode='latest_full_v1'
     stamp=datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d-%H-%M-%S-%f')
     out=(a.output if a.output else P/'data_collect'/(stamp+'-eight-'+a.method+'-'+mode+'-结果')).resolve()
     out.mkdir(parents=True,exist_ok=False)
     print('实验输出目录:',out,flush=True)
     print('按一次 Ctrl+C 提前结束；程序会停止本次进程并保存数据，请等待 RUN_SAVED 提示。',flush=True)
+    if a.full_standard:print('完整标准：等待180秒自动结束；提前中断会保存记录，但不算完整结果。',flush=True)
     request=StopRequest();request.install();journal=LiveJournal(out/'live')
     env=os.environ.copy();env.pop('ROS_HOSTNAME',None);env.pop('ROS_NAMESPACE',None)
     children=[];streams=[];truth=[];commands={i:[] for i in range(5)};histories={i:[] for i in range(5)}
@@ -110,7 +117,7 @@ def main():
             baseline_adapter_changes=['R=0.4 via existing bb parameter','startup readiness barrier','original __main__ log-variable binding'],
             baseline_is_oct20_integrated_cbf=False)
         identity['controller_sha256']=manifest[identity['controller']]
-        atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,successor_backup_guard=a.successor_backup_guard,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_snapshot='source_snapshot.tar',launch_command=launch_command,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=make_case('eight'),scope=__doc__))
+        atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,successor_backup_guard=a.successor_backup_guard,full_standard=a.full_standard,full_standard_profile=full_rule['id'] if full_rule else None,full_standard_rule=full_rule,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_snapshot='source_snapshot.tar',launch_command=launch_command,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=make_case('eight'),scope=__doc__))
         print('控制源码:',identity['controller'],'SHA-256:',identity['controller_sha256'],flush=True)
         if request.event.is_set():raise InterruptedError('Stop requested before startup')
         print('静态检查启动文件（不启动节点）:',launch_command[1],flush=True)
@@ -119,6 +126,15 @@ def main():
                 stdout=preflight,stderr=subprocess.STDOUT,timeout=30)
         if request.event.is_set():raise InterruptedError('Stop requested during launch preflight')
         if check.returncode!=0:raise RuntimeError('Launch preflight failed; see launch_preflight.log')
+        if a.full_standard:
+            import yaml
+            from cbf_eight_full_run import verify_parameters
+            with (out/'full_protocol_params.yaml').open('w') as f,(out/'full_protocol_preflight.log').open('w') as err:
+                checked=subprocess.run([launch_command[0],'--dump-params']+launch_command[1:],cwd=REPO,env=env,stdout=f,stderr=err,timeout=30)
+            if checked.returncode!=0:raise RuntimeError('Full protocol parameter parsing failed')
+            verification=verify_parameters(yaml.safe_load((out/'full_protocol_params.yaml').read_text()),P,full_rule)
+            atomic_json(out/'full_protocol_verification.json',verification)
+            if not verification['passed']:raise RuntimeError('Full protocol mismatch: '+str(verification['differences']))
         launch(['roscore','-p',str(port)],'master');server=xmlrpc.client.ServerProxy(env['ROS_MASTER_URI'])
         for _ in range(200):
             if request.event.is_set():raise InterruptedError('Stop requested during master startup')
@@ -228,6 +244,7 @@ def main():
         for stream in streams:stream.close()
         status=dict(exit_reason=exit_reason,method=a.method,static_tracking_diagnostic=a.static_tracking_diagnostic,
             successor_backup_guard=a.successor_backup_guard,
+            full_standard=a.full_standard,full_standard_profile=full_rule['id'] if full_rule else None,
             experiment_completed=normal_complete and failure is None,interrupted=interrupted,
             signal_number=request.signal_number,signal_requests=request.count,failure=failure,
             save_errors=save_errors,cleanup_errors=cleanup_errors,planned_duration=a.duration,evaluation_duration=min(a.duration,cutoff),
