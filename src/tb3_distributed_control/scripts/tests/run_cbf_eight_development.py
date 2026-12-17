@@ -58,7 +58,10 @@ def summarize(out,truth,epoch,commands,histories,duration,complete,failure,graph
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--method',choices=['ours','baseline'],required=True);p.add_argument('--duration',type=float,default=180.);p.add_argument('--seed',type=int,default=733);p.add_argument('--output',type=Path,required=True);p.add_argument('--wall-timeout',type=float,default=1200.)
-    a=p.parse_args();out=a.output.resolve();out.mkdir(parents=True,exist_ok=False)
+    p.add_argument('--static-tracking-diagnostic',action='store_true',help='Internal static tracking branch, never full-method qualification')
+    a=p.parse_args()
+    if a.static_tracking_diagnostic and a.method!='ours':p.error('Static diagnostic is an internal ours branch')
+    out=a.output.resolve();out.mkdir(parents=True,exist_ok=False)
     env=os.environ.copy();env.pop('ROS_HOSTNAME',None);env.pop('ROS_NAMESPACE',None);port=free_port()
     env.update(ROS_MASTER_URI='http://127.0.0.1:'+str(port),GAZEBO_MASTER_URI='http://127.0.0.1:'+str(free_port()),ROS_IP='127.0.0.1',ROS_HOME=str(out/'ros'),ROS_LOG_DIR=str(out/'roslog'),OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MPLBACKEND='Agg',TURTLEBOT3_MODEL='burger',GAZEBO_MODEL_DATABASE_URI='')
     os.environ.pop('ROS_HOSTNAME',None);os.environ.pop('ROS_NAMESPACE',None);os.environ.update(env)
@@ -67,7 +70,7 @@ def main():
         for f in (P/folder).rglob('*'):
             if f.suffix not in ('.py','.launch','.json','.yaml','.world','.xacro'):continue
             relative=f.relative_to(P);dest=sources/relative;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(f.read_bytes());manifest[str(relative)]=hashlib.sha256(f.read_bytes()).hexdigest()
-    (out/'run_manifest.json').write_text(json.dumps(dict(method=a.method,seed=a.seed,duration=a.duration,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),files=manifest,scene_profile=make_case('eight'),scope=__doc__),indent=2))
+    (out/'run_manifest.json').write_text(json.dumps(dict(method=a.method,static_tracking_diagnostic=a.static_tracking_diagnostic,seed=a.seed,duration=a.duration,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),files=manifest,scene_profile=make_case('eight'),scope=__doc__),indent=2))
     children=[];streams=[];truth=[];commands={i:[] for i in range(5)};histories={i:[] for i in range(5)};epochs=[];finished=[];failure=None;graph=None;lock=threading.RLock()
     def launch(cmd,label):
         f=(out/(label+'.log')).open('w');streams.append(f);child=subprocess.Popen(cmd,cwd=REPO,env=env,stdout=f,stderr=subprocess.STDOUT,start_new_session=True);children.append(child);return child
@@ -107,7 +110,8 @@ def main():
         for i in range(5):
             subscribers.append(rospy.Subscriber('/tb3_'+str(i)+'/cmd_vel',Twist,command,callback_args=i,queue_size=100))
             if a.method=='baseline':subscribers.append(rospy.Subscriber('/tb3_'+str(i)+'/history',RobotHistoryData,history,queue_size=100))
-        process=launch(['roslaunch','tb3_distributed_control','eight_dynamic_development.launch','method:='+a.method,'total_time:='+str(a.duration),'output_dir:='+str(out),'gazebo_seed:='+str(a.seed),'gui:=false','open_rviz:=false'],'launch')
+        entry='eight_static_tracking_diagnostic.launch' if a.static_tracking_diagnostic else 'eight_dynamic_development.launch'
+        process=launch(['roslaunch','tb3_distributed_control',entry,'method:='+a.method,'total_time:='+str(a.duration),'output_dir:='+str(out),'gazebo_seed:='+str(a.seed),'gui:=false','open_rviz:=false'],'launch')
         last=0.
         while time.monotonic()-begin<a.wall_timeout:
             if process.poll() is not None:raise RuntimeError('Launch exited before completion')
