@@ -55,8 +55,8 @@ class InitialGuidanceTests(unittest.TestCase):
 
     def test_disappeared_focus_cannot_broadcast_an_old_outbound_request(self):
         c,x,g,obs,m=inputs();c.update(formation_intent_support=True,robot_id=0)
-        obs[1].update(center=np.array([1.5,.52]),a=.2,b=.2,
-            prediction_centers=np.tile([1.5,.52],(11,1)),prediction_axes=np.full((11,2),.2))
+        obs[1].update(center=np.array([1.,.51]),a=.2,b=.2,
+            prediction_centers=np.tile([1.,.51],(11,1)),prediction_axes=np.full((11,2),.2))
         peer=dict(obs[1],name='peer_1',peer=True,center=np.array([-3.,-3.]),
             prediction_centers=np.tile([-3.,-3.],(11,1)),coordination_stamp=10.)
         obs.append(peer)
