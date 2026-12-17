@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-17",
+  "status": "user_execution_handoff_offline_verified_live_pending",
+  "agent_gazebo_runs_after_user_delegation": 0,
+  "offline_unit_tests": 6,
+  "real_signal_subprocess_tests": [
+    "SIGINT",
+    "SIGTERM"
+  ],
+  "offline_lz4_laserscan_roundtrip": true,
+  "offline_figure_export": true,
+  "live_rosbag_and_gazebo_exit_validation": "pending_user_run",
+  "gazebo_execution_owner": "user",
+  "entry": "src/tb3_distributed_control/scripts/run_eight_experiment.sh",
+  "next_command": "bash src/tb3_distributed_control/scripts/run_eight_experiment.sh --method ours --static-tracking-diagnostic --duration 15 --gui --rviz",
+  "baseline_sha256": "9f95e98ef1c70bd0d4b526e8824015e3325edb5df85048d3a24b60f6073813c3",
+  "baseline_not_oct20_integrated_cbf": true,
+  "source_sha256": {
+    "scripts/run_eight_experiment.sh": "1181f3f15bfa671352262139f1eecef089732bec8786572275a5214e8c02c76a",
+    "scripts/tests/run_cbf_eight_development.py": "c4285eceebf563f469ffea03dc9851d5aae955841365851da1dc99f3b18b3b7a",
+    "scripts/tests/cbf_eight_capture.py": "60d100f1acfdabc1d528590398a21b0edce557d7db0a6d5d52144a3467ed0fd7",
+    "scripts/tests/test_cbf_user_capture.py": "b98b29f8a2d20a5e5a58d48c5f58ec420c16aa2a9f1905d96a19c6f2fa9afe83"
+  },
+  "evidence": "四脚本对比证据/用户执行Gazebo与退出数据保护_2026-12-17"
+}

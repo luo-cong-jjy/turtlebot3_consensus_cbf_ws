@@ -57,27 +57,64 @@ def summarize(out,truth,epoch,commands,histories,duration,complete,failure,graph
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--method',choices=['ours','baseline'],required=True);p.add_argument('--duration',type=float,default=180.);p.add_argument('--seed',type=int,default=733);p.add_argument('--output',type=Path,required=True);p.add_argument('--wall-timeout',type=float,default=1200.)
+    import shutil
+    from datetime import datetime,timezone,timedelta
+    from cbf_eight_capture import LiveJournal,StopRequest,atomic_json,plot_capture,finalize_capture
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--method',choices=['ours','baseline'],required=True)
+    p.add_argument('--duration',type=float,default=180.)
+    p.add_argument('--seed',type=int,default=733)
+    p.add_argument('--output',type=Path,help='New directory; default is a unique data_collect directory')
+    p.add_argument('--wall-timeout',type=float,default=1200.)
+    p.add_argument('--export-timeout',type=float,default=60.)
+    p.add_argument('--gui',action='store_true',help='Show Gazebo')
+    p.add_argument('--rviz',action='store_true',help='Show RViz')
+    p.add_argument('--no-rosbag',action='store_true',help='Disable raw sensor/TF bag recording explicitly')
     p.add_argument('--static-tracking-diagnostic',action='store_true',help='Internal static tracking branch, never full-method qualification')
     a=p.parse_args()
     if a.static_tracking_diagnostic and a.method!='ours':p.error('Static diagnostic is an internal ours branch')
-    out=a.output.resolve();out.mkdir(parents=True,exist_ok=False)
-    env=os.environ.copy();env.pop('ROS_HOSTNAME',None);env.pop('ROS_NAMESPACE',None);port=free_port()
-    env.update(ROS_MASTER_URI='http://127.0.0.1:'+str(port),GAZEBO_MASTER_URI='http://127.0.0.1:'+str(free_port()),ROS_IP='127.0.0.1',ROS_HOME=str(out/'ros'),ROS_LOG_DIR=str(out/'roslog'),OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MPLBACKEND='Agg',TURTLEBOT3_MODEL='burger',GAZEBO_MODEL_DATABASE_URI='')
-    os.environ.pop('ROS_HOSTNAME',None);os.environ.pop('ROS_NAMESPACE',None);os.environ.update(env)
-    sources=out/'source_snapshot';sources.mkdir();manifest={}
-    for folder in ('scripts','纯仿真代码','launch','config','worlds','urdf'):
-        for f in (P/folder).rglob('*'):
-            if f.suffix not in ('.py','.launch','.json','.yaml','.world','.xacro'):continue
-            relative=f.relative_to(P);dest=sources/relative;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(f.read_bytes());manifest[str(relative)]=hashlib.sha256(f.read_bytes()).hexdigest()
-    (out/'run_manifest.json').write_text(json.dumps(dict(method=a.method,static_tracking_diagnostic=a.static_tracking_diagnostic,seed=a.seed,duration=a.duration,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),files=manifest,scene_profile=make_case('eight'),scope=__doc__),indent=2))
-    children=[];streams=[];truth=[];commands={i:[] for i in range(5)};histories={i:[] for i in range(5)};epochs=[];finished=[];failure=None;graph=None;lock=threading.RLock()
+    if not all(np.isfinite(v) and v>0 for v in (a.duration,a.wall_timeout,a.export_timeout)):
+        p.error('Durations and timeouts must be finite and positive')
+    mode='static_diagnostic' if a.static_tracking_diagnostic else 'full'
+    stamp=datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d-%H-%M-%S-%f')
+    out=(a.output if a.output else P/'data_collect'/(stamp+'-eight-'+a.method+'-'+mode+'-结果')).resolve()
+    out.mkdir(parents=True,exist_ok=False)
+    print('实验输出目录:',out,flush=True)
+    print('按一次 Ctrl+C 提前结束；程序会停止本次进程并保存数据，请等待 RUN_SAVED 提示。',flush=True)
+    request=StopRequest();request.install();journal=LiveJournal(out/'live')
+    env=os.environ.copy();env.pop('ROS_HOSTNAME',None);env.pop('ROS_NAMESPACE',None)
+    children=[];streams=[];truth=[];commands={i:[] for i in range(5)};histories={i:[] for i in range(5)}
+    epochs=[];finished=[];failure=None;graph=None;lock=threading.RLock();accepting=threading.Event();accepting.set()
+    shutdown_pub=None;rospy=None;bag_process=None;normal_complete=False;interrupted=False
+    cutoff=None;cbf_export_complete=False;save_errors=[];cleanup_errors=[];exit_reason='failure'
     def launch(cmd,label):
-        f=(out/(label+'.log')).open('w');streams.append(f);child=subprocess.Popen(cmd,cwd=REPO,env=env,stdout=f,stderr=subprocess.STDOUT,start_new_session=True);children.append(child);return child
+        f=(out/(label+'.log')).open('w');streams.append(f)
+        child=subprocess.Popen(cmd,cwd=REPO,env=env,stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
+        children.append(child);return child
     begin=time.monotonic()
     try:
+        if not a.no_rosbag and shutil.which('rosbag') is None:
+            raise RuntimeError('rosbag is unavailable; source ROS or explicitly use --no-rosbag')
+        port=free_port()
+        env.update(ROS_MASTER_URI='http://127.0.0.1:'+str(port),GAZEBO_MASTER_URI='http://127.0.0.1:'+str(free_port()),ROS_IP='127.0.0.1',ROS_HOME=str(out/'ros'),ROS_LOG_DIR=str(out/'roslog'),OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MPLBACKEND='Agg',TURTLEBOT3_MODEL='burger',GAZEBO_MODEL_DATABASE_URI='')
+        os.environ.pop('ROS_HOSTNAME',None);os.environ.pop('ROS_NAMESPACE',None);os.environ.update(env)
+        sources=out/'source_snapshot';sources.mkdir();manifest={}
+        for folder in ('scripts','纯仿真代码','launch','config','worlds','urdf'):
+            for f in (P/folder).rglob('*'):
+                if f.suffix not in ('.py','.sh','.launch','.json','.yaml','.world','.xacro'):continue
+                relative=f.relative_to(P);dest=sources/relative;dest.parent.mkdir(parents=True,exist_ok=True)
+                dest.write_bytes(f.read_bytes());manifest[str(relative)]=hashlib.sha256(f.read_bytes()).hexdigest()
+        identity=dict(controller='scripts/tb3_controller_node.py' if a.method=='baseline' else 'scripts/tb3_controller_node_cbf.py',
+            baseline_role='original_retained_published_method_ros_baseline',
+            baseline_adapter_changes=['R=0.4 via existing bb parameter','startup readiness barrier','original __main__ log-variable binding'],
+            baseline_is_oct20_integrated_cbf=False)
+        identity['controller_sha256']=manifest[identity['controller']]
+        atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=make_case('eight'),scope=__doc__))
+        print('控制源码:',identity['controller'],'SHA-256:',identity['controller_sha256'],flush=True)
+        if request.event.is_set():raise InterruptedError('Stop requested before startup')
         launch(['roscore','-p',str(port)],'master');server=xmlrpc.client.ServerProxy(env['ROS_MASTER_URI'])
         for _ in range(200):
+            if request.event.is_set():raise InterruptedError('Stop requested during master startup')
             try:
                 if server.getPid('/eight_eval')[0]==1:break
             except (OSError,xmlrpc.client.Error):pass
@@ -90,11 +127,21 @@ def main():
         from std_msgs.msg import Bool
         from tb3_distributed_control.msg import LeaderHistoryData,RobotHistoryData
         rospy.init_node('eight_development_evaluator',anonymous=True,disable_signals=True)
+        shutdown_pub=rospy.Publisher('/system/shutdown',Bool,queue_size=1,latch=True)
+        if not a.no_rosbag:
+            topics=['/clock','/leader/history','/tb3_virtual_leader/state','/system/shutdown','/tf','/tf_static']
+            for i in range(5):
+                topics.extend('/tb3_'+str(i)+'/'+name for name in ('scan','odom','cmd_vel','observer_state','history','cbf_diagnostics'))
+            bag_process=launch(['rosbag','record','--lz4','-O',str(out/'sensor_inputs.bag')]+topics+['__name:=eight_sensor_recorder'],'rosbag')
         def leader(msg):
-            if not epochs:epochs.append(msg.ros_timestamp-msg.trajectory_time)
+            with lock:
+                if not accepting.is_set():return
+                if not epochs:epochs.append(msg.ros_timestamp-msg.trajectory_time)
+                journal.append('leader_history',{k:getattr(msg,k) for k in msg.__slots__})
         actor_names=[b['name'] for b in make_case('eight')['actors']]
         def models(msg):
             with lock:
+                if not accepting.is_set():return
                 now=rospy.get_time()
                 if truth and now-truth[-1]['ros_time']<.049:return
                 names=['tb3_'+str(i) for i in range(5)]+actor_names
@@ -103,46 +150,89 @@ def main():
                 for i,name in enumerate(names):
                     pose=msg.pose[msg.name.index(name)];prefix='' if i<5 else 'a';k=i if i<5 else i-5
                     row[prefix+'x'+str(k)]=pose.position.x;row[prefix+'y'+str(k)]=pose.position.y
-                truth.append(row)
-        def command(msg,i):commands[i].append(dict(ros_time=rospy.get_time(),v=msg.linear.x,w=msg.angular.z))
-        def history(msg):histories[msg.robot_id].append({k:getattr(msg,k) for k in msg.__slots__})
+                truth.append(row);journal.append('world_truth',row)
+        def command(msg,i):
+            with lock:
+                if not accepting.is_set():return
+                row=dict(ros_time=rospy.get_time(),v=msg.linear.x,w=msg.angular.z)
+                commands[i].append(row);journal.append('command_'+str(i),row)
+        def history(msg):
+            with lock:
+                if not accepting.is_set():return
+                row={k:getattr(msg,k) for k in msg.__slots__}
+                histories[msg.robot_id].append(row);journal.append('history_'+str(msg.robot_id),row)
         subscribers=[rospy.Subscriber('/leader/history',LeaderHistoryData,leader,queue_size=100),rospy.Subscriber('/gazebo/model_states',ModelStates,models,queue_size=1),rospy.Subscriber('/system/shutdown',Bool,lambda m:finished.append(True) if m.data else None)]
         for i in range(5):
             subscribers.append(rospy.Subscriber('/tb3_'+str(i)+'/cmd_vel',Twist,command,callback_args=i,queue_size=100))
             if a.method=='baseline':subscribers.append(rospy.Subscriber('/tb3_'+str(i)+'/history',RobotHistoryData,history,queue_size=100))
         entry='eight_static_tracking_diagnostic.launch' if a.static_tracking_diagnostic else 'eight_dynamic_development.launch'
-        process=launch(['roslaunch','tb3_distributed_control',entry,'method:='+a.method,'total_time:='+str(a.duration),'output_dir:='+str(out),'gazebo_seed:='+str(a.seed),'gui:=false','open_rviz:=false'],'launch')
+        process=launch(['roslaunch','tb3_distributed_control',entry,'method:='+a.method,'total_time:='+str(a.duration),'output_dir:='+str(out),'gazebo_seed:='+str(a.seed),'gui:='+str(a.gui).lower(),'open_rviz:='+str(a.rviz).lower()],'launch')
         last=0.
         while time.monotonic()-begin<a.wall_timeout:
+            if request.event.is_set():
+                interrupted=True;exit_reason='user_interrupt'
+                cutoff=max(0.,rospy.get_time()-epochs[0]) if epochs else 0.;break
+            if journal.error:raise RuntimeError('Live capture error: '+journal.error)
             if process.poll() is not None:raise RuntimeError('Launch exited before completion')
-            if not epochs and time.monotonic()-begin>120:
-                raise TimeoutError('Leader did not start within the 120s startup limit')
+            if bag_process is not None and bag_process.poll() is not None:raise RuntimeError('Raw sensor recorder exited unexpectedly; see rosbag.log')
+            if not epochs and time.monotonic()-begin>120:raise TimeoutError('Leader did not start within the 120s startup limit')
             log_tail=(out/'launch.log').read_text(errors='replace')[-65536:]
-            if re.search(r'process has died.*exit code [1-9]',log_tail):
-                raise RuntimeError('A launched node exited with an error; see retained launch.log')
+            if re.search(r'process has died.*exit code [1-9]',log_tail):raise RuntimeError('A launched node exited with an error; see retained launch.log')
             if epochs and graph is None:
-                _,_,state=server.getSystemState('/eight_eval');subs=dict(state[1]);graph=dict(scan_subscribers={n:subs.get('/'+n+'/scan',[]) for n in ['tb3_'+str(i) for i in range(5)]},model_states_subscribers=subs.get('/gazebo/model_states',[]))
-                (out/'actual_params.json').write_text(json.dumps(rospy.get_param('/cbf'),indent=2))
+                _,_,state=server.getSystemState('/eight_eval');subs=dict(state[1])
+                graph=dict(scan_subscribers={n:subs.get('/'+n+'/scan',[]) for n in ['tb3_'+str(i) for i in range(5)]},model_states_subscribers=subs.get('/gazebo/model_states',[]),recording_node='/eight_sensor_recorder' if bag_process is not None else None)
+                atomic_json(out/'actual_params.json',rospy.get_param('/cbf'))
             if time.monotonic()-last>=15:
                 print(json.dumps(dict(method=a.method,elapsed_wall=round(time.monotonic()-begin),trajectory_time=round(rospy.get_time()-epochs[0],2) if epochs else None,truth_samples=len(truth))),flush=True);last=time.monotonic()
             if finished:
-                if a.method=='baseline' and not all(len(histories[i])>=a.duration*2 for i in range(5)):
-                    raise RuntimeError('Baseline timer/history incomplete; cannot count as a completed comparison')
-                if a.method=='ours':
-                    end=time.monotonic()+40
-                    while not (out/'RESULTS_SAVED').exists() and time.monotonic()<end:time.sleep(.2)
-                    if not (out/'RESULTS_SAVED').exists():raise RuntimeError('CBF result export incomplete')
-                time.sleep(.5);break
+                normal_complete=bool(epochs and truth and truth[-1]['ros_time']-epochs[0]>=a.duration-.5)
+                cutoff=a.duration if normal_complete else max(0.,rospy.get_time()-epochs[0]) if epochs else 0.
+                exit_reason='normal_completion' if normal_complete else 'external_early_shutdown'
+                if normal_complete and a.method=='baseline' and not all(len(histories[i])>=a.duration*2 for i in range(5)):
+                    raise RuntimeError('Baseline timer/history incomplete')
+                break
             time.sleep(.1)
         else:raise TimeoutError('Development run wall timeout')
-        if not truth or not epochs or truth[-1]['ros_time']-epochs[0]<a.duration-.5:
-            raise RuntimeError('Missing full-duration simulated-time truth coverage')
-    except Exception as exc:failure=repr(exc);print('FAILURE',failure,flush=True)
+    except InterruptedError:
+        interrupted=True;exit_reason='user_interrupt'
+    except KeyboardInterrupt:
+        interrupted=True;exit_reason='user_interrupt'
+    except Exception as exc:
+        failure=repr(exc);exit_reason='failure';print('FAILURE',failure,flush=True)
     finally:
-        for child in reversed(children):stop(child)
+        print('正在停止本次实验并保存数据，请稍候…',flush=True)
+        if cutoff is None:
+            cutoff=max(0.,min(a.duration,truth[-1]['ros_time']-epochs[0])) if truth and epochs else 0.
+        if shutdown_pub is not None:
+            try:
+                shutdown_pub.publish(True)
+                if a.method=='ours':
+                    end=time.monotonic()+a.export_timeout
+                    while not (out/'RESULTS_SAVED').exists() and time.monotonic()<end:
+                        if not any(c.poll() is None for c in children[1:]):break
+                        time.sleep(.2)
+                    cbf_export_complete=(out/'RESULTS_SAVED').exists()
+                else:time.sleep(.5)
+            except Exception as exc:cleanup_errors.append('ROS shutdown/export: '+repr(exc))
+        for child in reversed(children):
+            try:stop(child)
+            except Exception as exc:cleanup_errors.append('Child cleanup: '+repr(exc))
+            if child.poll() is None:cleanup_errors.append('Owned process still alive after cleanup: '+str(child.pid))
+        with lock:accepting.clear();save_errors.extend(journal.close())
         for stream in streams:stream.close()
-        summarize(out,truth,epochs[0] if epochs else None,commands,histories,a.duration,bool(finished) and failure is None,failure,graph)
-    if failure:raise RuntimeError(failure)
+        status=dict(exit_reason=exit_reason,method=a.method,static_tracking_diagnostic=a.static_tracking_diagnostic,
+            experiment_completed=normal_complete and failure is None,interrupted=interrupted,
+            signal_number=request.signal_number,signal_requests=request.count,failure=failure,
+            save_errors=save_errors,cleanup_errors=cleanup_errors,planned_duration=a.duration,evaluation_duration=min(a.duration,cutoff),
+            truth_samples=len(truth),live_directory='live',source_snapshot='source_snapshot',
+            cbf_export_complete=cbf_export_complete,raw_bag_enabled=not a.no_rosbag)
+        status=finalize_capture(out,summarize,(out,truth,epochs[0] if epochs else None,commands,histories,
+            min(a.duration,cutoff),normal_complete and failure is None,failure,graph),status,plot_capture)
+        if status['raw_data_saved']:print('RUN_SAVED：数据已保存到 '+str(out),flush=True)
+        if status['save_errors'] or status['analysis_errors'] or status['cleanup_errors']:
+            print('部分保存/分析有异常，请查看 '+str(out/'exit_status.json'),flush=True)
+        request.restore()
+    return 1 if failure or status['save_errors'] or status['analysis_errors'] or status['cleanup_errors'] else 128+(request.signal_number or 2) if interrupted else 0
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':sys.exit(main())

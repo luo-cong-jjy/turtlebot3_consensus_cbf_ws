@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-17",
+  "status": "correctness_fixes_offline_and_short_run_checked_performance_not_qualified",
+  "source_at_initial_phase": "1b7fb82",
+  "unit_tests": 460,
+  "retained_runs": [
+    {
+      "name": "ours_fixed15",
+      "commit": "6e672aba4c8ba5646f6f64760a4177db629c0478",
+      "completed": true,
+      "duration": 15.0
+    },
+    {
+      "name": "ours_fixed15_v2",
+      "commit": "be8bcbba2ea77bae236c0e3fcb10091ebc2a5304",
+      "completed": true,
+      "duration": 15.0
+    }
+  ],
+  "metrics": {
+    "before": {
+      "0_3": {
+        "mean_error": 0.2059783232921195,
+        "maximum_error": 0.3929455798790699,
+        "samples": 55
+      },
+      "0_5": {
+        "mean_error": 0.25097967525765413,
+        "maximum_error": 0.41780306928009436,
+        "samples": 91
+      },
+      "5_15": {
+        "mean_error": 0.5001538972594362,
+        "maximum_error": 0.8584113864528841,
+        "samples": 181
+      },
+      "0_15": {
+        "mean_error": 0.41679046269266345,
+        "maximum_error": 0.8584113864528841,
+        "samples": 272
+      }
+    },
+    "fixed": {
+      "0_3": {
+        "mean_error": 0.21685924625105174,
+        "maximum_error": 0.35208353228516764,
+        "samples": 55
+      },
+      "0_5": {
+        "mean_error": 0.22666188510061297,
+        "maximum_error": 0.4481639583487862,
+        "samples": 91
+      },
+      "5_15": {
+        "mean_error": 0.5379913718444659,
+        "maximum_error": 1.7790691796375442,
+        "samples": 181
+      },
+      "0_15": {
+        "mean_error": 0.43383334502942683,
+        "maximum_error": 1.7790691796375442,
+        "samples": 272
+      }
+    }
+  },
+  "original_first_focus": {
+    "time": 0.12700000000000067,
+    "selected": "tracked_2",
+    "nominal_max_speed": 0.4026455717639797,
+    "risks": [
+      {
+        "name": "tracked_2",
+        "center": [
+          0.889006130886711,
+          -1.1122930195682499
+        ],
+        "distance_minus_major_axis": 0.2321941347930404,
+        "current_h": 0.8503579627381251,
+        "predicted_h": 0.8080630802627331,
+        "triggered": false
+      },
+      {
+        "name": "tracked_3",
+        "center": [
+          1.690416444055652,
+          -0.0004379729707834454
+        ],
+        "distance_minus_major_axis": 0.481711838123439,
+        "current_h": 0.36171183812357,
+        "predicted_h": -0.010402642481162488,
+        "triggered": true
+      },
+      {
+        "name": "tracked_1",
+        "center": [
+          0.5020569042399566,
+          2.602503971359334
+        ],
+        "distance_minus_major_axis": 2.3134019828241765,
+        "current_h": 2.1934019828241933,
+        "predicted_h": 2.0675357532863066,
+        "triggered": false
+      },
+      {
+        "name": "tracked_4",
+        "center": [
+          3.1368174197264707,
+          2.396595153606133
+        ],
+        "distance_minus_major_axis": 3.145159036624446,
+        "current_h": 3.1157543333845243,
+        "predicted_h": 2.769338172672228,
+        "triggered": false
+      }
+    ]
+  },
+  "first_input_fixed_level": 0.0,
+  "orphan_clear_mode_packets_before": 55,
+  "orphan_clear_mode_packets_after": 0,
+  "static_diagnostic_run": false,
+  "next_experiment_owner": "user",
+  "document": "docs/八字初始偏移诊断与修复_2026-12-17.md",
+  "evidence": "四脚本对比证据/八字初始偏移风险目标修复_2026-12-17",
+  "raw_data_uploaded": false
+}

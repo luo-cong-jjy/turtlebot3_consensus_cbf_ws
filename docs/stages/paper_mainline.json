@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "canonical_document": "docs/第二篇论文主线与实验计划.md",
   "status": {
     "method_prototype": "implemented",
@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "Preserve observed boundary geometry and screen curved reference candidates against available workspace, then replay the first failed encounter and rerun full development pair",
+  "next_task": "User runs recorded 15s static-tracking diagnostic; assistant reads saved directory and analyzes initial bias without launching Gazebo",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -497,5 +497,21 @@
     "record": "docs/stages/eight_development_pair_2026-12-16.json",
     "full_runs": 2,
     "display_promoted": false
+  },
+  "gazebo_execution_owner": "user",
+  "initial_guidance_diagnosis": {
+    "record": "docs/stages/eight_initial_bias_2026-12-17.json",
+    "status": "three_correctness_issues_fixed_but_no_stable_closed_loop_improvement",
+    "unit_tests": 460,
+    "retained_short_runs": 2,
+    "static_diagnostic_run": false
+  },
+  "user_capture_handoff": {
+    "document": "docs/用户执行Gazebo与自动保存说明.md",
+    "entry": "src/tb3_distributed_control/scripts/run_eight_experiment.sh",
+    "live_gazebo_validation": "pending_user_execution",
+    "offline_capture_tests": 6,
+    "new_gazebo_runs": 0,
+    "record": "docs/stages/user_gazebo_capture_2026-12-17.json"
   }
 }

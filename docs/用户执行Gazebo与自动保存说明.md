@@ -1,0 +1,58 @@
+# 用户执行Gazebo，助手离线分析
+
+2026-12-17用户明确要求：以后Gazebo实验由用户运行。助手负责源码/参数/启动检查、离线测试、数据保存机制和运行后的分析，不自行启动Gazebo或实验录制进程。
+
+## 基础版到底是哪一个
+
+| 选择 | 实际控制源码 | 含义 |
+|---|---|---|
+| --method baseline | scripts/tb3_controller_node.py | 用户指定的上一篇论文原分层ROS基线 |
+| --method ours | scripts/tb3_controller_node_cbf.py | 当前一体化MPC-D-CBF开发版 |
+| --static-tracking-diagnostic | 当前MPC的内部诊断入口 | 仅用于定位，非完整动态方法 |
+
+基线源码SHA-256为9f95e98ef1c70bd0d4b526e8824015e3325edb5df85048d3a24b60f6073813c3，与保留原工程文件逐字节一致。基础版启动适配只绑定原main日志变量、增加准备等待、用既有bb参数将R设成0.4m；不是照搬论文当时全部launch参数。10月20日给老师看的静态一体化CBF源码是另一个tb3_controller_node_cbf.py，保存在根阶段成果归档/2026-10-26_阶段保护/01_2026-10-20_静态180秒_执行源码快照，并非method=baseline调用对象。
+
+## 接下来先执行的定位实验
+
+先在旧仿真启动终端Ctrl+C结束旧运行，再执行：
+
+```bash
+cd /home/gdut/24_LC/turtlebot3_consensus_cbf_ws/研究副本/ca_prediction_ws_2026-10-26
+bash src/tb3_distributed_control/scripts/run_eight_experiment.sh   --method ours --static-tracking-diagnostic --duration 15 --gui --rviz
+```
+
+本脚本自动source ROS和研究副本、校验rospack路径，使用隔离ROS/Gazebo端口。准备完成后运行15秒并保存。该组关闭额外主动绕行/支撑，但全部MPC硬安全约束仍启用；结果只用于定位。
+
+原基线同场景15秒可用：
+
+```bash
+bash src/tb3_distributed_control/scripts/run_eight_experiment.sh   --method baseline --duration 15 --gui --rviz
+```
+
+完整新版开发入口（仍未通过整套8字资格）使用--method ours并去掉--static-tracking-diagnostic；总时长用--duration 180。不要用诊断结果冒充完整方法结果。
+
+## 退出与保存
+
+- 正常跑完后自动停止本次仿真并保存；提前结束按一次Ctrl+C，等待终端RUN_SAVED提示，别在保存期间关终端。
+- RUN_SAVED表示原始记录收尾完成，不等于算法通过。exit_status.json区分完整、提前结束、启动失败和导出异常；中断的实际时间段另记，不能当180秒完成。
+- 关闭Gazebo/RViz窗口本身不一定结束实验；使用终端Ctrl+C退出。
+- 每次自动创建src/tb3_distributed_control/data_collect/<时间>-eight-<方法>-<模式>-结果，终端打印完整路径。可用--output指定一个尚不存在的新目录，已有目录不会覆盖。
+
+数据包括：
+
+| 文件 | 分析用途 |
+|---|---|
+| run_manifest.json、source_snapshot/ | 原始源码/参数/场景、Git提交与脏状态、SHA-256、真实控制入口 |
+| sensor_inputs.bag | 默认LZ4记录各机scan/odom/TF/控制/观测器/历史话题，可回放漏检和关联问题 |
+| live/*.csv | 运行中每秒刷新，退出时fsync；包括真值、控制、leader历史及基线机器人历史 |
+| world_truth.csv、command_*.csv、history_*.csv | 统一离线轨迹、控制和基线历史 |
+| eight_scene.json、eight_actor_prescription.csv | 动态场景参数与实际实验时钟处方 |
+| actual_params.json、launch.log、rosbag.log | 实际ROS参数和启动/记录异常 |
+| tb3_*_solver_trace.jsonl、tb3_*.csv等 | 新版自身的精确求解输入、状态与后台关联记录 |
+| evaluation.json、comparison_arrays.npz | 可用时间段的共同指标和绘图数据；不足数据会明确标记 |
+| capture_trajectory.png、capture_position_error.png | 统一轨迹与位置误差图；新版原有图表也保留 |
+| exit_status.json、RUN_SAVED | 完成/中断/异常/数据与bag关闭状态 |
+
+默认录制原始雷达，便于继续检查右侧围栏为何进入MPC过晚。rosbag节点仅作记录，不是共享雷达给控制器；控制器仍各用自己的scan。若显式--no-rosbag则仅保留CSV/求解记录，不能恢复完整雷达输入。
+
+本轮完成了文件/信号级离线检查：6项检查含真实子进程SIGINT/SIGTERM、末尾CSV刷新、部分运行不冒充完整、分析失败仍保留原始数据；LZ4 LaserScan文件写入/读回（含Inf/NaN）和离线图导出通过。本轮没有启动新ROS/Gazebo实验；真实Gazebo退出与rosbag record进程联动的首轮验收由用户执行。

@@ -1,0 +1,99 @@
+"""ROS-free durable CSV capture and cooperative signal handling."""
+import csv,json,os,signal,threading,time
+from pathlib import Path
+
+
+class LiveJournal:
+    def __init__(self,path):
+        self.path=Path(path);self.path.mkdir(parents=True,exist_ok=False)
+        self.lock=threading.RLock();self.files={};self.writers={};self.flush_time={};self.closed=False;self.error=None
+    def append(self,channel,row):
+        with self.lock:
+            if self.closed:return False
+            try:
+                fresh=channel not in self.files
+                if fresh:
+                    f=(self.path/(channel+'.csv')).open('x',newline='');self.files[channel]=f
+                    self.writers[channel]=csv.DictWriter(f,fieldnames=list(row));self.writers[channel].writeheader()
+                    self.flush_time[channel]=0.
+                self.writers[channel].writerow(row);now=time.monotonic()
+                if fresh or now-self.flush_time[channel]>=1.:
+                    self.files[channel].flush();self.flush_time[channel]=now
+                return True
+            except Exception as exc:self.error=repr(exc);raise
+    def close(self):
+        with self.lock:
+            if self.closed:return []
+            self.closed=True;errors=[]
+            for name,f in self.files.items():
+                try:f.flush();os.fsync(f.fileno())
+                except OSError as exc:errors.append(dict(channel=name,error=repr(exc)))
+                finally:f.close()
+            return errors
+
+
+class StopRequest:
+    def __init__(self):
+        self.event=threading.Event();self.signal_number=None;self.count=0;self.previous={}
+    def receive(self,number,_frame):
+        self.count+=1
+        if self.signal_number is None:self.signal_number=number
+        self.event.set()
+    def install(self):
+        for number in (signal.SIGINT,signal.SIGTERM):
+            self.previous[number]=signal.getsignal(number);signal.signal(number,self.receive)
+    def restore(self):
+        for number,handler in self.previous.items():signal.signal(number,handler)
+
+
+def atomic_json(path,value):
+    path=Path(path);temporary=path.with_name(path.name+'.tmp')
+    with temporary.open('w') as f:
+        json.dump(value,f,indent=2,allow_nan=False);f.write('\n');f.flush();os.fsync(f.fileno())
+    temporary.replace(path)
+
+
+def finalize_capture(path,summarizer,arguments,metadata,plotter):
+    """Always leave raw-save status, even if optional offline analysis fails."""
+    path=Path(path);status=dict(metadata);status['analysis_errors']=[];status['figures']=[];evaluation_valid=False
+    try:
+        summarizer(*arguments)
+        e=json.loads((path/'evaluation.json').read_text())
+        e.update(exit_reason=status['exit_reason'],planned_duration=status['planned_duration'],
+            evaluation_duration=status['evaluation_duration'],interrupted=status['interrupted'],
+            static_tracking_diagnostic=status['static_tracking_diagnostic'])
+        atomic_json(path/'evaluation.json',e)
+        evaluation_valid=True
+    except Exception as exc:status['analysis_errors'].append('Offline summary: '+repr(exc))
+    if not status['analysis_errors']:
+        try:status['figures']=plotter(path,status['method'],status['static_tracking_diagnostic'])
+        except Exception as exc:status['analysis_errors'].append('Figures: '+repr(exc))
+    status.update(evaluation_available=evaluation_valid,raw_bag_closed=(path/'sensor_inputs.bag').exists(),
+        raw_bag_active_preserved=(path/'sensor_inputs.bag.active').exists(),raw_data_saved=not status['save_errors'])
+    atomic_json(path/'exit_status.json',status)
+    if status['raw_data_saved']:
+        (path/'RUN_SAVED').write_text('Raw capture finalized. Read exit_status.json for completion/analysis status; saved does not mean task success.\n')
+    return status
+
+
+def plot_capture(path,method,diagnostic=False):
+    import numpy as np
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from analyze_cbf_eight_development import static_plot
+    path=Path(path);file=path/'comparison_arrays.npz'
+    if not file.exists():return []
+    data=np.load(file);colors=['#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd'];saved=[]
+    fig,ax=plt.subplots(figsize=(7,7),constrained_layout=True);static_plot(ax)
+    leader=data['targets'][0]-[.4,0];ax.plot(leader[:,0],leader[:,1],'k--',lw=1,label='Original leader')
+    for i in range(5):
+        q=data['positions'][i];ax.plot(q[:,0],q[:,1],lw=1.1,color=colors[i],label='Robot '+str(i+1))
+    title='Static-tracking diagnostic' if diagnostic else method+' (development)'
+    ax.set(title=title,xlabel='x (m)',ylabel='y (m)',xlim=(-4.3,4.4),ylim=(-4.3,4.4));ax.set_aspect('equal');ax.grid(alpha=.2);ax.legend(fontsize=8)
+    name='capture_trajectory.png';fig.savefig(path/name,dpi=180);plt.close(fig);saved.append(name)
+    fig,ax=plt.subplots(figsize=(9,4),constrained_layout=True)
+    for i in range(5):ax.plot(data['time'],data['error'][i],lw=1.1,color=colors[i],label='Robot '+str(i+1))
+    ax.set(xlabel='Logical time (s)',ylabel='Nominal position error (m)',title=title);ax.grid(alpha=.2);ax.legend(fontsize=8,ncol=5)
+    name='capture_position_error.png';fig.savefig(path/name,dpi=180);plt.close(fig);saved.append(name)
+    return saved
