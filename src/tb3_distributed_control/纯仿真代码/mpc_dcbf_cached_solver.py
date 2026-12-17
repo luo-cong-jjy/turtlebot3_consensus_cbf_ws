@@ -1365,6 +1365,8 @@ def spatial_activation_measurement(state,goals,obstacles,config,memory):
     values=barrier_values(np.asarray(states),forecast,config['margin'])
     current=float(values[:,0].min());predicted=float(values.min())
     return dict(current_min_h=current,predicted_min_h=predicted,predicted_steps=steps,
+                obstacles=[dict(name=o['name'],current_min_h=float(h[0]),predicted_min_h=float(h.min()))
+                           for o,h in zip(active,values)],
                 triggered=predicted<=threshold+1e-9,threshold=threshold,numerical_tolerance=1e-9,
                 hard_steps=config['horizon'],preview_seconds=steps*dt,
                 prediction_scope='original_hard_window' if steps<=config['horizon'] else 'soft_mean_extension_held_hard_axes')
@@ -1407,6 +1409,9 @@ def spatial_pass_guidance(state,goals,obstacles,config,memory):
     threshold=float(config.get('spatial_activation_threshold',-1.))
     if threshold<0:return _spatial_pass_guidance_active(state,goals,obstacles,config,memory)
     gate=spatial_activation_measurement(state,goals,obstacles,config,memory)
+    if config.get('spatial_focus_by_risk',False):
+        memory['spatial_activation_gate']=gate
+        memory.pop('spatial_focus_selection',None)
     latched=bool(memory.get('spatial_activation_active',False))
     if gate['triggered']:latched=True
     if gate['current_min_h'] is None:latched=False;memory.pop('spatial_selected',None)
@@ -1424,6 +1429,8 @@ def spatial_pass_guidance(state,goals,obstacles,config,memory):
         return np.zeros((config['horizon'],2)),0.
     result=_spatial_pass_guidance_active(state,goals,obstacles,config,memory)
     summary=memory.setdefault('spatial_summary',{})
+    if config.get('spatial_focus_by_risk',False) and memory.get('spatial_focus_selection'):
+        summary['focus_selection']=memory['spatial_focus_selection']
     if summary.get('mode') in ('returned_to_timed_path','no_observed_target'):
         memory['spatial_activation_active']=False
         gate['released']=True
@@ -1547,7 +1554,19 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     obs = next((o for o in moving if old is not None and o['name'] == old['name']), None)
     if obs is None:
         old = None
-        obs = min(moving, key=lambda o: np.linalg.norm(state[:2] - o['center']) - o['a'])
+        if config.get('spatial_focus_by_risk',False):
+            gate=memory['spatial_activation_gate']
+            candidates=[v for v in gate.get('obstacles',[])
+                        if v['predicted_min_h']<=gate['threshold']+gate['numerical_tolerance']]
+            if not candidates:
+                memory.pop('spatial_selected',None)
+                return abstain('activation_model_clear')
+            risk=min(candidates,key=lambda v:v['predicted_min_h'])
+            obs=next(o for o in moving if o['name']==risk['name'])
+            memory['spatial_focus_selection']=dict(risk,method='same_activation_rollout',
+                triggered_candidates=[v['name'] for v in candidates])
+        else:
+            obs = min(moving, key=lambda o: np.linalg.norm(state[:2] - o['center']) - o['a'])
     handoff=return_focus_handoff(state,goals,moving,config,memory,old)
     if handoff is not None:
         obs=next(o for o in moving if o['name']==handoff['to_obstacle'])
@@ -2298,6 +2317,28 @@ def continuous_guidance(state,goals,obstacles,config,memory):
         memory.pop('progress_decision',None)
         memory['progress_summary']=dict(mode='disabled',decision_id=memory.get('progress_counter',0))
         return np.zeros((config['horizon'],2)),0.
+    if config.get('spatial_reference_startup_guard',False) and not memory.get('spatial_reference_initialized',False):
+        # Observer correction is part of the tracking goal, but its initial
+        # transient is not a credible long-horizon physical path velocity.
+        speeds=np.linalg.norm(np.diff(goals[:,:2],axis=0)/config['dt'],axis=1)
+        bound=min(config['plan_v_max'],memory.get('progress_bounds',[-.22,.22])[1])
+        credible=bool(np.isfinite(speeds).all() and speeds.max()<=bound+1e-6)
+        count=memory.get('spatial_reference_credible_count',0)+1 if credible else 0
+        memory['spatial_reference_credible_count']=count
+        if count<3:
+            memory.pop('spatial_selected',None);memory.pop('progress_plan',None)
+            memory.pop('intent_proposal',None);memory['spatial_activation_active']=False
+            memory['spatial_summary']=dict(mode='reference_startup',maximum_nominal_speed=float(speeds.max()),
+                physical_speed_bound=float(bound),credible_samples=count,required_samples=3,
+                scope='Soft guidance only; all original MPC hard constraints remain active')
+            memory['intent_summary']=dict(mode='reference_startup',sources=[],adopted_reference=False)
+            now=max((float(o.get('coordination_stamp',0.)) for o in obstacles if o.get('peer',False)),default=0.)
+            if config.get('formation_intent_support',False) and now>0:
+                feed=goals[1,:2]-goals[0,:2];yaw=math.atan2(feed[1],feed[0])
+                memory['intent_proposal']=[1.,float(memory.get('intent_sequence',0)),now,
+                    float(goals[0,0]),float(goals[0,1]),yaw,0.,now,3.,0.,0.,0.]
+            return np.zeros((config['horizon'],2)),0.
+        memory['spatial_reference_initialized']=True
     if config.get('rear_pass',False):return rear_pass_guidance(state,goals,obstacles,config,memory)
     if config.get('spatial_pass',False):
         base=spatial_pass_guidance(state,goals,obstacles,config,memory)
@@ -2804,6 +2845,10 @@ class MPCSolverManager:
                 or config.get('current_worker_projection',False)):
             raise ValueError('Formation prefix side requires intent support, two-sided policy and disabled old repairs')
         activation=float(config.get('spatial_activation_threshold',-1.))
+        if config.get('spatial_focus_by_risk',False) and (not config.get('spatial_pass',False) or activation<0):
+            raise ValueError('Risk-consistent focus requires spatial pass and explicit activation threshold')
+        if config.get('spatial_reference_startup_guard',False) and not config.get('spatial_pass',False):
+            raise ValueError('Reference startup guard requires spatial pass')
         seconds=float(config.get('spatial_activation_preview_seconds',1.))
         activation_limit=max(config['horizon']*config['dt'],float(config.get('spatial_preview_seconds',8.)))
         if not np.isfinite(activation) or (activation>=0 and
