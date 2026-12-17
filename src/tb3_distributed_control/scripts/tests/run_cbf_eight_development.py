@@ -72,11 +72,15 @@ def main():
     p.add_argument('--rviz',action='store_true',help='Show RViz')
     p.add_argument('--no-rosbag',action='store_true',help='Disable raw sensor/TF bag recording explicitly')
     p.add_argument('--static-tracking-diagnostic',action='store_true',help='Internal static tracking branch, never full-method qualification')
+    p.add_argument('--successor-backup-guard',action='store_true',help='Opt-in existing two-step backup check on the static diagnostic only')
     a=p.parse_args()
     if a.static_tracking_diagnostic and a.method!='ours':p.error('Static diagnostic is an internal ours branch')
+    if a.successor_backup_guard and not (a.static_tracking_diagnostic and a.method=='ours'):
+        p.error('--successor-backup-guard requires --method ours --static-tracking-diagnostic')
     if not all(np.isfinite(v) and v>0 for v in (a.duration,a.wall_timeout,a.export_timeout)):
         p.error('Durations and timeouts must be finite and positive')
     mode='static_diagnostic' if a.static_tracking_diagnostic else 'full'
+    if a.successor_backup_guard:mode+='_successor'
     stamp=datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d-%H-%M-%S-%f')
     out=(a.output if a.output else P/'data_collect'/(stamp+'-eight-'+a.method+'-'+mode+'-结果')).resolve()
     out.mkdir(parents=True,exist_ok=False)
@@ -100,13 +104,13 @@ def main():
         env.update(ROS_MASTER_URI='http://127.0.0.1:'+str(port),GAZEBO_MASTER_URI='http://127.0.0.1:'+str(free_port()),ROS_IP='127.0.0.1',ROS_HOME=str(out/'ros'),ROS_LOG_DIR=str(out/'roslog'),OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MPLBACKEND='Agg',TURTLEBOT3_MODEL='burger',GAZEBO_MODEL_DATABASE_URI='')
         os.environ.pop('ROS_HOSTNAME',None);os.environ.pop('ROS_NAMESPACE',None);os.environ.update(env)
         manifest=source_archive(P,out)
-        launch_command=experiment_launch_command(P,a.method,a.duration,out,a.seed,a.gui,a.rviz,a.static_tracking_diagnostic)
+        launch_command=experiment_launch_command(P,a.method,a.duration,out,a.seed,a.gui,a.rviz,a.static_tracking_diagnostic,a.successor_backup_guard)
         identity=dict(controller='scripts/tb3_controller_node.py' if a.method=='baseline' else 'scripts/tb3_controller_node_cbf.py',
             baseline_role='original_retained_published_method_ros_baseline',
             baseline_adapter_changes=['R=0.4 via existing bb parameter','startup readiness barrier','original __main__ log-variable binding'],
             baseline_is_oct20_integrated_cbf=False)
         identity['controller_sha256']=manifest[identity['controller']]
-        atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_snapshot='source_snapshot.tar',launch_command=launch_command,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=make_case('eight'),scope=__doc__))
+        atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,successor_backup_guard=a.successor_backup_guard,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_snapshot='source_snapshot.tar',launch_command=launch_command,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=make_case('eight'),scope=__doc__))
         print('控制源码:',identity['controller'],'SHA-256:',identity['controller_sha256'],flush=True)
         if request.event.is_set():raise InterruptedError('Stop requested before startup')
         print('静态检查启动文件（不启动节点）:',launch_command[1],flush=True)
@@ -223,6 +227,7 @@ def main():
         with lock:accepting.clear();save_errors.extend(journal.close())
         for stream in streams:stream.close()
         status=dict(exit_reason=exit_reason,method=a.method,static_tracking_diagnostic=a.static_tracking_diagnostic,
+            successor_backup_guard=a.successor_backup_guard,
             experiment_completed=normal_complete and failure is None,interrupted=interrupted,
             signal_number=request.signal_number,signal_requests=request.count,failure=failure,
             save_errors=save_errors,cleanup_errors=cleanup_errors,planned_duration=a.duration,evaluation_duration=min(a.duration,cutoff),

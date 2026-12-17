@@ -1,0 +1,359 @@
+{
+  "date": "2026-12-17",
+  "status": "user_static_diagnostic_completed_successor_candidate_handoff_pending",
+  "user_source_commit": "819ad27590e5ee80efeebd4b691d5a738ca34912",
+  "user_dataset": "研究副本/ca_prediction_ws_2026-10-26/src/tb3_distributed_control/data_collect/2026-12-17-18-01-09-447496-eight-ours-static_diagnostic-结果",
+  "diagnostic_duration": 15.0,
+  "normal_exit_verified": true,
+  "bag_closed_and_readback": true,
+  "bag_messages": 48805,
+  "source_files_verified": 351,
+  "agent_gazebo_runs": 0,
+  "robot_results": {
+    "0": {
+      "mean_position_error": 0.8604547044092836,
+      "final_position_error": 1.486715415888882,
+      "statuses": {
+        "validated_one_step": 35,
+        "feasible_iterate": 41,
+        "solver_failed_stop": 75
+      }
+    },
+    "1": {
+      "mean_position_error": 0.007342400547859167,
+      "final_position_error": 0.00367752498293202,
+      "statuses": {
+        "validated_one_step": 1,
+        "feasible_iterate": 149
+      }
+    },
+    "2": {
+      "mean_position_error": 0.03843535248483306,
+      "final_position_error": 0.0025807249814137003,
+      "statuses": {
+        "validated_one_step": 2,
+        "feasible_iterate": 149
+      }
+    },
+    "3": {
+      "mean_position_error": 0.42913303182964724,
+      "final_position_error": 1.0071658555191867,
+      "statuses": {
+        "validated_one_step": 23,
+        "feasible_iterate": 74,
+        "solver_failed_stop": 54
+      }
+    },
+    "4": {
+      "mean_position_error": 0.8946432834210569,
+      "final_position_error": 1.5176264951398708,
+      "statuses": {
+        "validated_one_step": 54,
+        "feasible_iterate": 56,
+        "solver_failed_stop": 41
+      }
+    }
+  },
+  "first_faults": {
+    "0": {
+      "fault": true,
+      "cycle": 78,
+      "time": 4.968999999999999,
+      "input_sha256": "9e0d545c1c785417d73dd6cd49a93fb66e0971eb7c115f76c368d880f48ce778",
+      "state": [
+        1.2263374943448269,
+        0.43057346605226454,
+        0.5669107868110056
+      ],
+      "previous": [
+        0.22,
+        -0.71
+      ],
+      "control_lower": [
+        0.16,
+        -1.21
+      ],
+      "control_upper": [
+        0.22,
+        -0.20999999999999996
+      ],
+      "dense_grid_points": 10201,
+      "valid_grid_points": 0,
+      "best_minimum_dcbf_residual": -0.001166421777137272,
+      "limiting_obstacle": "tracked_3",
+      "limiting_center": [
+        1.6956627801075823,
+        -0.00045430449656365423
+      ],
+      "limiting_initial_h": 0.0255504740248875,
+      "predecessors": [
+        {
+          "cycle": 76,
+          "time": 4.769,
+          "status": "validated_one_step",
+          "original_control": [
+            0.22,
+            -1.065
+          ],
+          "original_has_finite_successor": true,
+          "original_grid_one_step_candidates": 27,
+          "original_grid_successor_candidates": 20,
+          "isolated_alternative": {
+            "control": [
+              0.22,
+              -1.065
+            ],
+            "successor": [
+              0.175,
+              -0.565
+            ],
+            "original_two_step_validator_passed": true
+          }
+        },
+        {
+          "cycle": 77,
+          "time": 4.868999999999999,
+          "status": "validated_one_step",
+          "original_control": [
+            0.22,
+            -0.71
+          ],
+          "original_has_finite_successor": false,
+          "original_grid_one_step_candidates": 17,
+          "original_grid_successor_candidates": 3,
+          "isolated_alternative": {
+            "control": [
+              0.17875,
+              -0.71
+            ],
+            "successor": [
+              0.11875,
+              -0.20999999999999996
+            ],
+            "original_two_step_validator_passed": true
+          }
+        }
+      ],
+      "scope": "Finite original-model candidates and isolated offline alternatives only. Not continuous infeasibility, recursive feasibility, updated-geometry robustness or closed-loop improvement."
+    },
+    "3": {
+      "fault": true,
+      "cycle": 108,
+      "time": 8.036,
+      "input_sha256": "1af7fe30d9ae208cc68c3c14757d833ed904617a5e76b3109f6951d56e1304b1",
+      "state": [
+        1.134674531131895,
+        0.4358964925192246,
+        0.6975190683012973
+      ],
+      "previous": [
+        0.2200000097962039,
+        -0.4712379448739999
+      ],
+      "control_lower": [
+        0.1600000097962039,
+        -0.9712379448739998
+      ],
+      "control_upper": [
+        0.22,
+        0.028762055126000108
+      ],
+      "dense_grid_points": 10201,
+      "valid_grid_points": 0,
+      "best_minimum_dcbf_residual": -0.0008532488016529081,
+      "limiting_obstacle": "peer_0",
+      "limiting_center": [
+        1.4264537715889976,
+        0.5546422846266539
+      ],
+      "limiting_initial_h": 0.035016965106595604,
+      "predecessors": [
+        {
+          "cycle": 106,
+          "time": 7.8359999999999985,
+          "status": "validated_one_step",
+          "original_control": [
+            0.2200000097962039,
+            -0.4712379448739999
+          ],
+          "original_has_finite_successor": true,
+          "original_grid_one_step_candidates": 32,
+          "original_grid_successor_candidates": 32,
+          "isolated_alternative": {
+            "control": [
+              0.2200000097962039,
+              -0.4712379448739999
+            ],
+            "successor": [
+              0.22,
+              -0.4712379448739999
+            ],
+            "original_two_step_validator_passed": true
+          }
+        },
+        {
+          "cycle": 107,
+          "time": 7.935999999999998,
+          "status": "validated_one_step",
+          "original_control": [
+            0.2200000097962039,
+            -0.4712379448739999
+          ],
+          "original_has_finite_successor": true,
+          "original_grid_one_step_candidates": 32,
+          "original_grid_successor_candidates": 32,
+          "isolated_alternative": {
+            "control": [
+              0.2200000097962039,
+              -0.4712379448739999
+            ],
+            "successor": [
+              0.17500000734715293,
+              -0.47123794487399984
+            ],
+            "original_two_step_validator_passed": true
+          }
+        }
+      ],
+      "scope": "Finite original-model candidates and isolated offline alternatives only. Not continuous infeasibility, recursive feasibility, updated-geometry robustness or closed-loop improvement."
+    },
+    "4": {
+      "fault": true,
+      "cycle": 76,
+      "time": 4.857,
+      "input_sha256": "5b809649a4c4774df3b7d9fb88acd356fda76169e0685aea2a577c8b2a4b546e",
+      "state": [
+        1.0384544770604238,
+        -0.05136392981698315,
+        0.5547869072069544
+      ],
+      "previous": [
+        0.19249999999999998,
+        0.1775000000000002
+      ],
+      "control_lower": [
+        0.13249999999999998,
+        -0.3224999999999998
+      ],
+      "control_upper": [
+        0.22,
+        0.6775000000000002
+      ],
+      "dense_grid_points": 10201,
+      "valid_grid_points": 0,
+      "best_minimum_dcbf_residual": -0.001000372226443752,
+      "limiting_obstacle": "tracked_4",
+      "limiting_center": [
+        1.7037575408214265,
+        -0.001825687989281133
+      ],
+      "limiting_initial_h": 0.04835607077777804,
+      "predecessors": [
+        {
+          "cycle": 74,
+          "time": 4.6579999999999995,
+          "status": "validated_one_step",
+          "original_control": [
+            0.17875,
+            0.1775000000000002
+          ],
+          "original_has_finite_successor": true,
+          "original_grid_one_step_candidates": 11,
+          "original_grid_successor_candidates": 10,
+          "isolated_alternative": {
+            "control": [
+              0.17875,
+              0.1775000000000002
+            ],
+            "successor": [
+              0.11875,
+              0.1775000000000002
+            ],
+            "original_two_step_validator_passed": true
+          }
+        },
+        {
+          "cycle": 75,
+          "time": 4.76,
+          "status": "validated_one_step",
+          "original_control": [
+            0.19249999999999998,
+            0.1775000000000002
+          ],
+          "original_has_finite_successor": false,
+          "original_grid_one_step_candidates": 31,
+          "original_grid_successor_candidates": 27,
+          "isolated_alternative": {
+            "control": [
+              0.17875,
+              0.1775000000000002
+            ],
+            "successor": [
+              0.11875,
+              0.1775000000000002
+            ],
+            "original_two_step_validator_passed": true
+          }
+        }
+      ],
+      "scope": "Finite original-model candidates and isolated offline alternatives only. Not continuous infeasibility, recursive feasibility, updated-geometry robustness or closed-loop improvement."
+    }
+  },
+  "command_audit": {
+    "applicable": true,
+    "passed": true,
+    "checked_adopted_first_steps": 584,
+    "uncertified_other_statuses": 170,
+    "records_without_snapshot": 0,
+    "maximum_input_metric_pose_difference": 0.0,
+    "first_error": null,
+    "error_count": 0,
+    "interpretation": "Replay recorded first-command bounds/selected safety model on exact inputs.\n\nOnly statuses with an adopted validated command are checked. Deadline stops\nare counted separately; zero commands are not silently certified as safe.\nThis checks the sampled model, not continuous or physical safety.\n"
+  },
+  "worker_audit": {
+    "passed": true,
+    "full_current_candidates": 469,
+    "first_step_only_candidates": 115,
+    "current_candidates_unrecorded": 0,
+    "linked_worker_inputs": 737,
+    "maximum_input_difference": 0.0,
+    "decisions": {
+      "pending": 5,
+      "accepted": 458,
+      "current_validation_failed": 111,
+      "worker_no_solution": 180
+    },
+    "error_count": 0,
+    "first_error": null,
+    "scope": "Revalidate saved current candidates and link worker inputs to issued commands.\n\nThis certifies only the original sampled numerical model on recorded inputs.\nIt does not certify physical obstacles, all unsaved shutdown races or optimality.\n"
+  },
+  "profile_preflight": {
+    "passed": true,
+    "only_behavior_change": {
+      "/cbf/mpc/successor_backup_guard": {
+        "off": false,
+        "on": true
+      }
+    },
+    "nonbehavior_changes": {
+      "/cbf/run_id": {
+        "off": "cbf_run_gdut_39_8383230059485329183",
+        "on": "cbf_run_gdut_51_7761165009450605692"
+      }
+    },
+    "manager_off_and_on_constructed": true,
+    "new_gazebo_or_roscore_processes": 0,
+    "scope": "Static parameter parse and offline construction; user-run closed loop pending"
+  },
+  "offline_tests": 15,
+  "core_algorithm_changed": false,
+  "caveats": [
+    "Static diagnostic retains the prior static soft guide; it is not a pure no-guide MPC ablation",
+    "Existing successor guard uses finite original-model witnesses only",
+    "No guarded closed loop has been run; needs user validation",
+    "Proxy overlap does not prove physical contact"
+  ],
+  "next_test": "Same static diagnostic + --successor-backup-guard for 15 seconds, user executes",
+  "evidence": "四脚本对比证据/用户静态诊断分析_2026-12-17",
+  "raw_data_uploaded": false
+}

@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "User reruns 15s static tracking diagnostic after absolute launch / tar snapshot collision fix; no valid diagnostic trajectory from the two failed starts",
+  "next_task": "User runs same 15s static diagnostic with opt-in existing successor-backup guard; assistant compares recorded first-step traps and recovery",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -509,7 +509,7 @@
   "user_capture_handoff": {
     "document": "docs/用户执行Gazebo与自动保存说明.md",
     "entry": "src/tb3_distributed_control/scripts/run_eight_experiment.sh",
-    "live_gazebo_validation": "pending_user_execution",
+    "live_gazebo_validation": "normal user 15s exit verified; user interrupted live exit not yet tested",
     "offline_capture_tests": 6,
     "new_gazebo_runs": 0,
     "record": "docs/stages/user_gazebo_capture_2026-12-17.json"
@@ -519,5 +519,12 @@
     "status": "launch_collision_fixed_offline_user_rerun_pending",
     "valid_user_diagnostic_runs": 0,
     "new_agent_gazebo_runs": 0
+  },
+  "user_static_diagnostic": {
+    "record": "docs/stages/user_static_diagnostic_2026-12-17.json",
+    "normal_exit_and_bag_verified": true,
+    "first_valid_user_run": "研究副本/ca_prediction_ws_2026-10-26/src/tb3_distributed_control/data_collect/2026-12-17-18-01-09-447496-eight-ours-static_diagnostic-结果",
+    "next_guarded_run": "pending_user",
+    "agent_gazebo_runs": 0
   }
 }

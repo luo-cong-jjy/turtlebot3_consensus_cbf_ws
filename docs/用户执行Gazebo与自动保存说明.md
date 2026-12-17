@@ -58,3 +58,5 @@ bash src/tb3_distributed_control/scripts/run_eight_experiment.sh   --method base
 本轮完成了文件/信号级离线检查：6项检查含真实子进程SIGINT/SIGTERM、末尾CSV刷新、部分运行不冒充完整、分析失败仍保留原始数据；LZ4 LaserScan文件写入/读回（含Inf/NaN）和离线图导出通过。本轮没有启动新ROS/Gazebo实验；真实Gazebo退出与rosbag record进程联动的首轮验收由用户执行。
 
 2026-12-17启动修复：已改用完整launch路径和tar源码快照，避免包内结果副本产生同名文件冲突。两次零时长失败日志保留，见[修复记录](启动文件快照重名修复_2026-12-17.md)。
+
+最新进度：用户18:01的15秒静态诊断已正常完成，数据/bag/source快照验证通过；下一项只增加--successor-backup-guard，详见[分析与复测](用户静态诊断分析与后继保护复测_2026-12-17.md)。该参数只允许ours静态诊断，默认关闭，不能直接提升完整方法。

@@ -2,6 +2,8 @@
 <launch>
   <!--Diagnostic only: original static MPC tracking branch; not the complete dynamic method.-->
   <arg name="method" default="ours"/>
+  <arg name="successor_backup_guard" default="false"/>
+  <param name="/cbf/mpc/successor_backup_guard" value="$(arg successor_backup_guard)" type="bool"/>
   <arg name="leader_line_velocity" default="0.15"/>
   <arg name="model" default="$(optenv TURTLEBOT3_MODEL burger)"/>
   <arg name="total_time" default="180"/>

@@ -16,13 +16,17 @@ def source_archive(package,output):
     return manifest
 
 
-def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False):
+def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False,successor_guard=False):
+    if successor_guard and (not diagnostic or method!='ours'):
+        raise ValueError('Successor guard handoff is limited to the internal static diagnostic')
     entry='eight_static_tracking_diagnostic.launch' if diagnostic else 'eight_dynamic_development.launch'
     path=(Path(package)/'launch'/entry).resolve()
     if not path.is_file():raise FileNotFoundError(path)
-    return ['roslaunch',str(path),'method:='+method,'total_time:='+str(duration),
+    command=['roslaunch',str(path),'method:='+method,'total_time:='+str(duration),
         'output_dir:='+str(output),'gazebo_seed:='+str(seed),'gui:='+str(gui).lower(),
         'open_rviz:='+str(rviz).lower()]
+    if successor_guard:command.append('successor_backup_guard:=true')
+    return command
 
 
 class LiveJournal:
@@ -83,7 +87,8 @@ def finalize_capture(path,summarizer,arguments,metadata,plotter):
         e=json.loads((path/'evaluation.json').read_text())
         e.update(exit_reason=status['exit_reason'],planned_duration=status['planned_duration'],
             evaluation_duration=status['evaluation_duration'],interrupted=status['interrupted'],
-            static_tracking_diagnostic=status['static_tracking_diagnostic'])
+            static_tracking_diagnostic=status['static_tracking_diagnostic'],
+            successor_backup_guard=status.get('successor_backup_guard',False))
         atomic_json(path/'evaluation.json',e)
         evaluation_valid=True
     except Exception as exc:status['analysis_errors'].append('Offline summary: '+repr(exc))
@@ -114,6 +119,9 @@ def plot_capture(path,method,diagnostic=False):
     for i in range(5):
         q=data['positions'][i];ax.plot(q[:,0],q[:,1],lw=1.1,color=colors[i],label='Robot '+str(i+1))
     title='Static-tracking diagnostic' if diagnostic else method+' (development)'
+    manifest=path/'run_manifest.json'
+    if diagnostic and manifest.exists() and json.loads(manifest.read_text()).get('successor_backup_guard'):
+        title+=' + successor guard'
     ax.set(title=title,xlabel='x (m)',ylabel='y (m)',xlim=(-4.3,4.4),ylim=(-4.3,4.4));ax.set_aspect('equal');ax.grid(alpha=.2);ax.legend(fontsize=8)
     name='capture_trajectory.png';fig.savefig(path/name,dpi=180);plt.close(fig);saved.append(name)
     fig,ax=plt.subplots(figsize=(9,4),constrained_layout=True)

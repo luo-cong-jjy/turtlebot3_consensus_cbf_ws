@@ -6,6 +6,15 @@ from cbf_eight_capture import source_archive,experiment_launch_command
 
 
 class LaunchSnapshotTests(unittest.TestCase):
+    def test_guard_handoff_changes_only_the_explicit_diagnostic_argument(self):
+        with tempfile.TemporaryDirectory() as d:
+            package=Path(d);(package/'launch').mkdir()
+            (package/'launch/eight_static_tracking_diagnostic.launch').write_text('<launch/>')
+            off=experiment_launch_command(package,'ours',15.,package/'out',733,True,True,True)
+            on=experiment_launch_command(package,'ours',15.,package/'out',733,True,True,True,True)
+            self.assertEqual(on[:-1],off);self.assertEqual(on[-1],'successor_backup_guard:=true')
+            with self.assertRaises(ValueError):experiment_launch_command(package,'ours',15.,package/'out',733,True,True,False,True)
+
     def test_snapshot_keeps_exact_bytes_without_new_loose_launch_resources(self):
         with tempfile.TemporaryDirectory() as d:
             package=Path(d)/'pkg';(package/'launch').mkdir(parents=True);(package/'scripts').mkdir()
