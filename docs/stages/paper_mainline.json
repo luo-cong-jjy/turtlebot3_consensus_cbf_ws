@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "User runs recorded 15s static-tracking diagnostic; assistant reads saved directory and analyzes initial bias without launching Gazebo",
+  "next_task": "User reruns 15s static tracking diagnostic after absolute launch / tar snapshot collision fix; no valid diagnostic trajectory from the two failed starts",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -513,5 +513,11 @@
     "offline_capture_tests": 6,
     "new_gazebo_runs": 0,
     "record": "docs/stages/user_gazebo_capture_2026-12-17.json"
+  },
+  "user_launch_fix": {
+    "record": "docs/stages/launch_snapshot_fix_2026-12-17.json",
+    "status": "launch_collision_fixed_offline_user_rerun_pending",
+    "valid_user_diagnostic_runs": 0,
+    "new_agent_gazebo_runs": 0
   }
 }

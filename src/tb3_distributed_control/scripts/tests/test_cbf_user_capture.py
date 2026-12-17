@@ -43,6 +43,7 @@ class UserCaptureTests(unittest.TestCase):
             m=metadata()
             result=finalize_capture(p,summarize,(p,[],None,cmd,hist,2.,False,None,None),m,lambda *_:[])
             self.assertFalse(result['experiment_completed']);self.assertTrue(result['raw_data_saved'])
+            self.assertFalse(result['trajectory_available']);self.assertEqual(result['data_scope'],'startup_logs_only')
             e=json.loads((p/'evaluation.json').read_text());self.assertTrue(e['interrupted']);self.assertFalse(e['completed'])
             self.assertEqual(e['planned_duration'],180.);self.assertEqual(e['evaluation_duration'],2.)
 

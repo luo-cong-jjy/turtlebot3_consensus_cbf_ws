@@ -1,6 +1,28 @@
 """ROS-free durable CSV capture and cooperative signal handling."""
-import csv,json,os,signal,threading,time
+import csv,json,os,signal,threading,time,tarfile,hashlib,io
 from pathlib import Path
+
+
+def source_archive(package,output):
+    """Keep exact source bytes without exposing duplicate ROS resources."""
+    package=Path(package);output=Path(output);manifest={}
+    with tarfile.open(output/'source_snapshot.tar','x') as archive:
+        for folder in ('scripts','纯仿真代码','launch','config','worlds','urdf'):
+            for f in sorted((package/folder).rglob('*')):
+                if not f.is_file() or f.suffix not in ('.py','.sh','.launch','.json','.yaml','.world','.xacro'):continue
+                relative=f.relative_to(package);content=f.read_bytes();stat=f.stat()
+                entry=tarfile.TarInfo(str(relative));entry.size=len(content);entry.mode=stat.st_mode & 0o777;entry.mtime=int(stat.st_mtime)
+                archive.addfile(entry,io.BytesIO(content));manifest[str(relative)]=hashlib.sha256(content).hexdigest()
+    return manifest
+
+
+def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False):
+    entry='eight_static_tracking_diagnostic.launch' if diagnostic else 'eight_dynamic_development.launch'
+    path=(Path(package)/'launch'/entry).resolve()
+    if not path.is_file():raise FileNotFoundError(path)
+    return ['roslaunch',str(path),'method:='+method,'total_time:='+str(duration),
+        'output_dir:='+str(output),'gazebo_seed:='+str(seed),'gui:='+str(gui).lower(),
+        'open_rviz:='+str(rviz).lower()]
 
 
 class LiveJournal:
@@ -69,7 +91,9 @@ def finalize_capture(path,summarizer,arguments,metadata,plotter):
         try:status['figures']=plotter(path,status['method'],status['static_tracking_diagnostic'])
         except Exception as exc:status['analysis_errors'].append('Figures: '+repr(exc))
     status.update(evaluation_available=evaluation_valid,raw_bag_closed=(path/'sensor_inputs.bag').exists(),
-        raw_bag_active_preserved=(path/'sensor_inputs.bag.active').exists(),raw_data_saved=not status['save_errors'])
+        raw_bag_active_preserved=(path/'sensor_inputs.bag.active').exists(),raw_data_saved=not status['save_errors'],
+        trajectory_available=status.get('truth_samples',0)>0,
+        data_scope='trajectory_and_logs' if status.get('truth_samples',0)>0 else 'startup_logs_only')
     atomic_json(path/'exit_status.json',status)
     if status['raw_data_saved']:
         (path/'RUN_SAVED').write_text('Raw capture finalized. Read exit_status.json for completion/analysis status; saved does not mean task success.\n')

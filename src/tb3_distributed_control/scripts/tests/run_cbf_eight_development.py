@@ -59,7 +59,8 @@ def summarize(out,truth,epoch,commands,histories,duration,complete,failure,graph
 def main():
     import shutil
     from datetime import datetime,timezone,timedelta
-    from cbf_eight_capture import LiveJournal,StopRequest,atomic_json,plot_capture,finalize_capture
+    from cbf_eight_capture import (LiveJournal,StopRequest,atomic_json,plot_capture,
+        finalize_capture,source_archive,experiment_launch_command)
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--method',choices=['ours','baseline'],required=True)
     p.add_argument('--duration',type=float,default=180.)
@@ -98,20 +99,22 @@ def main():
         port=free_port()
         env.update(ROS_MASTER_URI='http://127.0.0.1:'+str(port),GAZEBO_MASTER_URI='http://127.0.0.1:'+str(free_port()),ROS_IP='127.0.0.1',ROS_HOME=str(out/'ros'),ROS_LOG_DIR=str(out/'roslog'),OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MPLBACKEND='Agg',TURTLEBOT3_MODEL='burger',GAZEBO_MODEL_DATABASE_URI='')
         os.environ.pop('ROS_HOSTNAME',None);os.environ.pop('ROS_NAMESPACE',None);os.environ.update(env)
-        sources=out/'source_snapshot';sources.mkdir();manifest={}
-        for folder in ('scripts','纯仿真代码','launch','config','worlds','urdf'):
-            for f in (P/folder).rglob('*'):
-                if f.suffix not in ('.py','.sh','.launch','.json','.yaml','.world','.xacro'):continue
-                relative=f.relative_to(P);dest=sources/relative;dest.parent.mkdir(parents=True,exist_ok=True)
-                dest.write_bytes(f.read_bytes());manifest[str(relative)]=hashlib.sha256(f.read_bytes()).hexdigest()
+        manifest=source_archive(P,out)
+        launch_command=experiment_launch_command(P,a.method,a.duration,out,a.seed,a.gui,a.rviz,a.static_tracking_diagnostic)
         identity=dict(controller='scripts/tb3_controller_node.py' if a.method=='baseline' else 'scripts/tb3_controller_node_cbf.py',
             baseline_role='original_retained_published_method_ros_baseline',
             baseline_adapter_changes=['R=0.4 via existing bb parameter','startup readiness barrier','original __main__ log-variable binding'],
             baseline_is_oct20_integrated_cbf=False)
         identity['controller_sha256']=manifest[identity['controller']]
-        atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=make_case('eight'),scope=__doc__))
+        atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_snapshot='source_snapshot.tar',launch_command=launch_command,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=make_case('eight'),scope=__doc__))
         print('控制源码:',identity['controller'],'SHA-256:',identity['controller_sha256'],flush=True)
         if request.event.is_set():raise InterruptedError('Stop requested before startup')
+        print('静态检查启动文件（不启动节点）:',launch_command[1],flush=True)
+        with (out/'launch_preflight.log').open('w') as preflight:
+            check=subprocess.run([launch_command[0],'--nodes']+launch_command[1:],cwd=REPO,env=env,
+                stdout=preflight,stderr=subprocess.STDOUT,timeout=30)
+        if request.event.is_set():raise InterruptedError('Stop requested during launch preflight')
+        if check.returncode!=0:raise RuntimeError('Launch preflight failed; see launch_preflight.log')
         launch(['roscore','-p',str(port)],'master');server=xmlrpc.client.ServerProxy(env['ROS_MASTER_URI'])
         for _ in range(200):
             if request.event.is_set():raise InterruptedError('Stop requested during master startup')
@@ -165,8 +168,7 @@ def main():
         for i in range(5):
             subscribers.append(rospy.Subscriber('/tb3_'+str(i)+'/cmd_vel',Twist,command,callback_args=i,queue_size=100))
             if a.method=='baseline':subscribers.append(rospy.Subscriber('/tb3_'+str(i)+'/history',RobotHistoryData,history,queue_size=100))
-        entry='eight_static_tracking_diagnostic.launch' if a.static_tracking_diagnostic else 'eight_dynamic_development.launch'
-        process=launch(['roslaunch','tb3_distributed_control',entry,'method:='+a.method,'total_time:='+str(a.duration),'output_dir:='+str(out),'gazebo_seed:='+str(a.seed),'gui:='+str(a.gui).lower(),'open_rviz:='+str(a.rviz).lower()],'launch')
+        process=launch(launch_command,'launch')
         last=0.
         while time.monotonic()-begin<a.wall_timeout:
             if request.event.is_set():
@@ -224,13 +226,17 @@ def main():
             experiment_completed=normal_complete and failure is None,interrupted=interrupted,
             signal_number=request.signal_number,signal_requests=request.count,failure=failure,
             save_errors=save_errors,cleanup_errors=cleanup_errors,planned_duration=a.duration,evaluation_duration=min(a.duration,cutoff),
-            truth_samples=len(truth),live_directory='live',source_snapshot='source_snapshot',
+            truth_samples=len(truth),live_directory='live',source_snapshot='source_snapshot.tar',
             cbf_export_complete=cbf_export_complete,raw_bag_enabled=not a.no_rosbag)
         status=finalize_capture(out,summarize,(out,truth,epochs[0] if epochs else None,commands,histories,
             min(a.duration,cutoff),normal_complete and failure is None,failure,graph),status,plot_capture)
-        if status['raw_data_saved']:print('RUN_SAVED：数据已保存到 '+str(out),flush=True)
+        if status['raw_data_saved']:
+            payload='实验记录' if status['trajectory_available'] else '启动日志（尚无轨迹数据）'
+            print('RUN_SAVED：'+payload+'已保存到 '+str(out),flush=True)
         if status['save_errors'] or status['analysis_errors'] or status['cleanup_errors']:
             print('部分保存/分析有异常，请查看 '+str(out/'exit_status.json'),flush=True)
+        label='EXPERIMENT_FAILED' if failure else 'EXPERIMENT_INTERRUPTED' if interrupted else 'EXPERIMENT_COMPLETED' if normal_complete else 'EXPERIMENT_INCOMPLETE'
+        print(label+'：有效轨迹样本 '+str(len(truth))+'，评价时长 '+str(round(min(a.duration,cutoff),3))+' 秒。详情：'+str(out/'exit_status.json'),flush=True)
         request.restore()
     return 1 if failure or status['save_errors'] or status['analysis_errors'] or status['cleanup_errors'] else 128+(request.signal_number or 2) if interrupted else 0
 

@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-17",
+  "status": "launch_collision_fixed_offline_user_rerun_pending",
+  "failed_user_attempts": [
+    {
+      "directory": "2026-12-17-17-16-41-528314-eight-ours-static_diagnostic-结果",
+      "reason": "RuntimeError('Launch exited before completion')",
+      "truth_samples": 0,
+      "evaluation_duration": 0
+    },
+    {
+      "directory": "2026-12-17-17-18-25-509019-eight-ours-static_diagnostic-结果",
+      "reason": "RuntimeError('Launch exited before completion')",
+      "truth_samples": 0,
+      "evaluation_duration": 0
+    }
+  ],
+  "root_cause": "Recursive package-name launch lookup also finds data_collect/source_snapshot copies",
+  "fixes": [
+    "Use absolute live launch path",
+    "Store future source snapshots as tar, preserving prior copies",
+    "Static launch preflight before ROS master/recorder startup",
+    "Separate data saved from experiment completed in terminal and exit status"
+  ],
+  "offline_checks": {
+    "passed": true,
+    "old_duplicate_launches": [
+      "/home/gdut/24_LC/turtlebot3_consensus_cbf_ws/研究副本/ca_prediction_ws_2026-10-26/src/tb3_distributed_control/launch/eight_static_tracking_diagnostic.launch",
+      "/home/gdut/24_LC/turtlebot3_consensus_cbf_ws/研究副本/ca_prediction_ws_2026-10-26/src/tb3_distributed_control/data_collect/2026-12-17-17-18-25-509019-eight-ours-static_diagnostic-结果/source_snapshot/launch/eight_static_tracking_diagnostic.launch",
+      "/home/gdut/24_LC/turtlebot3_consensus_cbf_ws/研究副本/ca_prediction_ws_2026-10-26/src/tb3_distributed_control/data_collect/2026-12-17-17-16-41-528314-eight-ours-static_diagnostic-结果/source_snapshot/launch/eight_static_tracking_diagnostic.launch"
+    ],
+    "checks": [
+      {
+        "case": "static",
+        "absolute_launch": "/home/gdut/24_LC/turtlebot3_consensus_cbf_ws/研究副本/ca_prediction_ws_2026-10-26/src/tb3_distributed_control/launch/eight_static_tracking_diagnostic.launch",
+        "static_parse_passed": true,
+        "manager_config_passed": true
+      },
+      {
+        "case": "full",
+        "absolute_launch": "/home/gdut/24_LC/turtlebot3_consensus_cbf_ws/研究副本/ca_prediction_ws_2026-10-26/src/tb3_distributed_control/launch/eight_dynamic_development.launch",
+        "static_parse_passed": true,
+        "manager_config_passed": true
+      },
+      {
+        "case": "baseline",
+        "absolute_launch": "/home/gdut/24_LC/turtlebot3_consensus_cbf_ws/研究副本/ca_prediction_ws_2026-10-26/src/tb3_distributed_control/launch/eight_dynamic_development.launch",
+        "static_parse_passed": true,
+        "manager_config_passed": null
+      }
+    ],
+    "new_gazebo_or_roscore_processes": 0,
+    "scope": "ROS launch argument/XML/parameter parsing and pure MPC manager configuration only; no node start or closed-loop run"
+  },
+  "new_gazebo_runs": 0,
+  "execution_owner": "user",
+  "unit_tests": 8,
+  "source_sha256": {
+    "scripts/tests/run_cbf_eight_development.py": "bf517d5c452f3d43ded49fc7cbc94a1a15a8fb6b443238197f6308956f4b9cbb",
+    "scripts/tests/cbf_eight_capture.py": "ce844c27e3039424776e40f48be0a261c2c2c09c87c47b5ac550209bb4e841fc"
+  },
+  "preserved_old_results": true,
+  "algorithm_and_scene_changed": false,
+  "evidence": "四脚本对比证据/启动文件重名与快照隔离修复_2026-12-17",
+  "raw_uploaded": false
+}

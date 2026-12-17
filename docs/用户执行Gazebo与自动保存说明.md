@@ -34,7 +34,7 @@ bash src/tb3_distributed_control/scripts/run_eight_experiment.sh   --method base
 ## 退出与保存
 
 - 正常跑完后自动停止本次仿真并保存；提前结束按一次Ctrl+C，等待终端RUN_SAVED提示，别在保存期间关终端。
-- RUN_SAVED表示原始记录收尾完成，不等于算法通过。exit_status.json区分完整、提前结束、启动失败和导出异常；中断的实际时间段另记，不能当180秒完成。
+- RUN_SAVED表示记录收尾完成，不等于实验已启动或算法通过；正常跑满应看到EXPERIMENT_COMPLETED。exit_status.json区分完整、提前结束、启动失败和导出异常；中断的实际时间段另记，不能当180秒完成。
 - 关闭Gazebo/RViz窗口本身不一定结束实验；使用终端Ctrl+C退出。
 - 每次自动创建src/tb3_distributed_control/data_collect/<时间>-eight-<方法>-<模式>-结果，终端打印完整路径。可用--output指定一个尚不存在的新目录，已有目录不会覆盖。
 
@@ -42,7 +42,7 @@ bash src/tb3_distributed_control/scripts/run_eight_experiment.sh   --method base
 
 | 文件 | 分析用途 |
 |---|---|
-| run_manifest.json、source_snapshot/ | 原始源码/参数/场景、Git提交与脏状态、SHA-256、真实控制入口 |
+| run_manifest.json、source_snapshot.tar | 原始源码/参数/场景、Git提交与脏状态、SHA-256、真实控制入口 |
 | sensor_inputs.bag | 默认LZ4记录各机scan/odom/TF/控制/观测器/历史话题，可回放漏检和关联问题 |
 | live/*.csv | 运行中每秒刷新，退出时fsync；包括真值、控制、leader历史及基线机器人历史 |
 | world_truth.csv、command_*.csv、history_*.csv | 统一离线轨迹、控制和基线历史 |
@@ -56,3 +56,5 @@ bash src/tb3_distributed_control/scripts/run_eight_experiment.sh   --method base
 默认录制原始雷达，便于继续检查右侧围栏为何进入MPC过晚。rosbag节点仅作记录，不是共享雷达给控制器；控制器仍各用自己的scan。若显式--no-rosbag则仅保留CSV/求解记录，不能恢复完整雷达输入。
 
 本轮完成了文件/信号级离线检查：6项检查含真实子进程SIGINT/SIGTERM、末尾CSV刷新、部分运行不冒充完整、分析失败仍保留原始数据；LZ4 LaserScan文件写入/读回（含Inf/NaN）和离线图导出通过。本轮没有启动新ROS/Gazebo实验；真实Gazebo退出与rosbag record进程联动的首轮验收由用户执行。
+
+2026-12-17启动修复：已改用完整launch路径和tar源码快照，避免包内结果副本产生同名文件冲突。两次零时长失败日志保留，见[修复记录](启动文件快照重名修复_2026-12-17.md)。
