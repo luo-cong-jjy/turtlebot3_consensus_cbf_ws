@@ -52,3 +52,17 @@ class InitialGuidanceTests(unittest.TestCase):
         for j in range(3):continuous_guidance(x,g,obs,c,m)
         self.assertTrue(m['spatial_reference_initialized'])
         self.assertEqual(m['spatial_focus_selection']['name'],'front_circle')
+
+    def test_disappeared_focus_cannot_broadcast_an_old_outbound_request(self):
+        c,x,g,obs,m=inputs();c.update(formation_intent_support=True,robot_id=0)
+        obs[1].update(center=np.array([1.5,.52]),a=.2,b=.2,
+            prediction_centers=np.tile([1.5,.52],(11,1)),prediction_axes=np.full((11,2),.2))
+        peer=dict(obs[1],name='peer_1',peer=True,center=np.array([-3.,-3.]),
+            prediction_centers=np.tile([-3.,-3.],(11,1)),coordination_stamp=10.)
+        obs.append(peer)
+        m.update(spatial_activation_active=True,spatial_selected=dict(name='lost_track',
+            returning=False,start=0.,y0=.6,dy0=0.,target=.6,duration=3.,side=1))
+        continuous_guidance(x,g,obs,c,m)
+        self.assertEqual(m['spatial_summary']['mode'],'nominal_preview_clear')
+        self.assertNotIn('spatial_selected',m)
+        self.assertEqual(m['intent_proposal'][6],0.)

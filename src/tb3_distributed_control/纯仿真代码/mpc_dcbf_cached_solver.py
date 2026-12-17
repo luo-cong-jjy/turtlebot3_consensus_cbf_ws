@@ -1555,6 +1555,11 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     if obs is None:
         old = None
         if config.get('spatial_focus_by_risk',False):
+            # A lost/renamed focus must not leave an outbound request behind
+            # when the replacement's nominal preview turns out to be clear.
+            memory.pop('spatial_selected',None)
+            memory.pop('spatial_crossing',None)
+            memory.pop('formation_prefix_latch',None)
             gate=memory['spatial_activation_gate']
             candidates=[v for v in gate.get('obstacles',[])
                         if v['predicted_min_h']<=gate['threshold']+gate['numerical_tolerance']]
