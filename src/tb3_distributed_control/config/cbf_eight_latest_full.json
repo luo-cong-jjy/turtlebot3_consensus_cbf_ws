@@ -1,5 +1,5 @@
 {
-  "id": "eight_latest_full_v1_2026_12_18",
+  "id": "eight_latest_full_v2_compact_2026_12_18",
   "duration": 180.0,
   "seed": 733,
   "method": "ours",
@@ -88,14 +88,19 @@
     "/cbf/mpc/horizon": 10,
     "/cbf/mpc/delta_v": 0.06,
     "/cbf/mpc/delta_w": 0.5,
-    "/cbf/mpc/spatial_activation_threshold": 0.22,
+    "/cbf/mpc/spatial_activation_threshold": 0.06,
     "/cbf/mpc/spatial_activation_preview_seconds": 2,
     "/cbf/mpc/constraint_mode": "dcbf",
     "/tb3_virtual_leader/leader_node/leader_init_x": 0.3,
     "/tb3_virtual_leader/leader_node/leader_init_y": 0,
     "/tb3_virtual_leader/leader_node/trajectory_type": "eight_slow_slow",
     "/cbf/mpc/successor_backup_guard": true,
-    "/tb3_virtual_leader/leader_node/total_time": 180.0
+    "/tb3_virtual_leader/leader_node/total_time": 180.0,
+    "/cbf/mpc/spatial_activation_metric": "euclidean",
+    "/cbf/mpc/intent_distance_gate": true,
+    "/cbf/mpc/intent_support_clearance": 0.04,
+    "/cbf/mpc/intent_support_release_hysteresis": 0.03,
+    "/cbf/mpc/intent_support_preview_seconds": 2.0
   },
   "fixed_source_sha256": {
     "worlds/consensus_obstacle_1.world": "497c1b952dbb23bcad4e5210d8a520f883f132c8f05f3ce3cb193a7a8af8409a",
@@ -152,6 +157,6 @@
       "end": 180.0
     }
   ],
-  "qualification": "Latest development candidate. Full closed-loop effect pending user run. Completion is not safety/task success.",
+  "qualification": "Compact soft-trigger and support candidate; original hard geometry/constraints unchanged; full user-run effect pending.",
   "world_relativepath": "worlds/consensus_obstacle_1.world"
 }

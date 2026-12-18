@@ -86,7 +86,7 @@ def main():
         p.error('Durations and timeouts must be finite and positive')
     mode='static_diagnostic' if a.static_tracking_diagnostic else 'full'
     if a.successor_backup_guard:mode+='_successor'
-    if a.full_standard:mode='latest_full_v1'
+    if a.full_standard:mode=full_rule['id']
     stamp=datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d-%H-%M-%S-%f')
     out=(a.output if a.output else P/'data_collect'/(stamp+'-eight-'+a.method+'-'+mode+'-结果')).resolve()
     out.mkdir(parents=True,exist_ok=False)

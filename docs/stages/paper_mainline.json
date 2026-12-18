@@ -87,7 +87,7 @@
       "external_method": false
     }
   ],
-  "next_task": "User runs fixed eight_latest_full_v1 complete 180s with all latest features; assistant analyzes entire run and phases, improves 1-2 evidenced issues and repeats full scenario",
+  "next_task": "User runs full 180s compact V2 in unchanged eight scene; analyze full-run centroid/shape drift, support gate records, false envelope forecasts and safety/motion/timing",
   "sequence": [
     "mainline_frozen",
     "bounded_backup_coverage_fix",
@@ -539,5 +539,13 @@
     "short_runs_role": "offline/auxiliary diagnosis only, not primary effect assessment",
     "new_agent_gazebo_runs": 0,
     "record": "docs/stages/eight_full_mainline_2026-12-18.json"
+  },
+  "compact_v2": {
+    "record": "docs/stages/compact_coordination_v2_2026-12-18.json",
+    "profile": "eight_latest_full_v2_compact_2026_12_18",
+    "soft_trigger": 0.06,
+    "peer_support_clearance": 0.04,
+    "effect": "pending user full run",
+    "hard_constraints_unchanged": true
   }
 }

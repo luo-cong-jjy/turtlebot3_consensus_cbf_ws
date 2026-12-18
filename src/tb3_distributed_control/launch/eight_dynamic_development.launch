@@ -98,7 +98,7 @@
   <arg name="spatial_return_durations" default="[3.0,4.5,6.0]"/>
   
   
-  <arg name="spatial_activation_threshold" default=".22"/>
+  <arg name="spatial_activation_threshold" default=".06"/>
   
   
   <arg name="spatial_activation_preview_seconds" default="2"/>
@@ -946,6 +946,11 @@
   <param name="/eight_scene/method" value="$(arg method)" type="str"/>
   <param name="/cbf/spatial_rear_preference" value="false" type="bool"/>
   <param name="/cbf/mpc/spatial_focus_by_risk" value="true" type="bool"/>
+  <param name="/cbf/mpc/spatial_activation_metric" value="euclidean" type="str"/>
+  <param name="/cbf/mpc/intent_distance_gate" value="true" type="bool"/>
+  <param name="/cbf/mpc/intent_support_clearance" value="0.04" type="double"/>
+  <param name="/cbf/mpc/intent_support_release_hysteresis" value="0.03" type="double"/>
+  <param name="/cbf/mpc/intent_support_preview_seconds" value="2.0" type="double"/>
   <param name="/cbf/mpc/spatial_reference_startup_guard" value="true" type="bool"/>
   <param name="/cbf/mpc/curved_reference" value="true" type="bool"/>
   <param name="/cbf/observer_eta" value=".6" type="double"/>

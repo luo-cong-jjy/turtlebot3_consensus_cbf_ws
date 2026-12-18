@@ -1,0 +1,164 @@
+{
+  "date": "2026-12-18",
+  "status": "compact_v2_soft_trigger_and_local_coordination_prepared_user_run_pending",
+  "user_source_commit": "6466326",
+  "user_dataset": "2026-12-18-13-26-31-324458-eight-ours-latest_full_v1-结果",
+  "full_run_whole_error": {
+    "sample_mean": 1.314335458280368,
+    "maximum": 4.5648144002396105,
+    "time_weighted_mean": 1.314286653377575,
+    "final_mean": 2.3485623625827188
+  },
+  "whole_run_phases": [
+    {
+      "id": "startup_static",
+      "start": 0.0,
+      "end": 20.0,
+      "mean_centroid_error": 0.32512485675527036,
+      "maximum_centroid_error": 0.5783523707386375,
+      "shape_rms": 0.1775243578994614
+    },
+    {
+      "id": "encounter_O1",
+      "start": 20.0,
+      "end": 45.0,
+      "mean_centroid_error": 0.3359640826052991,
+      "maximum_centroid_error": 0.7902843986625111,
+      "shape_rms": 0.5486094526311328
+    },
+    {
+      "id": "recovery_1",
+      "start": 45.0,
+      "end": 75.0,
+      "mean_centroid_error": 0.8332590273954009,
+      "maximum_centroid_error": 1.2661560591933987,
+      "shape_rms": 1.3970405006474511
+    },
+    {
+      "id": "encounter_O2",
+      "start": 75.0,
+      "end": 105.0,
+      "mean_centroid_error": 0.7367337437044083,
+      "maximum_centroid_error": 1.3007535963167343,
+      "shape_rms": 0.45393705845286886
+    },
+    {
+      "id": "recovery_2",
+      "start": 105.0,
+      "end": 140.0,
+      "mean_centroid_error": 1.0643213991975011,
+      "maximum_centroid_error": 1.4392749138718566,
+      "shape_rms": 0.9376064835506333
+    },
+    {
+      "id": "encounter_O3",
+      "start": 140.0,
+      "end": 170.0,
+      "mean_centroid_error": 2.753259640237715,
+      "maximum_centroid_error": 3.236808520130566,
+      "shape_rms": 1.3489417801606955
+    },
+    {
+      "id": "final_recovery",
+      "start": 170.0,
+      "end": 180.0,
+      "mean_centroid_error": 2.628413854243894,
+      "maximum_centroid_error": 3.0407474460420048,
+      "shape_rms": 1.5353740814694457
+    }
+  ],
+  "old_peer_support_evaluations": {
+    "adopted_peer_demands": 5924,
+    "rejected_even_with_release_hysteresis": 4406,
+    "retained": 1518
+  },
+  "trigger_counterfactual": {
+    "stride": 5,
+    "checked": 1689,
+    "old_triggered": 1101,
+    "new_triggered": 890,
+    "old_log_matches": 1689
+  },
+  "new_soft_trigger": {
+    "metric": "euclidean_exterior_of_original_safe_ellipse",
+    "distance": 0.06,
+    "preview_seconds": 2.0
+  },
+  "new_peer_support": {
+    "clearance": 0.04,
+    "release_extra": 0.03,
+    "request_preview": 2.0,
+    "proxy": "Circle enclosing original hard safety ellipses over available hard window"
+  },
+  "nominal_formation_spacing": {
+    "radius": 0.4,
+    "adjacent_center_distance": 0.4702282018339785,
+    "peer_prior": 0.16,
+    "ego_margin": 0.12,
+    "unchanged_minimum_circle_center_gap": 0.28,
+    "new_coordination_trigger_center_equivalent": 0.32
+  },
+  "baseline_reference": {
+    "path": "scripts/tb3_controller_node.py",
+    "safe_distance": 0.37,
+    "force_distance": 0.42,
+    "default_formation_radius": 0.5,
+    "meaning": "nearest sensed obstacle point to next reference point; not CBF h"
+  },
+  "hard_mpc_unchanged": true,
+  "hard_constraints_not_removed": true,
+  "scene_unchanged": true,
+  "tests": 480,
+  "static_preflight": {
+    "passed": true,
+    "profile_verification": {
+      "passed": true,
+      "profile": "eight_latest_full_v2_compact_2026_12_18",
+      "differences": {},
+      "scope": "Fixed task/feature preflight only; not closed-loop qualification"
+    },
+    "mpc_manager_constructed": true,
+    "parameter_changes": {
+      "/cbf/output_dir": {
+        "old": "/home/gdut/24_LC/turtlebot3_consensus_cbf_ws/四脚本对比证据/八字完整最新版主线_2026-12-18/unused_runtime_output",
+        "new": "/home/gdut/24_LC/turtlebot3_consensus_cbf_ws/四脚本对比证据/紧凑触发与局部协同_2026-12-18/unused_runtime"
+      },
+      "/cbf/mpc/spatial_activation_threshold": {
+        "old": 0.22,
+        "new": 0.06
+      },
+      "/cbf/mpc/intent_distance_gate": {
+        "old": null,
+        "new": true
+      },
+      "/cbf/mpc/intent_support_preview_seconds": {
+        "old": null,
+        "new": 2.0
+      },
+      "/cbf/mpc/intent_support_clearance": {
+        "old": null,
+        "new": 0.04
+      },
+      "/cbf/mpc/spatial_activation_metric": {
+        "old": null,
+        "new": "euclidean"
+      },
+      "/cbf/mpc/intent_support_release_hysteresis": {
+        "old": null,
+        "new": 0.03
+      }
+    },
+    "hard_mpc_class_and_barrier_asts_unchanged": true,
+    "new_gazebo_or_roscore_runs": 0,
+    "scope": "Static parameter parse and offline construction only; full v2 run pending user"
+  },
+  "profile": "eight_latest_full_v2_compact_2026_12_18",
+  "new_gazebo_runs": 0,
+  "closed_loop_v2": "pending_user",
+  "limitations": "Counterfactual gates on recorded old states/demands, not a new closed loop or percentage improvement. All current hard constraints remain. New trigger uses Euclidean gap OUTSIDE the original inflated ellipse.",
+  "remaining_geometry_issue": "Large tracked_9/MVEE center motion near static circle requires further bag diagnosis; not fixed by claiming smaller thresholds",
+  "evidence": "四脚本对比证据/紧凑触发与局部协同_2026-12-18",
+  "document": "docs/八字全程过度避让与阈值收敛_2026-12-18.md",
+  "raw_uploaded": false,
+  "counterfactual_final_evidence": "hard_consistent_final/analysis.json"
+}

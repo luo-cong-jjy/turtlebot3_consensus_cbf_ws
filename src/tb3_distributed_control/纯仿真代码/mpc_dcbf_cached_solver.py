@@ -1364,10 +1364,19 @@ def spatial_activation_measurement(state,goals,obstacles,config,memory):
         point=rollout(point,command[None],dt)[1];states.append(point.copy());last=command
     values=barrier_values(np.asarray(states),forecast,config['margin'])
     current=float(values[:,0].min());predicted=float(values.min())
+    distances=values;metric=config.get('spatial_activation_metric','cbf_h')
+    if metric=='euclidean':
+        from mpc_dcbf_compact_distance import exterior_gaps
+        distances=exterior_gaps(np.asarray(states),forecast,config)
+    elif metric!='cbf_h':raise ValueError('Unknown soft activation metric')
+    details=[dict(name=o['name'],current_min_h=float(h[0]),predicted_min_h=float(h.min())) for o,h in zip(active,values)]
+    if metric=='euclidean':
+        for row,d in zip(details,distances):row.update(current_trigger_distance=float(d[0]),predicted_trigger_distance=float(d.min()))
+    extra={} if metric=='cbf_h' else dict(trigger_metric='euclidean_exterior_safe_ellipse',
+        current_trigger_distance=float(distances[:,0].min()),predicted_trigger_distance=float(distances.min()))
     return dict(current_min_h=current,predicted_min_h=predicted,predicted_steps=steps,
-                obstacles=[dict(name=o['name'],current_min_h=float(h[0]),predicted_min_h=float(h.min()))
-                           for o,h in zip(active,values)],
-                triggered=predicted<=threshold+1e-9,threshold=threshold,numerical_tolerance=1e-9,
+                obstacles=details,**extra,
+                triggered=float(distances.min())<=threshold+1e-9,threshold=threshold,numerical_tolerance=1e-9,
                 hard_steps=config['horizon'],preview_seconds=steps*dt,
                 prediction_scope='original_hard_window' if steps<=config['horizon'] else 'soft_mean_extension_held_hard_axes')
 
@@ -1416,7 +1425,8 @@ def spatial_pass_guidance(state,goals,obstacles,config,memory):
     if gate['triggered']:latched=True
     if gate['current_min_h'] is None:latched=False;memory.pop('spatial_selected',None)
     if latched and not memory.get('spatial_selected') and not gate['triggered']:
-        if gate['predicted_min_h'] is not None and gate['predicted_min_h']>threshold+.05:
+        distance=gate.get('predicted_trigger_distance',gate['predicted_min_h'])
+        if distance is not None and distance>threshold+.05:
             latched=False
     memory['spatial_activation_active']=latched
     gate.update(active=latched,latched=latched and not gate['triggered'])
@@ -1562,11 +1572,11 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
             memory.pop('formation_prefix_latch',None)
             gate=memory['spatial_activation_gate']
             candidates=[v for v in gate.get('obstacles',[])
-                        if v['predicted_min_h']<=gate['threshold']+gate['numerical_tolerance']]
+                        if v.get('predicted_trigger_distance',v['predicted_min_h'])<=gate['threshold']+gate['numerical_tolerance']]
             if not candidates:
                 memory.pop('spatial_selected',None)
                 return abstain('activation_model_clear')
-            risk=min(candidates,key=lambda v:v['predicted_min_h'])
+            risk=min(candidates,key=lambda v:(v.get('predicted_trigger_distance',v['predicted_min_h']),v['predicted_min_h']))
             obs=next(o for o in moving if o['name']==risk['name'])
             memory['spatial_focus_selection']=dict(risk,method='same_activation_rollout',
                 triggered_candidates=[v['name'] for v in candidates])
@@ -2194,6 +2204,12 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
     member_sides=memory.get('intent_member_sides',{});next_member_sides={}
     if phase and max(abs(y0),abs(target))>.035:requests.append((robot,np.array(packet)))
     valid_members=set()
+    distance_context=None
+    if config.get('intent_distance_gate',False) and peers:
+        from mpc_dcbf_compact_distance import intent_distance_context
+        _check_preview_budget(config)
+        distance_context=intent_distance_context(state,goals,peers,previous,now,config)
+        summary['distance_gate']=dict(enabled=True,checks=[])
     for peer in peers:
         raw=peer.get('formation_intent')
         if raw is None:continue
@@ -2209,6 +2225,12 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
         if config.get('intent_cohort_return',False) and continuing and member_sides.get(owner)!=side:
             continuing=False;summary.setdefault('phase_member_mismatches',[]).append(owner)
         if eligible or continuing:
+            if distance_context is not None:
+                from mpc_dcbf_compact_distance import intent_request_relevance
+                _check_preview_budget(config)
+                relevance=intent_request_relevance(peer,p,goals,distance_context,config,owner in members)
+                summary['distance_gate']['checks'].append(dict(peer=peer['name'],**relevance))
+                if not relevance['accepted']:continue
             requests.append((owner,p));valid_members.add(owner)
             next_member_sides[owner]=float(side)
     memory['intent_members']=sorted(valid_members)
@@ -2850,6 +2872,13 @@ class MPCSolverManager:
                 or config.get('current_worker_projection',False)):
             raise ValueError('Formation prefix side requires intent support, two-sided policy and disabled old repairs')
         activation=float(config.get('spatial_activation_threshold',-1.))
+        if config.get('spatial_activation_metric','cbf_h') not in ('cbf_h','euclidean'):
+            raise ValueError('Unknown soft activation metric')
+        if config.get('intent_distance_gate',False):
+            values=[float(config.get('intent_support_clearance',.04)),float(config.get('intent_support_release_hysteresis',.03)),float(config.get('intent_support_preview_seconds',2.))]
+            if (not config.get('formation_intent_support',False) or not np.isfinite(values).all()
+                    or min(values[:2])<0 or not config['dt']<=values[2]<=config.get('spatial_preview_seconds',8.)):
+                raise ValueError('Invalid local intent-distance gate configuration')
         if config.get('spatial_focus_by_risk',False) and (not config.get('spatial_pass',False) or activation<0):
             raise ValueError('Risk-consistent focus requires spatial pass and explicit activation threshold')
         if config.get('spatial_reference_startup_guard',False) and not config.get('spatial_pass',False):
