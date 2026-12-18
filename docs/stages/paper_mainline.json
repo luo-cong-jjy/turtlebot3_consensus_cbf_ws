@@ -545,7 +545,49 @@
     "profile": "eight_latest_full_v2_compact_2026_12_18",
     "soft_trigger": 0.06,
     "peer_support_clearance": 0.04,
-    "effect": "pending user full run",
+    "effect": "full user run completed but failed effect qualification; no controller change in review",
     "hard_constraints_unchanged": true
-  }
+  },
+  "latest_full_v2_review": {
+    "date": "2026-12-18",
+    "status": "full_180_second_v2_user_run_failed_effect_qualification",
+    "source_commit": "8846f25b3565fdd5dfa6147d2380d3631e62dfaa",
+    "user_dataset": "2026-12-18-16-53-22-628500-eight-ours-eight_latest_full_v2_compact_2026_12_18-结果",
+    "valid_complete_full_run": true,
+    "whole_run_error": {
+      "sample_mean": 0.9564748091715906,
+      "maximum": 4.656143159573438,
+      "time_weighted_mean": 0.9565310741876429,
+      "final_mean": 0.3876082722213484
+    },
+    "safety_proxy": {
+      "minimum_peer_gap": -0.008215313322624984,
+      "maximum_final_relative_error": 1.9297664135175752,
+      "minimum_external_gap": -0.09063030400017386
+    },
+    "report": "docs/八字V2完整失败复盘与下一步_2026-12-18.md",
+    "controller_changed_this_review": false,
+    "gazebo_started_by_assistant": false,
+    "validation": {
+      "unchanged_run_source_files_sha256": 359,
+      "portable_analysis_reproduction_equal": true,
+      "adopted_commands_original_model_passed": 7600,
+      "other_raw_statuses_not_certified": 1403,
+      "sent_packets_linked": 3986,
+      "sent_active_from_no_valid_spatial_reference": 1039
+    },
+    "next_priorities": [
+      "curve_compatible_reference_and_request_lifecycle",
+      "fallback_increment_intersection_coverage_after_no_usable_successor"
+    ],
+    "not_implemented_yet": [
+      "curve_motion_criterion_fix",
+      "focus_clearance_and_return_fix",
+      "qualified_request_withdrawal",
+      "minimum_necessary_recipient_support",
+      "fallback_successor_edge_coverage"
+    ],
+    "limits": "Single development full run; no physical safety certificate, new closed loop, controller change or baseline comparison."
+  },
+  "next_action": "curve-compatible valid reference/request lifecycle and original-bound fallback coverage; then same full 180s user run"
 }

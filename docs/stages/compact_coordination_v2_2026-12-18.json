@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "status": "compact_v2_soft_trigger_and_local_coordination_prepared_user_run_pending",
+  "status": "full_user_run_completed_but_effect_failed",
   "user_source_commit": "6466326",
   "user_dataset": "2026-12-18-13-26-31-324458-eight-ours-latest_full_v1-结果",
   "full_run_whole_error": {
@@ -160,5 +160,7 @@
   "evidence": "四脚本对比证据/紧凑触发与局部协同_2026-12-18",
   "document": "docs/八字全程过度避让与阈值收敛_2026-12-18.md",
   "raw_uploaded": false,
-  "counterfactual_final_evidence": "hard_consistent_final/analysis.json"
+  "counterfactual_final_evidence": "hard_consistent_final/analysis.json",
+  "preparation_status": "compact_v2_soft_trigger_and_local_coordination_prepared_user_run_pending",
+  "v2_user_run_review": "docs/stages/eight_v2_full_review_2026-12-18.json"
 }
