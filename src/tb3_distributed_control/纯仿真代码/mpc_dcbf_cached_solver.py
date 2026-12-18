@@ -347,6 +347,11 @@ def backup_control_choices(guess, previous, bounds, config, include_boundaries=N
     if not np.isfinite([lower,upper]).all() or np.any(lower>upper):return choices
     v_nodes=np.unique(np.clip(v_axis,lower[0],upper[0]))
     w_nodes=np.unique(np.clip(w_axis,lower[1],upper[1]))
+    if config.get('successor_backup_guard',False):
+        # A successor can occupy a narrow portion of an otherwise feasible
+        # first-step edge. Refine only this opt-in, last-resort search.
+        v_nodes=np.unique(np.r_[v_nodes,np.linspace(lower[0],upper[0],101)])
+        w_nodes=np.unique(np.r_[w_nodes,np.linspace(lower[1],upper[1],101)])
     edges=np.vstack((np.column_stack((np.full(len(w_nodes),lower[0]),w_nodes)),
                      np.column_stack((np.full(len(w_nodes),upper[0]),w_nodes)),
                      np.column_stack((v_nodes,np.full(len(v_nodes),lower[1]))),
@@ -1219,7 +1224,10 @@ def warm_spatial_rollouts(config):
         _spatial_rollout_function(count,steps,config['dt'])
         if config.get('curved_reference',False):
             from mpc_dcbf_curve_reference import build
-            build(count,steps,config['dt'])
+            build(count,steps,config['dt'],bool(config.get('curved_lifecycle',False)))
+    if config.get('curved_lifecycle',False):
+        from mpc_dcbf_curve_reference import build
+        for count in (4,5):build(count,steps,config['dt'],True)
     if config.get('peer_recovery_corridor',False):
         recovery_steps=max(config['horizon'],round(3./config['dt']))
         for count in (5,6):_spatial_rollout_function(count,recovery_steps,config['dt'])
@@ -1415,6 +1423,7 @@ def intent_recipient_counts(goals,obstacles,forward,normal):
 
 
 def spatial_pass_guidance(state,goals,obstacles,config,memory):
+    if config.get('curved_lifecycle',False):memory['spatial_request_valid']=False
     threshold=float(config.get('spatial_activation_threshold',-1.))
     if threshold<0:return _spatial_pass_guidance_active(state,goals,obstacles,config,memory)
     gate=spatial_activation_measurement(state,goals,obstacles,config,memory)
@@ -1531,6 +1540,8 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     continuous-motion reference, not a safety certificate. The original hard
     prefix is screened here and revalidated by the MPC/backup manager.
     """
+    lifecycle=bool(config.get('curved_lifecycle',False));force_return=False;lifecycle_detail=None
+    if lifecycle:memory['spatial_request_valid']=False
     previous_probe = memory.pop('return_admission_previous', None)
     previous_external = memory.pop('return_admission_external', None)
     n, dt = config['horizon'], config['dt']
@@ -1562,6 +1573,13 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         return abstain('no_observed_target')
     old = memory.get('spatial_selected')
     obs = next((o for o in moving if old is not None and o['name'] == old['name']), None)
+    if lifecycle and obs is not None:
+        from mpc_dcbf_curve_lifecycle import focus_transition
+        replacement,force_return,lifecycle_detail=focus_transition(old,memory['spatial_activation_gate'])
+        if replacement is not None:
+            obs=next(o for o in moving if o['name']==replacement)
+            old=None;memory.pop('spatial_selected',None)
+            memory.pop('spatial_crossing',None);memory.pop('formation_prefix_latch',None)
     if obs is None:
         old = None
         if config.get('spatial_focus_by_risk',False):
@@ -1618,7 +1636,11 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         along_support,lateral_support=projected(curve_frames[0]),projected(curve_frames[1])
     section=None
     if config.get('spatial_section_candidates',False):
-        section=ellipse_section_offsets(targets,center,a,c,s,normal if curve_frames is None else curve_frames[1])
+        if lifecycle:
+            from mpc_dcbf_curve_lifecycle import corridor_section_offsets
+            section=corridor_section_offsets(targets,center,a,c,s,normal if curve_frames is None else curve_frames[1],
+                float((state[:2]-goals[0,:2])@normal))
+        else:section=ellipse_section_offsets(targets,center,a,c,s,normal if curve_frames is None else curve_frames[1])
     crossing_side = None
     if config.get('spatial_rear_preference',False):
         velocity = (center[1]-center[0])/dt
@@ -1654,6 +1676,7 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         memory['spatial_return_departure']=dict(name=obs['name'],count=min(departure_count,3))
         return_gate.update(eligible=bool(was_returning or passed_now or departure_count>=2),
                            range_rate=rate,separating_count=min(departure_count,3))
+    if force_return:return_gate.update(eligible=True,cleared_focus=True)
     if old is not None and not old['returning'] and passed_now:
         old = dict(old, start=now, y0=y0, dy0=dy0, target=0., duration=6., returning=True)
     aligned=not predictive_return or abs(dy0)<.03
@@ -1661,7 +1684,7 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         memory.pop('spatial_selected', None)
         return abstain('returned_to_timed_path')
     descriptors = [dict(name=obs['name'], start=now, y0=y0, dy0=dy0, target=0., duration=6., returning=False, side=0)]
-    for side in (1, -1):
+    for side in (() if force_return else (1, -1)):
         for level,extra in enumerate(extra_levels):
             base=float(lateral_support.max())
             if section is not None:
@@ -1674,7 +1697,7 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
                 descriptors.append(dict(name=obs['name'], start=now, y0=y0, dy0=dy0,
                                         target=side * offset, duration=duration, returning=False, side=side))
     contracted_index = None
-    if old is not None and not old['returning']:
+    if old is not None and not old['returning'] and not force_return:
         base=float(lateral_support.max()) if section is None else section['positive' if old['side']>0 else 'negative']
         requested = old['side'] * float(base + extra_levels[0])
         if abs(requested) < abs(old['target']) - 1e-6:
@@ -1726,6 +1749,11 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     window = min(steps, max(1, round(1./dt)))
     minimum_speed = ((travelled[:, window:] - travelled[:, :-window])/(window*dt)).min(axis=1)
     valid = ((soft_h.min(axis=(0, 2)) >= .01) & (residual.min(axis=(0, 2)) >= -2e-6) & (minimum_speed >= .09))
+    motion_mask=None;motion_details=None
+    if lifecycle:
+        from mpc_dcbf_curve_lifecycle import motion_qualification
+        motion_mask,motion_details=motion_qualification(controls,targets,dt)
+        valid=((soft_h.min(axis=(0,2))>=.01)&(residual.min(axis=(0,2))>=-2e-6)&motion_mask)
     admission = None
     if probe:
         qualified = []
@@ -1784,6 +1812,9 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         # final MPC/backup validation and emergency behavior.
         valid=((residual.min(axis=(0,2))>=-2e-6) & (hard_h.min(axis=(0,2))>=-2e-6)
                & (np.mean(np.abs(controls[:,:n,0]),axis=1)>=.09))
+        if lifecycle:
+            prefix_motion,_=motion_qualification(controls[:,:n],targets[:n+1],dt)
+            valid=((residual.min(axis=(0,2))>=-2e-6)&(hard_h.min(axis=(0,2))>=-2e-6)&prefix_motion)
         # Starting a new shortcut requires the full existing soft preview too.
         # A merely valid hard prefix cannot authorize a new early return.
         if return_indices:valid[return_indices] &= full_valid[return_indices]
@@ -1792,6 +1823,10 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         if crossing_side is not None and preferred.any():valid=preferred
         elif old is not None and (valid & same_side).any():valid &= same_side
         prefix_scope=bool(valid.any())
+    if force_return:
+        # A cleared encounter cannot authorize another outward hold. Return
+        # candidates still require the original external tail and hard model.
+        valid &= returning & full_valid
     formation_prefix=None
     if config.get('formation_prefix_side',False):
         recipients,sources=intent_recipient_counts(goals,obstacles,forward,normal)
@@ -1819,6 +1854,30 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
             full_soft_candidates=int(full_valid.sum()),hard_steps=n,soft_seconds=steps*dt)
     if not valid.any():
         memory['spatial_summary'] = dict(mode='no_valid_spatial_reference', candidates=count)
+        if lifecycle:
+            # A request may seek peer space BEFORE it becomes executable.
+            # Require a fresh kinematic/external-safe candidate, rather than
+            # either rebroadcasting an invalid old curve or waiting for peers
+            # to move before any request is allowed (a circular dependency).
+            external=np.array([not o.get('peer',False) for o in obstacles])
+            request_valid=((soft_h.min(axis=(0,2))>=.01)
+                &(residual[external].min(axis=(0,2))>=-2e-6)
+                &(hard_h[external].min(axis=(0,2))>=-2e-6)&motion_mask&~returning
+                &np.array([d['side']!=0 for d in descriptors]))
+            if force_return:request_valid[:]=False
+            if request_valid.any():
+                score=np.mean(np.sum((states[:,:,:2]-targets[None])**2,axis=2),axis=1)
+                requested=int(np.argmin(np.where(request_valid,score,np.inf)))
+                memory['spatial_selected']=dict(descriptors[requested]);memory['spatial_request_valid']=True
+                memory['spatial_summary'].update(mode='request_peer_space',obstacle=obs['name'],
+                    side=descriptors[requested]['side'],target_offset=descriptors[requested]['target'],
+                    request_qualification=dict(valid=True,scope='kinematic_and_external_safe_only',
+                        peer_blocked=True,execution_promise=False))
+            else:
+                memory.pop('spatial_selected',None);memory['spatial_activation_active']=False
+                memory['spatial_summary']['request_qualification']=dict(valid=False,withdrawn=True,
+                    reason='no_current_external_safe_moving_candidate')
+            memory['spatial_summary'].update(lifecycle=lifecycle_detail,motion_qualification=motion_details)
         if handoff is not None:memory['spatial_summary']['focus_handoff']=handoff
         if admission is not None:memory['spatial_summary']['return_admission'] = admission
         return _legacy_continuous_guidance(state, goals, obstacles, config, memory)
@@ -1848,6 +1907,7 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
             selected_prefix_min_h=float(hard_h[:,chosen].min()),
             selected_prefix_min_residual=float(residual[:,chosen].min()))
     memory['spatial_selected'] = dict(selected)
+    if lifecycle:memory['spatial_request_valid']=True
     memory['guide_index'] = next(i for i, o in enumerate(obstacles) if o['name'] == obs['name'])
     prefix = controls[chosen, :n]; predicted = states[chosen, :n+1]
     vectors = prefix[:, :1]*np.column_stack((np.cos(predicted[1:, 2]), np.sin(predicted[1:, 2])))
@@ -1879,6 +1939,9 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     if formation_prefix is not None:
         memory['spatial_summary']['formation_prefix_side']=formation_prefix
         if not full_valid[chosen]:memory['spatial_summary']['preview_scope']='original_hard_prefix_only'
+    if lifecycle:
+        memory['spatial_summary'].update(lifecycle=lifecycle_detail,motion_qualification=motion_details,
+            request_qualification=dict(valid=True,scope='original_all_obstacle_hard_prefix',execution_promise=False))
     return vectors, 1., predicted[1:, 2].copy()
 
 
@@ -2193,7 +2256,8 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
         dy-=float(feed@normal)+curve_frames[2][0]*float((state[:2]-goals[0,:2])@forward)
     selected=memory.get('spatial_selected');phase=0
     start=now;duration=3.;y0=rate=target=0.
-    if selected is not None and memory.get('spatial_activation_active',False):
+    request_valid=(not config.get('curved_lifecycle',False) or memory.get('spatial_request_valid',False))
+    if selected is not None and memory.get('spatial_activation_active',False) and request_valid:
         phase=2 if selected['returning'] else 1
         start=now-(memory.get('spatial_time',0.)-selected['start'])
         duration=selected['duration'];y0=selected['y0'];rate=selected['dy0'];target=selected['target']
@@ -2259,6 +2323,10 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
         memory['intent_was_active']=False;memory.pop('intent_release',None)
         if config.get('intent_cohort_return',False):memory.pop('intent_cohort_curve',None)
         return base
+    if config.get('curved_lifecycle',False) and not requests:
+        # Withdrawn demands must not leave an unexecuted cohort hold as the
+        # starting point of a new return; release above starts at actual pose.
+        memory.pop('intent_cohort_curve',None)
     _check_preview_budget(config)
     if config.get('intent_cohort_return',False):
         coordinated=cohort_return_reference(state,goals,previous,compatible if requests else [],clock,config,memory,summary)
@@ -2318,13 +2386,18 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
     checker=CachedMPCProblem.__new__(CachedMPCProblem);checker.config=config;checker.dt=dt;checker.constraint_mode='dcbf'
     valid=checker.validate(candidate,state,obstacles,bounds,previous)
     mean_speed=float(np.abs(controls[:,0]).mean())
+    motion_ok=mean_speed>=.09
+    if config.get('curved_lifecycle',False):
+        from mpc_dcbf_curve_lifecycle import motion_qualification
+        qualified,details=motion_qualification(controls,goals,dt)
+        motion_ok=bool(qualified[0]);summary['motion_qualification']=details
     summary.update(candidate_valid=bool(valid),mean_reference_speed=mean_speed,reverse_chart=reverse,
         requested_displacement=desired.tolist(),requested_rate=derivative.tolist(),
         reference_controls=controls.tolist(),reference_states=states.tolist())
     if current_direction:
         summary.update(direction_first_reverse=first_reverse,direction_terminal_reverse=reverse,
                        direction_hint_updated=False)
-    if not valid or mean_speed<.09:
+    if not valid or not motion_ok:
         summary['mode']='rejected_hard_prefix' if not valid else 'rejected_low_motion';return base
     if current_direction:
         memory['intent_reverse']=first_reverse
@@ -2872,6 +2945,9 @@ class MPCSolverManager:
                 or config.get('current_worker_projection',False)):
             raise ValueError('Formation prefix side requires intent support, two-sided policy and disabled old repairs')
         activation=float(config.get('spatial_activation_threshold',-1.))
+        if config.get('curved_lifecycle',False) and not all(config.get(k,False) for k in
+                ('curved_reference','spatial_pass','spatial_focus_by_risk','spatial_predictive_return')):
+            raise ValueError('Curve lifecycle requires curved risk-consistent predictive spatial references')
         if config.get('spatial_activation_metric','cbf_h') not in ('cbf_h','euclidean'):
             raise ValueError('Unknown soft activation metric')
         if config.get('intent_distance_gate',False):
@@ -2929,6 +3005,8 @@ class MPCSolverManager:
         memory=self.foreground_intent_memory.setdefault(label,{})
         memory.update(progress_previous=np.asarray(previous).copy(),progress_bounds=list(bounds),
             intent_sequence=token,spatial_time=now,spatial_activation_active=packet[6]!=0)
+        if self.config.get('curved_lifecycle',False):
+            memory['spatial_request_valid']=bool(message.get('record',{}).get('spatial_pass',{}).get('request_qualification',{}).get('valid'))
         if packet[6]:
             memory['spatial_selected']=dict(returning=packet[6]==2,start=packet[7],duration=packet[8],
                 y0=packet[9],dy0=packet[10],target=packet[11])
@@ -3070,15 +3148,13 @@ class MPCSolverManager:
         if candidate is None:raise RuntimeError('Local foreground: no currently validated command')
         return candidate
 
-    def _screen_backup(self,problem,state,goals,obstacles,bounds,previous,plan,guess,guidance,deadline):
+    def _screen_backup(self,problem,state,goals,obstacles,bounds,previous,plan,guess,guidance,deadline,
+                       _include_edges=False):
         """Prepare a checked FIRST command; repetition is not a full-window claim."""
         cfg=self.config;n=cfg['horizon'];dt=cfg['dt']
-        choices=backup_control_choices(guess[0],previous,bounds,cfg,include_boundaries=False)
+        choices=backup_control_choices(guess[0],previous,bounds,cfg,include_boundaries=_include_edges)
         if time.perf_counter()>=deadline:return None,0,0
         valid,positions,angles=first_step_mask(state,choices,obstacles,bounds,previous,cfg)
-        if cfg.get('backup_increment_boundaries',False) and not valid.any() and time.perf_counter()<deadline:
-            choices=backup_control_choices(guess[0],previous,bounds,cfg)
-            valid,positions,angles=first_step_mask(state,choices,obstacles,bounds,previous,cfg)
         errors_xy=positions-goals[1,:2]
         heading=(angles-goals[1,2]+np.pi)%(2*np.pi)-np.pi
         velocities=choices[:,0,None]*np.column_stack((np.cos(angles),np.sin(angles)))
@@ -3100,6 +3176,13 @@ class MPCSolverManager:
                 status='validated_one_step',seed='prepared_control',converged=False,
                 validated_steps=1,min_slack=short['min_slack'],min_h=short['min_h'],
                 **({'successor_witness':short['successor_witness']} if 'successor_witness' in short else {})),len(choices),int(valid.sum())
+        if (not _include_edges and cfg.get('backup_increment_boundaries',False)
+                and time.perf_counter()<deadline):
+            # A nonempty first-step mask can still yield NO usable command
+            # after successor validation. Cover the actual increment-box
+            # edges then as well; never relax validation or the deadline.
+            return self._screen_backup(problem,state,goals,obstacles,bounds,previous,
+                plan,guess,guidance,deadline,_include_edges=True)
         if cfg.get('infeasible_escape',False) and not valid.any() and obstacles and time.perf_counter()<deadline:
             # This is explicitly NOT a feasible DCBF solution. Keep input bounds,
             # protect currently safe barriers that zero can keep safe, and require an

@@ -31,8 +31,8 @@ def geometry(targets,dt):
     return f,n,rate
 
 
-def build(count,steps,dt):
-    key=(count,steps,float(dt))
+def build(count,steps,dt,signed=False):
+    key=(count,steps,float(dt))+((True,) if signed else ())
     if key in CACHE:return CACHE[key]
     initial=ca.MX.sym('initial',3);previous=ca.MX.sym('previous',2)
     targets=ca.MX.sym('targets',steps+1,2);center=ca.MX.sym('center',steps+1,2)
@@ -47,6 +47,7 @@ def build(count,steps,dt):
         return begin+ca.times(end-begin,10*q**3-15*q**4+6*q**5)+ca.times(duration*rate,q-6*q**3+8*q**4-3*q**5)
     p=ca.repmat(initial.T,count,1);last=ca.repmat(previous.T,count,1)
     captured=ca.MX.zeros(count,1);return_at=ca.MX.zeros(count,1);xs=[p];us=[]
+    reverse=ca.repmat(previous[0]<-1e-6,count,1)
     for j in range(steps):
         f=forward[j,:];n=normal[j,:];nn=normal[j+1,:]
         passed=ca.mtimes(p[:,:2]-ca.repmat(center[j,:],count,1),f.T)>support[j]+.12
@@ -59,25 +60,33 @@ def build(count,steps,dt):
         following=ca.repmat(targets[j+1,:],count,1)+ca.mtimes(yn,nn)
         error=following-p[:,:2]
         velocity=(following-current)/dt+ca.mtimes(.6*ca.mtimes(error,f.T),f)+ca.mtimes(1.2*ca.mtimes(error,n.T),n)
-        angle=ca.atan2(velocity[:,1],velocity[:,0]);heading_error=ca.atan2(ca.sin(angle-p[:,2]),ca.cos(angle-p[:,2]))
-        vmax=ca.fmin(.22,upper);v=ca.times(ca.fmin(vmax,ca.sqrt(ca.sum2(velocity**2))),ca.fmax(ca.cos(heading_error),0.))
+        angle=ca.atan2(velocity[:,1],velocity[:,0])
+        if signed:
+            facing=ca.cos(angle-p[:,2])
+            reverse=ca.logic_and(lower<0,ca.logic_or(facing<-.25,ca.logic_and(reverse,facing<.25)))
+            angle=angle-ca.if_else(reverse,np.pi,0.)
+        heading_error=ca.atan2(ca.sin(angle-p[:,2]),ca.cos(angle-p[:,2]))
+        vmax=ca.fmin(.22,ca.if_else(reverse,-lower,upper)) if signed else ca.fmin(.22,upper)
+        v=ca.times(ca.fmin(vmax,ca.sqrt(ca.sum2(velocity**2))),ca.fmax(ca.cos(heading_error),0.))
+        if signed:v=ca.times(ca.if_else(reverse,-1.,1.),v)
         w=clip(turn[j]+3.*heading_error,-ca.fmin(.9,omega),ca.fmin(.9,omega))
         raw=last+dt/(.2+dt)*(ca.horzcat(v,w)-last)
-        u=ca.horzcat(clip(raw[:,0],ca.fmax(0.,lower),vmax),clip(raw[:,1],-omega,omega))
+        u=ca.horzcat(clip(raw[:,0],lower if signed else ca.fmax(0.,lower),upper if signed else vmax),clip(raw[:,1],-omega,omega))
         bounded=ca.horzcat(clip(u[:,0],last[:,0]-dv,last[:,0]+dv),clip(u[:,1],last[:,1]-dw,last[:,1]+dw))
         u=ca.if_else(enabled>.5,bounded,u);heading=p[:,2]+dt*u[:,1]
         point=p[:,:2]+dt*ca.times(ca.repmat(u[:,0],1,2),ca.horzcat(ca.cos(heading),ca.sin(heading)))
         p=ca.horzcat(point,heading);last=u;xs.append(p);us.append(u)
-    function=ca.Function('curved_reference_%d_%d'%(count,steps),[initial,previous,targets,center,support,forward,normal,turn,descriptors,limits],[ca.horzcat(*xs),ca.horzcat(*us)])
+    function=ca.Function('curved_reference_%d_%d%s'%(count,steps,'_signed' if signed else ''),[initial,previous,targets,center,support,forward,normal,turn,descriptors,limits],[ca.horzcat(*xs),ca.horzcat(*us)])
     CACHE[key]=function;return function
 
 
 def evaluate(state,previous,targets,center,support,now,start,duration,y0,dy0,target,returning,bounds,config,steps):
-    key=(len(start),steps,float(config['dt']))
+    signed=bool(config.get('curved_lifecycle',False))
+    key=(len(start),steps,float(config['dt']))+((True,) if signed else ())
     if config.get('_preview_deadline') is not None and key not in CACHE:
         from mpc_dcbf_cached_solver import PreviewBudgetExceeded
         raise PreviewBudgetExceeded('Curved reference graph not warmed')
-    function=build(*key);f,n,rate=geometry(targets,config['dt'])
+    function=build(len(start),steps,float(config['dt']),signed);f,n,rate=geometry(targets,config['dt'])
     descriptors=np.column_stack((start,duration,y0,dy0,target,returning))
     limits=[*bounds,config['omega_max'],float(config['delta_limit']),config['delta_v'],config['delta_w'],0.,now]
     xs,us=function(state,previous,targets,center,support,f,n,rate,descriptors,limits)

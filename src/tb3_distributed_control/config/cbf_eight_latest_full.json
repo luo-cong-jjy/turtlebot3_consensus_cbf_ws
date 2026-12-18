@@ -1,5 +1,5 @@
 {
-  "id": "eight_latest_full_v2_compact_2026_12_18",
+  "id": "eight_latest_full_v3_curve_lifecycle_2026_12_18",
   "duration": 180.0,
   "seed": 733,
   "method": "ours",
@@ -100,7 +100,9 @@
     "/cbf/mpc/intent_distance_gate": true,
     "/cbf/mpc/intent_support_clearance": 0.04,
     "/cbf/mpc/intent_support_release_hysteresis": 0.03,
-    "/cbf/mpc/intent_support_preview_seconds": 2.0
+    "/cbf/mpc/intent_support_preview_seconds": 2.0,
+    "/cbf/mpc/curved_lifecycle": true,
+    "/cbf/mpc/backup_increment_boundaries": true
   },
   "fixed_source_sha256": {
     "worlds/consensus_obstacle_1.world": "497c1b952dbb23bcad4e5210d8a520f883f132c8f05f3ce3cb193a7a8af8409a",
@@ -157,6 +159,6 @@
       "end": 180.0
     }
   ],
-  "qualification": "Compact soft-trigger and support candidate; original hard geometry/constraints unchanged; full user-run effect pending.",
+  "qualification": "Curve reference lifecycle and increment-edge backup candidate; original safety/input/scene unchanged; complete user-run validation pending.",
   "world_relativepath": "worlds/consensus_obstacle_1.world"
 }

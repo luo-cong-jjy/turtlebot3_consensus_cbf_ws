@@ -589,5 +589,49 @@
     ],
     "limits": "Single development full run; no physical safety certificate, new closed loop, controller change or baseline comparison."
   },
-  "next_action": "curve-compatible valid reference/request lifecycle and original-bound fallback coverage; then same full 180s user run"
+  "next_action": "User runs run_eight_latest_full.sh on same full 180s eight scene",
+  "current_full_v3_candidate": {
+    "date": "2026-12-18",
+    "status": "v3_offline_checks_passed_full_user_gazebo_pending",
+    "parent": "5bd7b818c2711d8efe3035024c5273161374b978",
+    "branch": "research/eight-curve-lifecycle-v3-2026-12-18",
+    "profile": "eight_latest_full_v3_curve_lifecycle_2026_12_18",
+    "report": "docs/八字V3曲线参考与请求修复_2026-12-18.md",
+    "tests": 489,
+    "unit_test_wall_seconds": 9.317,
+    "full_preflight": {
+      "passed": true,
+      "profile": "eight_latest_full_v3_curve_lifecycle_2026_12_18",
+      "differences": {},
+      "scope": "Fixed task/feature preflight only; not closed-loop qualification",
+      "manager_constructed": true,
+      "curved_lifecycle": true,
+      "backup_increment_boundaries": true,
+      "original_hard_class_and_functions_ast_unchanged": true,
+      "gazebo_started": false
+    },
+    "frozen_input_reference_replay": {
+      "inputs": 8816,
+      "active_requests": 2036,
+      "qualified_active_requests": 2036,
+      "request_only_peer_blocked": 40,
+      "original_hard_validated_prefixes": 4175,
+      "old_invalid_active_now_withdrawn": 1913,
+      "outward_clear_two_second_focus": 0,
+      "outward_clear_large_target": 0
+    },
+    "first_fault_original_grid_adoptable": false,
+    "first_fault_new_edge_adoptable": true,
+    "input_source": "8846f25b3565fdd5dfa6147d2380d3631e62dfaa",
+    "original_scene_and_hard_model_preserved": true,
+    "gazebo_started_by_assistant": false,
+    "new_closed_loop_result": null,
+    "next_action": "User runs run_eight_latest_full.sh on same full 180s eight scene",
+    "not_implemented": [
+      "minimum_necessary_recipient_displacement",
+      "perception_outlier_root_cause_fix",
+      "recursive_feasibility_guarantee"
+    ],
+    "limits": "All recorded ego states, incoming peer requests and obstacle forecasts are unchanged. Local reference memory advances through these frozen inputs; peers do not react to the counterfactual. No new NLP, Gazebo run, physical safety or closed-loop improvement claim. Timings exclude graph warm-up and use no online preview deadline; first-fault fallback uses 1s diagnostic budget."
+  }
 }

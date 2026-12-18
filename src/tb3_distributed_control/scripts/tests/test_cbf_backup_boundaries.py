@@ -30,6 +30,34 @@ def fixture(enabled=True):
 
 
 class BackupBoundaryTests(unittest.TestCase):
+    def test_successor_guard_covers_a_narrow_usable_part_of_an_increment_edge(self):
+        cfg,state,previous,bounds,_,goals,guess,plan,problem=fixture()
+        cfg['successor_backup_guard']=True;previous=np.array([-.0275,1.5975])
+        guess=np.tile(previous,(3,1));original_validate=problem.validate
+        def narrow_successor(candidate,*args,**kwargs):
+            v,w=candidate['controls'][0]
+            return .008<v<.009 and abs(w-2.0975)<1e-12 and original_validate(candidate,*args,**kwargs)
+        problem.validate=Mock(side_effect=narrow_successor)
+        result,checked,_=MPCSolverManager(cfg)._screen_backup(problem,state,goals,[],bounds,
+            previous,plan,guess,(np.zeros((3,2)),0.),time.perf_counter()+1.)
+        self.assertIsNotNone(result);self.assertGreater(checked,1092)
+        self.assertGreater(result['controls'][0,0],.008);self.assertLess(result['controls'][0,0],.009)
+
+    def test_edges_are_tried_when_old_first_steps_have_no_usable_successor(self):
+        cfg,state,previous,bounds,_,goals,guess,plan,problem=fixture()
+        # Isolate final adoption (e.g. successor rejection): first-step masks
+        # are nonempty, but only the actual increment boundary is adoptable.
+        original_validate=problem.validate
+        target=previous[0]-cfg['delta_v']
+        def final_veto(candidate,*args,**kwargs):
+            return (abs(candidate['controls'][0,0]-target)<1e-12
+                and original_validate(candidate,*args,**kwargs))
+        problem.validate=Mock(side_effect=final_veto)
+        result,checked,_=MPCSolverManager(cfg)._screen_backup(problem,state,goals,[],bounds,
+            previous,plan,guess,(np.zeros((3,2)),0.),time.perf_counter()+1.)
+        self.assertIsNotNone(result);self.assertGreater(checked,1092)
+        self.assertAlmostEqual(result['controls'][0,0],target)
+
     def test_disabled_set_is_exactly_original_grid_in_original_order(self):
         cfg=default_config();previous=np.array([.2,.3]);guess=np.array([.1,.2])
         v,w=np.meshgrid(np.linspace(-.22,.22,33),np.linspace(-cfg['omega_max'],cfg['omega_max'],33))

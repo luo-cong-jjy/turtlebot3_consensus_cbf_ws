@@ -953,6 +953,8 @@
   <param name="/cbf/mpc/intent_support_preview_seconds" value="2.0" type="double"/>
   <param name="/cbf/mpc/spatial_reference_startup_guard" value="true" type="bool"/>
   <param name="/cbf/mpc/curved_reference" value="true" type="bool"/>
+  <param name="/cbf/mpc/curved_lifecycle" value="true" type="bool"/>
+  <param name="/cbf/mpc/backup_increment_boundaries" value="true" type="bool"/>
   <param name="/cbf/observer_eta" value=".6" type="double"/>
   <param name="/cbf/mpc/local_worker" value="true" type="bool"/>
   <param name="/cbf/mpc/worker_delay_compensation" value="true" type="bool"/>
