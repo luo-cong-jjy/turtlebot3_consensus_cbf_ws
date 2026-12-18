@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-18",
+  "status": "v3_full_run_failed_teacher_same_dynamic_scene_entry_prepared",
+  "v3_run": "2026-12-18-19-20-58-368913-eight-ours-eight_latest_full_v3_curve_lifecycle_2026_12_18-结果",
+  "v3_source_commit": "657b69615ab9f4a3d60711f3736d8d3a7f5539da",
+  "whole_run_error": {
+    "sample_mean": 0.550839002229138,
+    "maximum": 4.3212351705162595,
+    "time_weighted_mean": 0.5508196331540762,
+    "final_mean": 0.02383375542158514
+  },
+  "safety_proxy": {
+    "minimum_peer_gap": -0.008077928439917004,
+    "maximum_final_relative_error": 0.06834529865251003,
+    "minimum_external_gap": -0.04631720505549339
+  },
+  "failed_stop_cycles": 906,
+  "adopted_original_first_steps_checked": 8097,
+  "actual_active_sent_from_invalid_reference": 0,
+  "first_fault_no_delta_finite_witnesses": {
+    "0": {
+      "time": 80.602,
+      "witnesses": 10201
+    },
+    "1": {
+      "time": 25.157000000000004,
+      "witnesses": 88
+    },
+    "2": {
+      "time": 84.89999999999999,
+      "witnesses": 677
+    },
+    "3": {
+      "time": 106.154,
+      "witnesses": 54
+    },
+    "4": {
+      "time": 6.328000000000001,
+      "witnesses": 3536
+    }
+  },
+  "teacher_source_tag": "teacher/static-2026-10-20-r04",
+  "teacher_original_commit": "fda200d13f91bdb345a95d5e759b339c3206e66f",
+  "teacher_source_archive_matches": true,
+  "teacher_math_effective_config_matches_original": true,
+  "teacher_entry": "scripts/run_eight_teacher_static.sh",
+  "teacher_external_motion_prediction": false,
+  "teacher_default_accumulation": true,
+  "per_scan_explicit_override": "--teacher-no-static-accumulation",
+  "tests": 495,
+  "unit_wall_seconds": 9.496,
+  "preflight": {
+    "original": {
+      "passed": true,
+      "differences": {},
+      "source_tag": "teacher/static-2026-10-20-r04",
+      "static_accumulation": true,
+      "scope": "Historical source and same-task preflight only; not a Gazebo run"
+    },
+    "per_scan": {
+      "passed": true,
+      "differences": {},
+      "source_tag": "teacher/static-2026-10-20-r04",
+      "static_accumulation": false,
+      "scope": "Historical source and same-task preflight only; not a Gazebo run"
+    },
+    "mismatched_delta_and_accumulation_rejected": true,
+    "V3_controller_solver_task_files_unchanged": [
+      "scripts/tb3_controller_node_cbf.py",
+      "scripts/cbf_mpc_core.py",
+      "scripts/leader_node.py",
+      "纯仿真代码/mpc_dcbf_cached_solver.py",
+      "纯仿真代码/mpc_dcbf_curve_reference.py",
+      "纯仿真代码/mpc_dcbf_curve_lifecycle.py",
+      "config/cbf_eight_scene_v2.json",
+      "config/cbf_eight_latest_full.json",
+      "worlds/consensus_obstacle_1.world",
+      "launch/eight_dynamic_development.launch"
+    ],
+    "snapshot_contains_all_frozen_teacher_sources_and_rviz": true,
+    "gazebo_started_by_assistant": false
+  },
+  "gazebo_started_by_assistant": false,
+  "new_teacher_result": null,
+  "report": "docs/V3完整结果与老师静态版同场景对比_2026-12-18.md",
+  "limits": "Historical complete-pipeline comparison; not a single-predictor ablation. Teacher scene/startup/recording adapted, original four algorithm source files unchanged. Sampled proxies are not contact certificates."
+}

@@ -51,7 +51,7 @@ def summarize(out,truth,epoch,commands,histories,duration,complete,failure,graph
         for j in range(i+1,5):
             delta=positions[i]-positions[j];gap=np.linalg.norm(delta,axis=1)-.26
             pair.append(dict(robots=[i,j],minimum_proxy_gap=float(gap.min()),final_relative_error=float(np.linalg.norm(delta[-1]-(offsets[i]-offsets[j])))))
-    report.update(metrics_available=True,time_range=[float(t[0]),float(t[-1])],robots=all_metrics,peer_pairs=pair,minimum_peer_proxy_gap=min(r['minimum_proxy_gap'] for r in pair),maximum_final_relative_error=max(r['final_relative_error'] for r in pair),limits='Finite sampled circular proxy gaps, not physical safety. Original baseline radius parameter is matched to R0.4 via wrapper; algorithms/perception differ. No formal ranking.')
+    report.update(metrics_available=True,time_range=[float(t[0]),float(t[-1])],robots=all_metrics,peer_pairs=pair,minimum_peer_proxy_gap=min(r['minimum_proxy_gap'] for r in pair),maximum_final_relative_error=max(r['final_relative_error'] for r in pair),limits='Finite sampled circular proxy gaps, not physical safety. Common world targets and R0.4 task; controller identity and adaptations are recorded separately. Algorithms/perception differ. No formal ranking.')
     (out/'evaluation.json').write_text(json.dumps(report,indent=2,allow_nan=False))
     np.savez_compressed(out/'comparison_arrays.npz',time=t,positions=positions,targets=targets,error=error)
 
@@ -62,7 +62,8 @@ def main():
     from cbf_eight_capture import (LiveJournal,StopRequest,atomic_json,plot_capture,
         finalize_capture,source_archive,experiment_launch_command)
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--method',choices=['ours','baseline'],required=True)
+    p.add_argument('--method',choices=['ours','baseline','teacher_static'],required=True)
+    p.add_argument('--teacher-no-static-accumulation',action='store_true',help='Teacher core only: explicit per-scan variant, not its original accumulated map')
     p.add_argument('--duration',type=float,default=180.)
     p.add_argument('--seed',type=int,default=733)
     p.add_argument('--output',type=Path,help='New directory; default is a unique data_collect directory')
@@ -75,6 +76,7 @@ def main():
     p.add_argument('--successor-backup-guard',action='store_true',help='Existing extra-step backup check for ours')
     p.add_argument('--full-standard',action='store_true',help='Fixed complete 180s latest eight run; verifies full features and task parameters')
     a=p.parse_args()
+    if a.teacher_no_static_accumulation and a.method!='teacher_static':p.error('Teacher per-scan override requires --method teacher_static')
     if a.static_tracking_diagnostic and a.method!='ours':p.error('Static diagnostic is an internal ours branch')
     if a.successor_backup_guard and a.method!='ours':p.error('--successor-backup-guard requires --method ours')
     full_rule=None
@@ -85,6 +87,7 @@ def main():
     if not all(np.isfinite(v) and v>0 for v in (a.duration,a.wall_timeout,a.export_timeout)):
         p.error('Durations and timeouts must be finite and positive')
     mode='static_diagnostic' if a.static_tracking_diagnostic else 'full'
+    if a.method=='teacher_static':mode='teacher_static_per_scan' if a.teacher_no_static_accumulation else 'teacher_static_accumulated'
     if a.successor_backup_guard:mode+='_successor'
     if a.full_standard:mode=full_rule['id']
     stamp=datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d-%H-%M-%S-%f')
@@ -111,12 +114,16 @@ def main():
         env.update(ROS_MASTER_URI='http://127.0.0.1:'+str(port),GAZEBO_MASTER_URI='http://127.0.0.1:'+str(free_port()),ROS_IP='127.0.0.1',ROS_HOME=str(out/'ros'),ROS_LOG_DIR=str(out/'roslog'),OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MPLBACKEND='Agg',TURTLEBOT3_MODEL='burger',GAZEBO_MODEL_DATABASE_URI='')
         os.environ.pop('ROS_HOSTNAME',None);os.environ.pop('ROS_NAMESPACE',None);os.environ.update(env)
         manifest=source_archive(P,out)
-        launch_command=experiment_launch_command(P,a.method,a.duration,out,a.seed,a.gui,a.rviz,a.static_tracking_diagnostic,a.successor_backup_guard)
-        identity=dict(controller='scripts/tb3_controller_node.py' if a.method=='baseline' else 'scripts/tb3_controller_node_cbf.py',
-            baseline_role='original_retained_published_method_ros_baseline',
-            baseline_adapter_changes=['R=0.4 via existing bb parameter','startup readiness barrier','original __main__ log-variable binding'],
-            baseline_is_oct20_integrated_cbf=False)
-        identity['controller_sha256']=manifest[identity['controller']]
+        launch_command=experiment_launch_command(P,a.method,a.duration,out,a.seed,a.gui,a.rviz,a.static_tracking_diagnostic,a.successor_backup_guard,a.teacher_no_static_accumulation)
+        if a.method=='teacher_static':
+            from cbf_teacher_static_snapshot import identity as teacher_identity
+            identity=teacher_identity(P,a.teacher_no_static_accumulation)
+        else:
+            identity=dict(controller='scripts/tb3_controller_node.py' if a.method=='baseline' else 'scripts/tb3_controller_node_cbf.py',
+                baseline_role='original_retained_published_method_ros_baseline',
+                baseline_adapter_changes=['R=0.4 via existing bb parameter','startup readiness barrier','original __main__ log-variable binding'],
+                baseline_is_oct20_integrated_cbf=False)
+            identity['controller_sha256']=manifest[identity['controller']]
         atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,successor_backup_guard=a.successor_backup_guard,full_standard=a.full_standard,full_standard_profile=full_rule['id'] if full_rule else None,full_standard_rule=full_rule,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_snapshot='source_snapshot.tar',launch_command=launch_command,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=make_case('eight'),scope=__doc__))
         print('控制源码:',identity['controller'],'SHA-256:',identity['controller_sha256'],flush=True)
         if request.event.is_set():raise InterruptedError('Stop requested before startup')
@@ -126,6 +133,15 @@ def main():
                 stdout=preflight,stderr=subprocess.STDOUT,timeout=30)
         if request.event.is_set():raise InterruptedError('Stop requested during launch preflight')
         if check.returncode!=0:raise RuntimeError('Launch preflight failed; see launch_preflight.log')
+        if a.method=='teacher_static':
+            import yaml
+            from cbf_teacher_static_snapshot import verify_parameters as verify_teacher_parameters
+            with (out/'teacher_protocol_params.yaml').open('w') as f,(out/'teacher_protocol_preflight.log').open('w') as err:
+                checked=subprocess.run([launch_command[0],'--dump-params']+launch_command[1:],cwd=REPO,env=env,stdout=f,stderr=err,timeout=30)
+            if checked.returncode!=0:raise RuntimeError('Teacher protocol parameter parsing failed')
+            verification=verify_teacher_parameters(yaml.safe_load((out/'teacher_protocol_params.yaml').read_text()),P,a.teacher_no_static_accumulation,a.duration)
+            atomic_json(out/'teacher_protocol_verification.json',verification)
+            if not verification['passed']:raise RuntimeError('Teacher protocol mismatch: '+str(verification['differences']))
         if a.full_standard:
             import yaml
             from cbf_eight_full_run import verify_parameters
@@ -187,7 +203,7 @@ def main():
         subscribers=[rospy.Subscriber('/leader/history',LeaderHistoryData,leader,queue_size=100),rospy.Subscriber('/gazebo/model_states',ModelStates,models,queue_size=1),rospy.Subscriber('/system/shutdown',Bool,lambda m:finished.append(True) if m.data else None)]
         for i in range(5):
             subscribers.append(rospy.Subscriber('/tb3_'+str(i)+'/cmd_vel',Twist,command,callback_args=i,queue_size=100))
-            if a.method=='baseline':subscribers.append(rospy.Subscriber('/tb3_'+str(i)+'/history',RobotHistoryData,history,queue_size=100))
+            if a.method in ('baseline','teacher_static'):subscribers.append(rospy.Subscriber('/tb3_'+str(i)+'/history',RobotHistoryData,history,queue_size=100))
         process=launch(launch_command,'launch')
         last=0.
         while time.monotonic()-begin<a.wall_timeout:
@@ -210,8 +226,8 @@ def main():
                 normal_complete=bool(epochs and truth and truth[-1]['ros_time']-epochs[0]>=a.duration-.5)
                 cutoff=a.duration if normal_complete else max(0.,rospy.get_time()-epochs[0]) if epochs else 0.
                 exit_reason='normal_completion' if normal_complete else 'external_early_shutdown'
-                if normal_complete and a.method=='baseline' and not all(len(histories[i])>=a.duration*2 for i in range(5)):
-                    raise RuntimeError('Baseline timer/history incomplete')
+                if normal_complete and a.method in ('baseline','teacher_static') and not all(len(histories[i])>=a.duration*2 for i in range(5)):
+                    raise RuntimeError('Historical controller timer/history incomplete')
                 break
             time.sleep(.1)
         else:raise TimeoutError('Development run wall timeout')
@@ -228,7 +244,7 @@ def main():
         if shutdown_pub is not None:
             try:
                 shutdown_pub.publish(True)
-                if a.method=='ours':
+                if a.method in ('ours','teacher_static'):
                     end=time.monotonic()+a.export_timeout
                     while not (out/'RESULTS_SAVED').exists() and time.monotonic()<end:
                         if not any(c.poll() is None for c in children[1:]):break

@@ -1,0 +1,5 @@
+# 老师静态版本的冻结依赖
+
+这里的四份Python文件内容与teacher/static-2026-10-20-r04一致，并已与独立10月20日执行源码归档逐项SHA核对。仅使用唯一文件名保存，避免ROS资源重名；不修改算法字节。
+
+专用tb3_controller_teacher_static.py通过cbf_teacher_static_snapshot.py校验并预装旧模块，防止旧控制器误导入当前优化器。不要在这里继续研究或把这些模块导入当前MPC工作进程。来源/哈希见config/cbf_teacher_static_source.json；同场景运行及适配说明见研究副本docs中的V3与老师版对比报告。

@@ -7,25 +7,28 @@ def source_archive(package,output):
     """Keep exact source bytes without exposing duplicate ROS resources."""
     package=Path(package);output=Path(output);manifest={}
     with tarfile.open(output/'source_snapshot.tar','x') as archive:
-        for folder in ('scripts','纯仿真代码','launch','config','worlds','urdf'):
+        for folder in ('scripts','纯仿真代码','launch','config','worlds','urdf','rviz'):
             for f in sorted((package/folder).rglob('*')):
-                if not f.is_file() or f.suffix not in ('.py','.sh','.launch','.json','.yaml','.world','.xacro'):continue
+                if not f.is_file() or f.suffix not in ('.py','.sh','.launch','.json','.yaml','.world','.xacro','.rviz'):continue
                 relative=f.relative_to(package);content=f.read_bytes();stat=f.stat()
                 entry=tarfile.TarInfo(str(relative));entry.size=len(content);entry.mode=stat.st_mode & 0o777;entry.mtime=int(stat.st_mtime)
                 archive.addfile(entry,io.BytesIO(content));manifest[str(relative)]=hashlib.sha256(content).hexdigest()
     return manifest
 
 
-def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False,successor_guard=False):
+def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False,successor_guard=False,teacher_per_scan=False):
+    if teacher_per_scan and method!='teacher_static':raise ValueError('Teacher per-scan override requires teacher_static')
     if successor_guard and method!='ours':
         raise ValueError('Successor guard is an ours control option, not an original-baseline change')
     entry='eight_static_tracking_diagnostic.launch' if diagnostic else 'eight_dynamic_development.launch'
+    if method=='teacher_static':entry='eight_teacher_static.launch'
     path=(Path(package)/'launch'/entry).resolve()
     if not path.is_file():raise FileNotFoundError(path)
     command=['roslaunch',str(path),'method:='+method,'total_time:='+str(duration),
         'output_dir:='+str(output),'gazebo_seed:='+str(seed),'gui:='+str(gui).lower(),
         'open_rviz:='+str(rviz).lower()]
     if successor_guard:command.append('successor_backup_guard:=true')
+    if teacher_per_scan:command.append('static_accumulation:=false')
     return command
 
 

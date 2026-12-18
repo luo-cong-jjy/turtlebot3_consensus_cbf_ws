@@ -65,7 +65,7 @@ def leader_node():
         def publish_leader_state(self,event):
             names=['tb3_'+str(i) for i in range(5)]
             ready=rospy.get_param('/eight_scene/ready',False) and all(rospy.get_param('/cbf/ready/'+n,False) for n in names)
-            if rospy.get_param('/eight_scene/method')=='ours':
+            if rospy.get_param('/eight_scene/method') in ('ours','teacher_static'):
                 key='/cbf/results/'+rospy.get_param('/cbf/run_id')+'/directory';ready=ready and rospy.has_param(key)
             if self.start_time is None and not ready:return
             super().publish_leader_state(event)

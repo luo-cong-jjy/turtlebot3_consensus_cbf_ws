@@ -1,0 +1,97 @@
+{
+  "tag": "teacher/static-2026-10-20-r04",
+  "commit": "fda200d13f91bdb345a95d5e759b339c3206e66f",
+  "files": [
+    {
+      "original": "scripts/tb3_controller_node_cbf.py",
+      "local": "scripts/teacher_static_2026_10_20/teacher_controller.py",
+      "sha256": "ac7a0f9ae25098286d29de95c975fda6c6457a02f1b97960e0fb2bd4b38e036f",
+      "original_oct20_archive_matches": true
+    },
+    {
+      "original": "scripts/cbf_mpc_core.py",
+      "local": "scripts/teacher_static_2026_10_20/teacher_core.py",
+      "sha256": "d298c8deadf2114967efc28558c6cecf33c8382b78c4e22f1a52403ab237f44a",
+      "original_oct20_archive_matches": true
+    },
+    {
+      "original": "纯仿真代码/mpc_dcbf_cached_solver.py",
+      "local": "scripts/teacher_static_2026_10_20/teacher_solver.py",
+      "sha256": "cf6f921f19214fdc6f0c9c42469cc743af877fe4598a5944ba6984e17ebc01f9",
+      "original_oct20_archive_matches": true
+    },
+    {
+      "original": "纯仿真代码/mpc_dcbf_static_obstacles.py",
+      "local": "scripts/teacher_static_2026_10_20/teacher_geometry.py",
+      "sha256": "a3737836aa5f7d231a5fe28d03332856bf5f2b6aa6b30576be6dad876f537f17",
+      "original_oct20_archive_matches": true
+    },
+    {
+      "original": "rviz/tb3_cbf.rviz",
+      "local": "rviz/tb3_teacher_static_20261020.rviz",
+      "sha256": "ebd3cf3a5963c76a62dce506cf6b2962f4592b1d0a611c7165625626e69bc7c4",
+      "original_oct20_archive_matches": true
+    }
+  ],
+  "method": "teacher_static",
+  "external_motion_prediction": false,
+  "source_policy": "Original bytes, unique filenames, isolated imports; no algorithm edits.",
+  "task_adaptations": [
+    "Existing current eight scene, original trajectory and R0.4 regular initial formation",
+    "Current readiness/actor clock and durable recorder",
+    "Static point accumulation retained by default; per-scan variant explicitly labelled"
+  ],
+  "math_defaults": {
+    "horizon": 10,
+    "dt": 0.1,
+    "margin": 0.12,
+    "gamma": 0.3,
+    "omega_max": 2.84,
+    "plan_v_max": 0.22,
+    "delta_limit": false,
+    "delta_v": 0.06,
+    "delta_w": 0.5,
+    "q_state": [
+      35.0,
+      35.0,
+      0.6
+    ],
+    "q_terminal": [
+      80.0,
+      80.0,
+      1.0
+    ],
+    "q_plan": [
+      20.0,
+      20.0
+    ],
+    "q_coupling": [
+      30.0,
+      30.0
+    ],
+    "r_control": [
+      0.15,
+      0.04
+    ],
+    "r_plan": [
+      0.04,
+      0.04
+    ],
+    "r_delta": [
+      0.05,
+      0.16
+    ],
+    "r_delta_plan": [
+      0.03,
+      0.03
+    ],
+    "max_iter": 120,
+    "fallback_kv": 1.8,
+    "fallback_kw": 3.0,
+    "continuous_guidance": true,
+    "guide_velocity_weight": 600.0,
+    "guide_heading_weight": 2.0,
+    "guide_delta_scale": 8.0
+  },
+  "derived_mpc_config_sha256": "f207abf0f0148581a1725f1d4018714623afd7568d67f93c93599edb99f76306"
+}

@@ -31,6 +31,18 @@ PLOT_STYLE=dict(curve_width=2.,secondary_width=1.5,timing_width=.8,
 ROBOT_COLORS=('#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd')
 
 
+def recording_metric_metadata(method='ours'):
+    if method=='teacher_static':
+        return dict(metrics_schema_version=1,metric_definitions=dict(
+            frame='world',sample_time='legacy controller callback with latest odometry',
+            position_error='measured position - legacy linearly time-compensated leader reference - offset',
+            heading_error='wrap(robot heading - leader heading), radians; raw historical sign',
+            heading_plot='normalized to leader-minus-robot by the existing legacy plotting branch',
+            comparison='Use independently sampled world truth for cross-version position comparisons',
+            plan_execution_error='unavailable in original teacher CSV; never substitute nominal error'))
+    return dict(metrics_schema_version=METRICS_SCHEMA_VERSION,metric_definitions=metric_definitions())
+
+
 def _save_plot(fig,path,name,stamp):
     import matplotlib.pyplot as plt
     for extension in ('png','pdf'):
@@ -569,7 +581,7 @@ class ExperimentRecorder:
         self.key='/cbf/results/'+self.run_id
         self.robots={i:[] for i in range(5)};self.leader=[];self.geometry_stats={}
         self.meta=dict(timestamp=stamp,run_id=self.run_id,output_dir=str(self.path),
-            metrics_schema_version=METRICS_SCHEMA_VERSION,metric_definitions=metric_definitions(),
+            **recording_metric_metadata(rospy.get_param('/eight_scene/method','ours')),
             total_time=rospy.get_param('/tb3_virtual_leader/leader_node/total_time',None),
             data_timeout=rospy.get_param('/cbf/data_timeout',.6),
             timezone='Asia/Shanghai',method='MPC-D-CBF',
