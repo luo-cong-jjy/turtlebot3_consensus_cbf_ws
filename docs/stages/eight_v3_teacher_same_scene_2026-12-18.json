@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "status": "v3_full_run_failed_teacher_same_dynamic_scene_entry_prepared",
+  "status": "both_teacher_full_runs_completed_not_qualified",
   "v3_run": "2026-12-18-19-20-58-368913-eight-ours-eight_latest_full_v3_curve_lifecycle_2026_12_18-结果",
   "v3_source_commit": "657b69615ab9f4a3d60711f3736d8d3a7f5539da",
   "whole_run_error": {
@@ -81,7 +81,12 @@
     "gazebo_started_by_assistant": false
   },
   "gazebo_started_by_assistant": false,
-  "new_teacher_result": null,
+  "new_teacher_result": {
+    "teacher_accumulated": "/home/gdut/24_LC/turtlebot3_consensus_cbf_ws/研究副本/ca_prediction_ws_2026-10-26/src/tb3_distributed_control/data_collect/2026-12-18-19-55-46-984054-eight-teacher_static-teacher_static_accumulated-结果",
+    "teacher_per_scan": "/home/gdut/24_LC/turtlebot3_consensus_cbf_ws/研究副本/ca_prediction_ws_2026-10-26/src/tb3_distributed_control/data_collect/2026-12-18-20-55-55-767572-eight-teacher_static-teacher_static_per_scan-结果"
+  },
   "report": "docs/V3完整结果与老师静态版同场景对比_2026-12-18.md",
-  "limits": "Historical complete-pipeline comparison; not a single-predictor ablation. Teacher scene/startup/recording adapted, original four algorithm source files unchanged. Sampled proxies are not contact certificates."
+  "limits": "Historical complete-pipeline comparison; not a single-predictor ablation. Teacher scene/startup/recording adapted, original four algorithm source files unchanged. Sampled proxies are not contact certificates.",
+  "preparation_status": "v3_full_run_failed_teacher_same_dynamic_scene_entry_prepared",
+  "next_review_record": "docs/stages/teacher_pair_review_and_delta_diagnostic_2026-12-18.json"
 }

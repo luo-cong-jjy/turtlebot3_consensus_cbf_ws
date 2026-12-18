@@ -75,14 +75,16 @@ def main():
     p.add_argument('--static-tracking-diagnostic',action='store_true',help='Internal static tracking branch, never full-method qualification')
     p.add_argument('--successor-backup-guard',action='store_true',help='Existing extra-step backup check for ours')
     p.add_argument('--full-standard',action='store_true',help='Fixed complete 180s latest eight run; verifies full features and task parameters')
+    p.add_argument('--delta-limit-diagnostic',action='store_true',help='Simulation-only full V3 with hard increments disabled; distinct diagnostic protocol')
     a=p.parse_args()
+    if a.delta_limit_diagnostic and (a.method!='ours' or not a.full_standard or a.static_tracking_diagnostic):p.error('Delta diagnosis requires full-standard ours, no static diagnostic')
     if a.teacher_no_static_accumulation and a.method!='teacher_static':p.error('Teacher per-scan override requires --method teacher_static')
     if a.static_tracking_diagnostic and a.method!='ours':p.error('Static diagnostic is an internal ours branch')
     if a.successor_backup_guard and a.method!='ours':p.error('--successor-backup-guard requires --method ours')
     full_rule=None
     if a.full_standard:
-        from cbf_eight_full_run import profile,validate_cli
-        full_rule=profile();differences=validate_cli(a,full_rule)
+        from cbf_eight_full_run import profile,validate_cli,delta_diagnostic_profile
+        full_rule=delta_diagnostic_profile() if a.delta_limit_diagnostic else profile();differences=validate_cli(a,full_rule)
         if differences:p.error('Full standard requires ours, full 180s, seed733, raw bag and successor guard: '+str(differences))
     if not all(np.isfinite(v) and v>0 for v in (a.duration,a.wall_timeout,a.export_timeout)):
         p.error('Durations and timeouts must be finite and positive')
@@ -96,6 +98,7 @@ def main():
     print('实验输出目录:',out,flush=True)
     print('按一次 Ctrl+C 提前结束；程序会停止本次进程并保存数据，请等待 RUN_SAVED 提示。',flush=True)
     if a.full_standard:print('完整标准：等待180秒自动结束；提前中断会保存记录，但不算完整结果。',flush=True)
+    if a.delta_limit_diagnostic:print('仿真诊断组：仅关闭硬控制增量界；绝对速度、DCBF和场景保留，不是正式V3资格组。',flush=True)
     request=StopRequest();request.install();journal=LiveJournal(out/'live')
     env=os.environ.copy();env.pop('ROS_HOSTNAME',None);env.pop('ROS_NAMESPACE',None)
     children=[];streams=[];truth=[];commands={i:[] for i in range(5)};histories={i:[] for i in range(5)}
@@ -114,7 +117,7 @@ def main():
         env.update(ROS_MASTER_URI='http://127.0.0.1:'+str(port),GAZEBO_MASTER_URI='http://127.0.0.1:'+str(free_port()),ROS_IP='127.0.0.1',ROS_HOME=str(out/'ros'),ROS_LOG_DIR=str(out/'roslog'),OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MPLBACKEND='Agg',TURTLEBOT3_MODEL='burger',GAZEBO_MODEL_DATABASE_URI='')
         os.environ.pop('ROS_HOSTNAME',None);os.environ.pop('ROS_NAMESPACE',None);os.environ.update(env)
         manifest=source_archive(P,out)
-        launch_command=experiment_launch_command(P,a.method,a.duration,out,a.seed,a.gui,a.rviz,a.static_tracking_diagnostic,a.successor_backup_guard,a.teacher_no_static_accumulation)
+        launch_command=experiment_launch_command(P,a.method,a.duration,out,a.seed,a.gui,a.rviz,a.static_tracking_diagnostic,a.successor_backup_guard,a.teacher_no_static_accumulation,a.delta_limit_diagnostic)
         if a.method=='teacher_static':
             from cbf_teacher_static_snapshot import identity as teacher_identity
             identity=teacher_identity(P,a.teacher_no_static_accumulation)
@@ -124,7 +127,7 @@ def main():
                 baseline_adapter_changes=['R=0.4 via existing bb parameter','startup readiness barrier','original __main__ log-variable binding'],
                 baseline_is_oct20_integrated_cbf=False)
             identity['controller_sha256']=manifest[identity['controller']]
-        atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,successor_backup_guard=a.successor_backup_guard,full_standard=a.full_standard,full_standard_profile=full_rule['id'] if full_rule else None,full_standard_rule=full_rule,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_snapshot='source_snapshot.tar',launch_command=launch_command,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=make_case('eight'),scope=__doc__))
+        atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,delta_limit_diagnostic=a.delta_limit_diagnostic,successor_backup_guard=a.successor_backup_guard,full_standard=a.full_standard,full_standard_profile=full_rule['id'] if full_rule else None,full_standard_rule=full_rule,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_snapshot='source_snapshot.tar',launch_command=launch_command,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=make_case('eight'),scope=__doc__))
         print('控制源码:',identity['controller'],'SHA-256:',identity['controller_sha256'],flush=True)
         if request.event.is_set():raise InterruptedError('Stop requested before startup')
         print('静态检查启动文件（不启动节点）:',launch_command[1],flush=True)
@@ -259,6 +262,7 @@ def main():
         with lock:accepting.clear();save_errors.extend(journal.close())
         for stream in streams:stream.close()
         status=dict(exit_reason=exit_reason,method=a.method,static_tracking_diagnostic=a.static_tracking_diagnostic,
+            delta_limit_diagnostic=a.delta_limit_diagnostic,
             successor_backup_guard=a.successor_backup_guard,
             full_standard=a.full_standard,full_standard_profile=full_rule['id'] if full_rule else None,
             experiment_completed=normal_complete and failure is None,interrupted=interrupted,

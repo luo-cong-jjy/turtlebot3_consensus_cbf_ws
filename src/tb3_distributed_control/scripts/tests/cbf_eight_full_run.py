@@ -9,6 +9,18 @@ def profile(package=P):
     return json.loads((Path(package)/'config/cbf_eight_latest_full.json').read_text())
 
 
+def delta_diagnostic_profile(package=P):
+    rule=profile(package)
+    if rule['id']!='eight_latest_full_v3_curve_lifecycle_2026_12_18':
+        raise ValueError('Delta diagnostic is anchored to the preserved V3 profile')
+    rule['parent_profile']=rule['id'];rule['id']='eight_v3_delta_off_diagnostic_2026_12_18'
+    rule['required_parameters']['/cbf/mpc/delta_limit']=False
+    rule['required_parameters']['/cbf/research_protection_mode']='eight_v3_delta_off_diagnostic'
+    rule['effective_model']['delta_limit']=False;rule['diagnostic_only']=True
+    rule['qualification']='Simulation diagnosis only: hard input increments disabled. Absolute input and original DCBF constraints retained. Not a mainline candidate or hardware setting.'
+    return rule
+
+
 def validate_cli(args,rule):
     expected=dict(method='ours',duration=rule['duration'],seed=rule['seed'],static_tracking_diagnostic=False,
                   successor_backup_guard=True,no_rosbag=False)
@@ -88,11 +100,14 @@ def write_report(directory):
         planned_duration=m['duration'],completed=e['completed'],static_diagnostic=m.get('static_tracking_diagnostic',False),
         comparisons_performed=False,phase_windows=rule['phases'],
         limitations='Development-only single-version result. Completion is not task/safety success; circle proxies are sampled, no physical collision certificate.')
+    report['delta_limit_diagnostic']=bool(m.get('delta_limit_diagnostic',False))
+    if report['delta_limit_diagnostic']:report['limitations']+=' Diagnostic group has no hard control-increment bounds; never promote it as mainline qualification.'
     verification=directory/'full_protocol_verification.json'
     report['preflight_passed']=json.loads(verification.read_text())['passed'] if verification.exists() else None
     report['full_standard_verified']=bool(m.get('full_standard') and report['preflight_passed'] is True)
     is_full=bool(e['completed'] and m['method']=='ours' and not m.get('static_tracking_diagnostic') and m['duration']==180. and e.get('metrics_available'))
     report['valid_complete_full_run']=is_full
+    report['mainline_complete_full_run']=False
     if not is_full:
         report['reason']='Incomplete, short, non-ours or diagnostic run; cannot summarize as full latest performance'
         (directory/'full_run_report.json').write_text(json.dumps(report,indent=2)+'\n');return report
@@ -102,6 +117,7 @@ def write_report(directory):
         (directory/'full_run_report.json').write_text(json.dumps(report,indent=2)+'\n');return report
     assert pos.shape==target.shape and pos.shape[0]==5 and pos.shape[1]==len(t)
     assert np.isfinite(pos).all() and np.allclose(err,np.linalg.norm(pos-target,axis=2),atol=1e-12)
+    report['mainline_complete_full_run']=not report['delta_limit_diagnostic']
     report['coverage']=dict(start=float(t[0]),end=float(t[-1]),samples=len(t),maximum_gap=float(np.diff(t).max()))
     report['whole_run_error']=dict(sample_mean=float(err.mean()),maximum=float(err.max()),
         time_weighted_mean=float(np.trapz(err,t,axis=1).mean()/(t[-1]-t[0])),final_mean=float(err[:,-1].mean()))

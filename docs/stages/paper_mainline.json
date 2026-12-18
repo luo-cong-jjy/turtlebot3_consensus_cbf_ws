@@ -527,7 +527,7 @@
     "next_guarded_run": "pending_user",
     "agent_gazebo_runs": 0
   },
-  "current_phase": "user_requested_teacher_static_same_scene_development_comparison",
+  "current_phase": "V3_rate_constraint_diagnostic_prepared",
   "older_version_comparisons": "paused until latest full performance is usable and stable",
   "full_eight_mainline": {
     "document": "docs/八字完整最新版迭代计划_2026-12-18.md",
@@ -589,7 +589,7 @@
     ],
     "limits": "Single development full run; no physical safety certificate, new closed loop, controller change or baseline comparison."
   },
-  "next_action": "user_requested_teacher_static_same_scene_development_comparison",
+  "next_action": "User executes one full 180s delta-off diagnostic only; mainline V3 preserved",
   "current_full_v3_candidate": {
     "date": "2026-12-18",
     "status": "v3_offline_checks_passed_full_user_gazebo_pending",
@@ -720,5 +720,118 @@
     "new_teacher_result": null,
     "report": "docs/V3完整结果与老师静态版同场景对比_2026-12-18.md",
     "limits": "Historical complete-pipeline comparison; not a single-predictor ablation. Teacher scene/startup/recording adapted, original four algorithm source files unchanged. Sampled proxies are not contact certificates."
+  },
+  "teacher_pair_full_review": {
+    "date": "2026-12-18",
+    "status": "teacher_two_full_runs_reviewed_delta_only_diagnostic_prepared",
+    "parent": "078e0499a16234631bd0cdc4fb9c2efb3f692533",
+    "datasets": {
+      "v3": {
+        "path": "/home/gdut/24_LC/turtlebot3_consensus_cbf_ws/研究副本/ca_prediction_ws_2026-10-26/src/tb3_distributed_control/data_collect/2026-12-18-19-20-58-368913-eight-ours-eight_latest_full_v3_curve_lifecycle_2026_12_18-结果",
+        "source": "657b69615ab9f4a3d60711f3736d8d3a7f5539da",
+        "whole": {
+          "sample_mean": 0.550839002229138,
+          "time_weighted_mean": 0.5508196331540762,
+          "maximum": 4.3212351705162595,
+          "final_mean": 0.02383375542158514,
+          "maximum_final_relative_error": 0.06834529865251003
+        },
+        "minimum_dynamic_proxy": -0.04631720505549339,
+        "minimum_peer_proxy": -0.008077928439917004,
+        "minimum_wall_proxy": 0.49803184799179545,
+        "near_stop_robot_seconds": 109.57999999999996
+      },
+      "teacher_accumulated": {
+        "path": "/home/gdut/24_LC/turtlebot3_consensus_cbf_ws/研究副本/ca_prediction_ws_2026-10-26/src/tb3_distributed_control/data_collect/2026-12-18-19-55-46-984054-eight-teacher_static-teacher_static_accumulated-结果",
+        "source": "078e0499a16234631bd0cdc4fb9c2efb3f692533",
+        "whole": {
+          "sample_mean": 0.5465972345200218,
+          "time_weighted_mean": 0.546394543346241,
+          "maximum": 2.8240144364550614,
+          "final_mean": 0.5665279249378159,
+          "maximum_final_relative_error": 2.825800390447614
+        },
+        "minimum_dynamic_proxy": 0.1125949858993418,
+        "minimum_peer_proxy": 0.020996782456176533,
+        "minimum_wall_proxy": -0.020242298302021955,
+        "near_stop_robot_seconds": 111.64800000000012
+      },
+      "teacher_per_scan": {
+        "path": "/home/gdut/24_LC/turtlebot3_consensus_cbf_ws/研究副本/ca_prediction_ws_2026-10-26/src/tb3_distributed_control/data_collect/2026-12-18-20-55-55-767572-eight-teacher_static-teacher_static_per_scan-结果",
+        "source": "078e0499a16234631bd0cdc4fb9c2efb3f692533",
+        "whole": {
+          "sample_mean": 0.26288786682815,
+          "time_weighted_mean": 0.26307621503434814,
+          "maximum": 4.004333684308158,
+          "final_mean": 0.001444477815533978,
+          "maximum_final_relative_error": 0.0022228635855040765
+        },
+        "minimum_dynamic_proxy": -0.09058335937253639,
+        "minimum_peer_proxy": -0.0710940011187925,
+        "minimum_wall_proxy": 0.5980039506016096,
+        "near_stop_robot_seconds": 40.50800000000009
+      }
+    },
+    "teacher_only_control_difference": "private static_accumulation",
+    "teacher_semantic_params_equal": true,
+    "map_reconstruction": {
+      "processed": 1553,
+      "skipped": 0,
+      "raw_fits_match": true,
+      "discarded_fence_points": 1757,
+      "fence_extent": [
+        8.260025232238245,
+        8.417313002152493
+      ],
+      "discarded_bottom_wall_points": 472,
+      "ros_initialized": false
+    },
+    "v3_failure_frames": {
+      "total": 906,
+      "local_grid_witness": 2,
+      "only_without_delta_grid_witness": 291,
+      "no_global_grid_witness": 613,
+      "certified_model_infeasible": 254
+    },
+    "production_V3_algorithm_and_profile_unchanged": [
+      "scripts/tb3_controller_node_cbf.py",
+      "scripts/cbf_mpc_core.py",
+      "纯仿真代码/mpc_dcbf_cached_solver.py",
+      "纯仿真代码/mpc_dcbf_curve_reference.py",
+      "纯仿真代码/mpc_dcbf_curve_lifecycle.py",
+      "launch/eight_dynamic_development.launch",
+      "config/cbf_eight_latest_full.json",
+      "scripts/leader_node.py",
+      "config/cbf_eight_scene_v2.json",
+      "worlds/consensus_obstacle_1.world"
+    ],
+    "next_entry": "scripts/run_eight_delta_diagnostic.sh",
+    "diagnostic_profile": "eight_v3_delta_off_diagnostic_2026_12_18",
+    "diagnostic_only": true,
+    "tests": 496,
+    "unit_wall_seconds": 9.938,
+    "preflight": {
+      "passed": true,
+      "profile": "eight_v3_delta_off_diagnostic_2026_12_18",
+      "differences": {},
+      "scope": "Fixed task/feature preflight only; not closed-loop qualification",
+      "native_manager_and_problem_constructed": true,
+      "semantic_differences_from_actual_V3": {
+        "/cbf/research_protection_mode": [
+          null,
+          "eight_v3_delta_off_diagnostic"
+        ],
+        "/cbf/mpc/delta_limit": [
+          true,
+          false
+        ]
+      },
+      "mainline_profile_still_delta_enabled": true,
+      "gazebo_started": false
+    },
+    "new_closed_loop": null,
+    "gazebo_started_by_assistant": false,
+    "report": "docs/老师版双组完整对照结果与下一步_2026-12-18.md",
+    "limits": "One development run per method; finite grids and model certificates are not physical/global safety proofs. Diagnostic does not replace delta-enabled mainline."
   }
 }

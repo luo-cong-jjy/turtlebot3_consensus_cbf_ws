@@ -4,10 +4,21 @@ from pathlib import Path
 from types import SimpleNamespace
 import numpy as np
 P=Path(__file__).resolve().parents[2];sys.path[:0]=[str(P/'scripts/tests'),str(P/'scripts')]
-from cbf_eight_full_run import profile,validate_cli,verify_parameters,write_report
+from cbf_eight_full_run import profile,validate_cli,verify_parameters,write_report,delta_diagnostic_profile
 
 
 class FullEightTests(unittest.TestCase):
+    def test_delta_diagnostic_changes_only_increment_setting_and_records_its_scope(self):
+        base=profile();alternate=delta_diagnostic_profile()
+        differences={k for k in set(base['required_parameters'])|set(alternate['required_parameters']) if base['required_parameters'].get(k)!=alternate['required_parameters'].get(k)}
+        self.assertEqual(differences,{'/cbf/mpc/delta_limit','/cbf/research_protection_mode'})
+        self.assertEqual({k for k in base['effective_model'] if base['effective_model'][k]!=alternate['effective_model'][k]},{'delta_limit'})
+        self.assertTrue(alternate['diagnostic_only']);self.assertTrue(profile()['effective_model']['delta_limit'])
+        params=dict(alternate['required_parameters']);params['/cbf/world_file']=str(P/'worlds/consensus_obstacle_1.world')
+        self.assertTrue(verify_parameters(params,rule=alternate)['passed'])
+        self.assertFalse(verify_parameters(params,rule=base)['passed'])
+        params['/cbf/dynamic_prediction']=False;self.assertFalse(verify_parameters(params,rule=alternate)['passed'])
+
     def parameters(self):
         d=dict(profile()['required_parameters']);d['/cbf/world_file']=str(P/'worlds/consensus_obstacle_1.world');return d
     def test_cannot_label_short_diagnostic_old_method_or_missing_prediction_as_full(self):
@@ -43,3 +54,9 @@ class FullEightTests(unittest.TestCase):
             self.assertEqual(r['safety_proxy']['minimum_peer_gap'],-.1)
             self.assertAlmostEqual(r['robots']['0']['command_motion']['near_stop_seconds'],1.)
             self.assertTrue((p/'full_run_overview.png').exists())
+            self.assertTrue(r['mainline_complete_full_run'])
+            m['delta_limit_diagnostic']=True;(p/'run_manifest.json').write_text(json.dumps(m))
+            diagnosed=write_report(p)
+            self.assertTrue(diagnosed['valid_complete_full_run'])
+            self.assertFalse(diagnosed['mainline_complete_full_run'])
+            self.assertIn('no hard control-increment',diagnosed['limitations'])

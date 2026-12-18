@@ -16,12 +16,15 @@ def source_archive(package,output):
     return manifest
 
 
-def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False,successor_guard=False,teacher_per_scan=False):
+def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False,successor_guard=False,teacher_per_scan=False,delta_diagnostic=False):
+    if delta_diagnostic and (method!='ours' or diagnostic or teacher_per_scan):
+        raise ValueError('Delta diagnosis requires the separate complete ours entry')
     if teacher_per_scan and method!='teacher_static':raise ValueError('Teacher per-scan override requires teacher_static')
     if successor_guard and method!='ours':
         raise ValueError('Successor guard is an ours control option, not an original-baseline change')
     entry='eight_static_tracking_diagnostic.launch' if diagnostic else 'eight_dynamic_development.launch'
     if method=='teacher_static':entry='eight_teacher_static.launch'
+    if delta_diagnostic:entry='eight_delta_diagnostic.launch'
     path=(Path(package)/'launch'/entry).resolve()
     if not path.is_file():raise FileNotFoundError(path)
     command=['roslaunch',str(path),'method:='+method,'total_time:='+str(duration),
