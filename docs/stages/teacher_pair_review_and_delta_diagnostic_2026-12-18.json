@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "status": "teacher_two_full_runs_reviewed_delta_only_diagnostic_prepared",
+  "status": "delta_diagnostic_completed_not_accepted",
   "parent": "078e0499a16234631bd0cdc4fb9c2efb3f692533",
   "datasets": {
     "v3": {
@@ -106,8 +106,10 @@
     "mainline_profile_still_delta_enabled": true,
     "gazebo_started": false
   },
-  "new_closed_loop": null,
+  "new_closed_loop": "2026-12-20-13-44-12-474949-eight-ours-eight_v3_delta_off_diagnostic_2026_12_18-结果",
   "gazebo_started_by_assistant": false,
   "report": "docs/老师版双组完整对照结果与下一步_2026-12-18.md",
-  "limits": "One development run per method; finite grids and model certificates are not physical/global safety proofs. Diagnostic does not replace delta-enabled mainline."
+  "limits": "One development run per method; finite grids and model certificates are not physical/global safety proofs. Diagnostic does not replace delta-enabled mainline.",
+  "preparation_status": "teacher_two_full_runs_reviewed_delta_only_diagnostic_prepared",
+  "next_review_record": "docs/stages/delta_off_review_circle_consistency_2026-12-20.json"
 }

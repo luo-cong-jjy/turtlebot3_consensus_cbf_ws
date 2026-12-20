@@ -4,10 +4,20 @@ from pathlib import Path
 from types import SimpleNamespace
 import numpy as np
 P=Path(__file__).resolve().parents[2];sys.path[:0]=[str(P/'scripts/tests'),str(P/'scripts')]
-from cbf_eight_full_run import profile,validate_cli,verify_parameters,write_report,delta_diagnostic_profile
+from cbf_eight_full_run import profile,validate_cli,verify_parameters,write_report,delta_diagnostic_profile,circle_consistency_profile
 
 
 class FullEightTests(unittest.TestCase):
+    def test_circle_candidate_preserves_hard_increments_and_cannot_masquerade_as_V3(self):
+        base=profile();candidate=circle_consistency_profile()
+        self.assertEqual(base['effective_model'],candidate['effective_model'])
+        self.assertTrue(candidate['effective_model']['delta_limit'])
+        self.assertEqual({k for k in set(base['required_parameters'])|set(candidate['required_parameters']) if base['required_parameters'].get(k)!=candidate['required_parameters'].get(k)},
+            {'/cbf/dynamic/circle_hypothesis_consistency','/cbf/research_protection_mode'})
+        params=dict(candidate['required_parameters']);params['/cbf/world_file']=str(P/'worlds/consensus_obstacle_1.world')
+        self.assertTrue(verify_parameters(params,rule=candidate)['passed'])
+        self.assertFalse(verify_parameters(params,rule=base)['passed'])
+        params['/cbf/mpc/delta_limit']=False;self.assertFalse(verify_parameters(params,rule=candidate)['passed'])
     def test_delta_diagnostic_changes_only_increment_setting_and_records_its_scope(self):
         base=profile();alternate=delta_diagnostic_profile()
         differences={k for k in set(base['required_parameters'])|set(alternate['required_parameters']) if base['required_parameters'].get(k)!=alternate['required_parameters'].get(k)}
@@ -60,3 +70,6 @@ class FullEightTests(unittest.TestCase):
             self.assertTrue(diagnosed['valid_complete_full_run'])
             self.assertFalse(diagnosed['mainline_complete_full_run'])
             self.assertIn('no hard control-increment',diagnosed['limitations'])
+            m['delta_limit_diagnostic']=False;m['circle_consistency_candidate']=True
+            (p/'run_manifest.json').write_text(json.dumps(m));candidate=write_report(p)
+            self.assertTrue(candidate['valid_complete_full_run']);self.assertFalse(candidate['mainline_complete_full_run'])

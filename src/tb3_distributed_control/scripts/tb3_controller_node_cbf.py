@@ -575,7 +575,8 @@ class DynamicEllipseTracker:
                  geometry_observer='mvee',circle_prior_retention=False,known_radius=0.,
                  known_radius_tolerance=.005,known_point_error=.01,known_radius_refine=False,
                  known_noise_sigma=0.,known_noise_alpha=.01,known_range_error=0.,known_transform_error=0.,
-                 nominal_body_radius=0.,nominal_body_padding=.03,nominal_fixed_center=False):
+                 nominal_body_radius=0.,nominal_body_padding=.03,nominal_fixed_center=False,
+                 circle_hypothesis_consistency=False):
         if dt<=0 or horizon<1 or association_distance<=0 or timeout<=0 or mode not in ('cv','frozen','ca','singer'):
             raise ValueError('Invalid dynamic tracker configuration')
         self.dt,self.horizon,self.max_distance,self.timeout=dt,horizon,association_distance,timeout
@@ -596,6 +597,9 @@ class DynamicEllipseTracker:
             raise ValueError('Circle observation currently supports CV only')
         self.geometry_observer=geometry_observer
         self.circle_prior_retention=bool(circle_prior_retention)
+        self.circle_hypothesis_consistency=bool(circle_hypothesis_consistency)
+        if self.circle_hypothesis_consistency and not (geometry_observer=='circle' and self.circle_prior_retention):
+            raise ValueError('Circle consistency requires retained circle observations')
         if self.circle_prior_retention and geometry_observer!='circle':
             raise ValueError('Circle prior retention requires circle observations')
         if not all(np.isfinite(v) and v>=0 for v in (known_radius,known_radius_tolerance,known_point_error)):
@@ -620,6 +624,7 @@ class DynamicEllipseTracker:
         # Positive quadrature weights retain PSD of the diffusion integral.
         self.quadrature_nodes,self.quadrature_weights=np.polynomial.legendre.leggauss(12)
         self.tracks={};self.next_id=1;self.last_stamp=None
+        self.circle_incompatible_pairs=0
 
     def reset(self):
         self.tracks.clear();self.last_stamp=None;self.next_id=1
@@ -664,12 +669,20 @@ class DynamicEllipseTracker:
         return a@state,a@covariance@a.T+self.Q*(max(0.,elapsed)/self.dt)
 
     def update(self,ellipses,stamp,forced_ids=None):
+        if self.circle_hypothesis_consistency and forced_ids is not None:
+            raise ValueError('Circle consistency requires independent association, not forced IDs')
         if forced_ids is not None and (len(forced_ids)!=len(ellipses) or len(set(forced_ids))!=len(forced_ids)):
             raise ValueError('Common association IDs must be unique per frame')
         if not np.isfinite(stamp):raise ValueError('Non-finite scan time')
         if self.last_stamp is not None and stamp<self.last_stamp:self.reset()
         if self.last_stamp is not None and stamp<=self.last_stamp:return ellipses
         self.last_stamp=stamp
+        if self.circle_hypothesis_consistency:
+            for ellipse in ellipses:
+                span=getattr(ellipse,'observed_span',None)
+                if span is None or not np.isfinite(span) or span<0:
+                    raise ValueError('Circle consistency requires a measured raw-cluster span')
+                ellipse.incompatible_circle_ids=[]
         self.tracks={i:t for i,t in self.tracks.items() if stamp-t['seen']<=self.timeout}
         ids=sorted(self.tracks)
         for track in self.tracks.values():
@@ -682,6 +695,21 @@ class DynamicEllipseTracker:
                 if self.geometry_observer=='circle' else [e.cx,e.cy]) for e in ellipses])
             predicted=np.array([self.tracks[i]['x'][:2] for i in ids])
             distances=np.linalg.norm(centers[:,None,:]-predicted[None,:,:],axis=2)
+            if self.circle_hypothesis_consistency:
+                for row,ellipse in enumerate(ellipses):
+                    for col,key in enumerate(ids):
+                        track=self.tracks[key]
+                        radius=track.get('circle_prior_radius')
+                        if (distances[row,col]<=self.max_distance and track.get('observation_kind')=='circle' and radius is not None
+                                and ellipse.observed_span>2*radius+1e-9):
+                            # A lower bound on the observed point diameter
+                            # exceeds the stored padded circle diameter. Do
+                            # not refresh that incompatible identity. Its old
+                            # occupancy remains until the ORIGINAL timeout;
+                            # the fresh measurement starts/updates another ID.
+                            distances[row,col]=np.inf
+                            ellipse.incompatible_circle_ids.append(key)
+                            self.circle_incompatible_pairs+=1
             # Dummy columns permit unmatched measurements; gated pairs cannot
             # steal the only valid association of another detection.
             cost=np.full((len(ellipses),len(ids)+len(ellipses)),self.max_distance*2)
@@ -1362,6 +1390,7 @@ class TurtleBot3CBFController:
             transport_geometry=bool(get('/cbf/dynamic/transport_geometry',False)),
             geometry_observer=self.geometry_observer,
             circle_prior_retention=bool(get('/cbf/dynamic/circle_prior_retention',False)),
+            circle_hypothesis_consistency=bool(get('/cbf/dynamic/circle_hypothesis_consistency',False)),
             nominal_body_radius=float(get('/cbf/dynamic/nominal_body_radius',0.)),nominal_body_padding=self.padding,
             nominal_fixed_center=bool(get('/cbf/dynamic/nominal_fixed_center',False)),
             known_radius=float(get('/cbf/dynamic/known_radius',0.)),
@@ -1518,6 +1547,7 @@ class TurtleBot3CBFController:
                     continue
                 ellipse = enclosing_ellipse(cluster, self.min_axis, self.padding,
                                              self.fit_tolerance, self.fit_iterations)
+                ellipse.observed_span=float(np.ptp(cluster,axis=0).max())
                 if getattr(self,'geometry_observer','mvee')=='circle':
                     ellipse.base_enclosure=dict(center=[ellipse.cx,ellipse.cy],a=ellipse.a,b=ellipse.b,
                         theta=ellipse.theta,point_count=ellipse.point_count)
@@ -1590,6 +1620,8 @@ class TurtleBot3CBFController:
                         quality=getattr(e,'circle_candidate',{})
                         measurement.update(base_enclosure=e.base_enclosure,observation_kind=e.observation_kind,
                             position_observed=e.position_observed,circle_quality={k:v for k,v in quality.items() if k!='center'})
+                        measurement.update(observed_span=e.observed_span,
+                            incompatible_circle_ids=getattr(e,'incompatible_circle_ids',[]))
                         if hasattr(e,'nominal_body_guard'):measurement['nominal_body_guard']=e.nominal_body_guard
                         if hasattr(e,'known_radius_guard'):measurement['known_radius_guard']=e.known_radius_guard
                         if hasattr(e,'retained_prior'):measurement['retained_prior']=e.retained_prior

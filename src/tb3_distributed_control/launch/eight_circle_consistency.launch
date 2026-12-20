@@ -1,0 +1,21 @@
+<launch>
+  <!-- Candidate only: V3 with normal hard increments and one association fix. -->
+  <arg name="method" default="ours"/>
+  <arg name="total_time" default="180"/>
+  <arg name="output_dir" default=""/>
+  <arg name="gazebo_seed" default="733"/>
+  <arg name="gui" default="true"/>
+  <arg name="open_rviz" default="true"/>
+  <arg name="successor_backup_guard" default="true"/>
+  <include file="$(find tb3_distributed_control)/launch/eight_dynamic_development.launch">
+    <arg name="method" value="$(arg method)"/>
+    <arg name="total_time" value="$(arg total_time)"/>
+    <arg name="output_dir" value="$(arg output_dir)"/>
+    <arg name="gazebo_seed" value="$(arg gazebo_seed)"/>
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="open_rviz" value="$(arg open_rviz)"/>
+    <arg name="successor_backup_guard" value="$(arg successor_backup_guard)"/>
+  </include>
+  <param name="/cbf/dynamic/circle_hypothesis_consistency" value="true" type="bool"/>
+  <param name="/cbf/research_protection_mode" value="eight_v4_circle_consistency_candidate" type="str"/>
+</launch>

@@ -527,7 +527,7 @@
     "next_guarded_run": "pending_user",
     "agent_gazebo_runs": 0
   },
-  "current_phase": "V3_rate_constraint_diagnostic_prepared",
+  "current_phase": "V4_circle_consistency_full_user_run_pending",
   "older_version_comparisons": "paused until latest full performance is usable and stable",
   "full_eight_mainline": {
     "document": "docs/八字完整最新版迭代计划_2026-12-18.md",
@@ -589,7 +589,7 @@
     ],
     "limits": "Single development full run; no physical safety certificate, new closed loop, controller change or baseline comparison."
   },
-  "next_action": "User executes one full 180s delta-off diagnostic only; mainline V3 preserved",
+  "next_action": "User runs run_eight_circle_consistency.sh, same full 180s scene, original hard increments on",
   "current_full_v3_candidate": {
     "date": "2026-12-18",
     "status": "v3_offline_checks_passed_full_user_gazebo_pending",
@@ -833,5 +833,144 @@
     "gazebo_started_by_assistant": false,
     "report": "docs/老师版双组完整对照结果与下一步_2026-12-18.md",
     "limits": "One development run per method; finite grids and model certificates are not physical/global safety proofs. Diagnostic does not replace delta-enabled mainline."
+  },
+  "delta_off_and_circle_consistency_review": {
+    "date": "2026-12-20",
+    "status": "delta_off_full_run_rejected_circle_consistency_candidate_prepared",
+    "parent_source": "5de41440b6f860e0db10e0a4b4efe41424e2f261",
+    "diagnostic_dataset": "2026-12-20-13-44-12-474949-eight-ours-eight_v3_delta_off_diagnostic_2026_12_18-结果",
+    "metrics": {
+      "delta_off": {
+        "sample_mean": 0.476217820715853,
+        "time_weighted_mean": 0.4763751807296182,
+        "maximum": 3.9363473825994633,
+        "final_mean": 0.18079442834095197,
+        "maximum_final_relative_error": 0.8989901935593049
+      },
+      "delta_on": {
+        "sample_mean": 0.550839002229138,
+        "time_weighted_mean": 0.5508196331540762,
+        "maximum": 4.3212351705162595,
+        "final_mean": 0.02383375542158514,
+        "maximum_final_relative_error": 0.06834529865251003
+      }
+    },
+    "faults": {
+      "0": {
+        "failed_frames": 40,
+        "grid_witness": 2,
+        "certified_model_infeasible": 0,
+        "initial_h_negative": 35,
+        "no_grid_witness": 38
+      },
+      "1": {
+        "failed_frames": 1,
+        "no_grid_witness": 1,
+        "certified_model_infeasible": 0,
+        "initial_h_negative": 0
+      },
+      "2": {
+        "failed_frames": 52,
+        "grid_witness": 2,
+        "certified_model_infeasible": 30,
+        "initial_h_negative": 49,
+        "no_grid_witness": 50
+      },
+      "3": {
+        "failed_frames": 13,
+        "grid_witness": 1,
+        "certified_model_infeasible": 0,
+        "initial_h_negative": 8,
+        "no_grid_witness": 12
+      },
+      "4": {
+        "failed_frames": 257,
+        "no_grid_witness": 257,
+        "certified_model_infeasible": 176,
+        "initial_h_negative": 257
+      }
+    },
+    "full_estimator_replay": {
+      "passed": true,
+      "checked": {
+        "0": 10505,
+        "1": 10622,
+        "2": 10470,
+        "3": 10598,
+        "4": 12381
+      },
+      "maximum_difference": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 0.0,
+        "3": 0.0,
+        "4": 0.0
+      },
+      "mismatches": [],
+      "circle_hypothesis_consistency": false,
+      "source_sha256": "fec59699e2c3ffac268eab7f9a5a2859a3865af7c98ee0cd72e44222251badb3",
+      "scope": "Verify CV/circle forecasts from logged measurements and fit decisions.\n\nThis replays the estimator/association, not raw fitting or a new closed loop.\nThe original sensor bag is required for independent cluster/quality checks.\n"
+    },
+    "raw_scan_verification": {
+      "eligible": 500,
+      "matched": 500,
+      "failed": [],
+      "ros_node_initialized": false,
+      "scope": "Same TF/odometry masking and original raw scan geometry; raw span used only for measured-model consistency diagnosis"
+    },
+    "shadow_summary": {
+      "default_forecasts_checked": 22851,
+      "default_maximum_difference": 0.0,
+      "raw_verified_roi_frames": 500,
+      "raw_ellipse_coverage_checks": 3162,
+      "maximum_sampled_raw_ellipse_rho": 0.8831288435761042,
+      "rejected_pairs": {
+        "2": 6,
+        "4": 0
+      },
+      "scope": "Counterfactual association only in 500 raw-scan-verified ROI frames. Same measured ellipses/quality decisions and reference covariance; not a closed loop or independent fit-quality recalculation."
+    },
+    "tests": 501,
+    "unit_wall_seconds": 10.685,
+    "unchanged": [
+      "MPC variables/objective/constraints",
+      "reference covariance matrices and propagation/forecast",
+      "Kalman measurement update loop",
+      "distributed observer equations",
+      "original V3 profile/default feature off"
+    ],
+    "candidate": "eight_v4_circle_consistency_candidate_2026_12_20",
+    "candidate_entry": "scripts/run_eight_circle_consistency.sh",
+    "candidate_hard_delta": true,
+    "preflight": {
+      "passed": true,
+      "profile": "eight_v4_circle_consistency_candidate_2026_12_20",
+      "differences": {},
+      "scope": "Fixed task/feature preflight only; not closed-loop qualification",
+      "semantic_differences_from_actual_V3": {
+        "/cbf/dynamic/circle_hypothesis_consistency": [
+          null,
+          true
+        ],
+        "/cbf/research_protection_mode": [
+          null,
+          "eight_v4_circle_consistency_candidate"
+        ]
+      },
+      "hard_delta_enabled": true,
+      "native_mpc_and_tracker_constructed": true,
+      "forecast_covariance_and_hard_math_unchanged": true,
+      "V3_profile_unmodified": true,
+      "gazebo_started": false
+    },
+    "new_closed_loop": null,
+    "gazebo_started_by_assistant": false,
+    "remaining_issues": [
+      "true dynamic-object center occlusion",
+      "sliding wall-segment pseudo-motion",
+      "full closed-loop and physical safety not established"
+    ],
+    "report": "docs/增量诊断结果与V4圆模型一致性修复_2026-12-20.md",
+    "limits": "One full delta diagnostic run. Frozen ROI association replay is not a new trajectory or physical safety proof."
   }
 }

@@ -21,6 +21,18 @@ def delta_diagnostic_profile(package=P):
     return rule
 
 
+def circle_consistency_profile(package=P):
+    rule=profile(package)
+    if rule['id']!='eight_latest_full_v3_curve_lifecycle_2026_12_18':
+        raise ValueError('Circle consistency candidate is anchored to preserved V3')
+    rule['parent_profile']=rule['id'];rule['id']='eight_v4_circle_consistency_candidate_2026_12_20'
+    rule['required_parameters']['/cbf/dynamic/circle_hypothesis_consistency']=True
+    rule['required_parameters']['/cbf/research_protection_mode']='eight_v4_circle_consistency_candidate'
+    rule['candidate_only']=True
+    rule['qualification']='One association-consistency repair; original timeout, uncertainty formula and hard increments preserved. Full user-run effect pending; no safety promotion.'
+    return rule
+
+
 def validate_cli(args,rule):
     expected=dict(method='ours',duration=rule['duration'],seed=rule['seed'],static_tracking_diagnostic=False,
                   successor_backup_guard=True,no_rosbag=False)
@@ -41,6 +53,9 @@ def verify_parameters(params,package=P,rule=None):
         elif isinstance(wanted,(int,float)):same=isinstance(actual,(int,float)) and not isinstance(actual,bool) and math.isclose(actual,wanted,rel_tol=1e-9,abs_tol=1e-9)
         else:same=actual==wanted
         if not same:bad[key]=dict(expected=wanted,actual=actual)
+    circle_key='/cbf/dynamic/circle_hypothesis_consistency'
+    if circle_key not in rule['required_parameters'] and params.get(circle_key,False) is not False:
+        bad[circle_key]=dict(expected=False,actual=params.get(circle_key))
     for relative,digest in rule['fixed_source_sha256'].items():
         f=package/relative;actual=hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
         if actual!=digest:bad[relative]=dict(expected=digest,actual=actual)
@@ -101,6 +116,7 @@ def write_report(directory):
         comparisons_performed=False,phase_windows=rule['phases'],
         limitations='Development-only single-version result. Completion is not task/safety success; circle proxies are sampled, no physical collision certificate.')
     report['delta_limit_diagnostic']=bool(m.get('delta_limit_diagnostic',False))
+    report['circle_consistency_candidate']=bool(m.get('circle_consistency_candidate',False))
     if report['delta_limit_diagnostic']:report['limitations']+=' Diagnostic group has no hard control-increment bounds; never promote it as mainline qualification.'
     verification=directory/'full_protocol_verification.json'
     report['preflight_passed']=json.loads(verification.read_text())['passed'] if verification.exists() else None
@@ -117,7 +133,7 @@ def write_report(directory):
         (directory/'full_run_report.json').write_text(json.dumps(report,indent=2)+'\n');return report
     assert pos.shape==target.shape and pos.shape[0]==5 and pos.shape[1]==len(t)
     assert np.isfinite(pos).all() and np.allclose(err,np.linalg.norm(pos-target,axis=2),atol=1e-12)
-    report['mainline_complete_full_run']=not report['delta_limit_diagnostic']
+    report['mainline_complete_full_run']=not (report['delta_limit_diagnostic'] or report['circle_consistency_candidate'])
     report['coverage']=dict(start=float(t[0]),end=float(t[-1]),samples=len(t),maximum_gap=float(np.diff(t).max()))
     report['whole_run_error']=dict(sample_mean=float(err.mean()),maximum=float(err.max()),
         time_weighted_mean=float(np.trapz(err,t,axis=1).mean()/(t[-1]-t[0])),final_mean=float(err[:,-1].mean()))

@@ -598,6 +598,7 @@ class ExperimentRecorder:
             dual_warm_start=rospy.get_param('/cbf/dual_warm_start',True),
             stagger_callbacks=rospy.get_param('/cbf/stagger_callbacks',True),
             dynamic_prediction=rospy.get_param('/cbf/dynamic_prediction',False),
+            circle_hypothesis_consistency=rospy.get_param('/cbf/dynamic/circle_hypothesis_consistency',False),
             active_experiment=rospy.get_param('/cbf/active_experiment',False),
             two_robot_experiment=rospy.get_param('/cbf/two_robot_experiment',False),
             five_robot_experiment=rospy.get_param('/cbf/five_robot_experiment',False),
