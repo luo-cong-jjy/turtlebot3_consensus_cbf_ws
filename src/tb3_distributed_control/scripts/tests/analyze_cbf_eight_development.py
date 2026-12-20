@@ -6,7 +6,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 import numpy as np
 P=Path(__file__).resolve().parents[2];sys.path.insert(0,str(P/'scripts'))
-from cbf_baseline_scene import loop_motion
+from cbf_baseline_scene import actor_motion
 
 
 def read_csv(path):
@@ -25,7 +25,7 @@ def analyze(directory):
     truth=[r for r in truth if 0<=float(r['ros_time'])-epoch<=meta['duration']]
     phase=[]
     for k,a in enumerate(meta['scene_profile']['actors']):
-        times=np.array([float(r['ros_time'])-epoch for r in truth]);wanted,_=loop_motion(a,times)
+        times=np.array([float(r['ros_time'])-epoch for r in truth]);wanted,_=actor_motion(a,times)
         actual=np.array([[float(r['ax'+str(k)]),float(r['ay'+str(k)])] for r in truth])
         phase.append(float(np.linalg.norm(actual-wanted,axis=1).max()))
     stats={}

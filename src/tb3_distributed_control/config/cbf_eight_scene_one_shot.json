@@ -1,0 +1,19 @@
+{
+  "version": "eight_one_shot_2026_12_20",
+  "world": "consensus_obstacle_1.world",
+  "reference": "original eight_slow_slow physical-time trajectory, unchanged",
+  "nominal_formation_radius": 0.4,
+  "nominal_body_proxy_radius": 0.13,
+  "ramp_seconds": 1.0,
+  "minimum_static_surface_gap": 0.45,
+  "minimum_wall_surface_gap": 0.08,
+  "minimum_waiting_surface_gap": 0.25,
+  "minimum_parking_surface_gap": 0.30,
+  "actors": [
+    {"event": 30.0, "trigger_time": 20.0, "target_slot": 0, "radius": 0.18, "speed": 0.05, "parking": [0.3, 1.25], "role": "slow oblique intrusion, then park inside the clear upper lobe"},
+    {"event": 85.0, "trigger_time": 78.0, "target_slot": 2, "radius": 0.22, "speed": 0.10, "parking": [-3.6, 0.5], "role": "medium opposing oblique intrusion, then park outside the left route"},
+    {"event": 150.0, "trigger_time": 143.0, "target_slot": 4, "radius": 0.24, "speed": 0.15, "parking": [-1.08, -3.65], "role": "fast outward lateral intrusion, then park below the lower route"}
+  ],
+  "motion": "wait, one-second smooth acceleration, one-way cruise, smooth stop; no repeat",
+  "scope": "Nominal timing/geometry design only. Actual delayed formation encounters require user-run verification. New scene is not comparable with old periodic runs as the same experiment."
+}

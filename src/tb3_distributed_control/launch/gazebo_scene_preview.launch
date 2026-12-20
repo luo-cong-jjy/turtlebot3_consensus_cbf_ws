@@ -1,6 +1,7 @@
 <launch>
   <!-- Environment preview only: no robots, observer, planner or controller. -->
   <arg name="scene" default="line" />
+  <arg name="scene_profile" default="legacy" />
   <arg name="arena" default="auto" />
   <arg name="reference_mode" default="baseline" />
   <arg name="gui" default="true" />
@@ -14,6 +15,7 @@
   </include>
   <node pkg="tb3_distributed_control" type="cbf_scene_preview.py" name="scene_preview" output="screen" required="true">
     <param name="scene" value="$(arg scene)" />
+    <param name="scene_profile" value="$(arg scene_profile)" />
     <param name="arena" value="$(arg arena)" />
     <param name="reference_mode" value="$(arg reference_mode)" />
     <param name="autoplay" value="$(arg autoplay)" />

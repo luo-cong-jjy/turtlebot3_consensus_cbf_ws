@@ -16,7 +16,7 @@ def save_csv(path,rows):
         w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
 
 
-def summarize(out,truth,epoch,commands,histories,duration,complete,failure,graph):
+def summarize(out,truth,epoch,commands,histories,duration,complete,failure,graph,scene_case=None):
     report=dict(completed=complete,failure=failure,controller_experiment=True,development_only=True,truth_samples=len(truth),graph=graph)
     save_csv(out/'world_truth.csv',truth)
     for i in range(5):
@@ -32,7 +32,7 @@ def summarize(out,truth,epoch,commands,histories,duration,complete,failure,graph
     positions=np.array([[[r['x'+str(i)],r['y'+str(i)]] for r in rows] for i in range(5)])
     offsets=.4*np.c_[np.cos(np.arange(5)*2*np.pi/5),np.sin(np.arange(5)*2*np.pi/5)]
     targets=leader[None]+offsets[:,None];error=np.linalg.norm(positions-targets,axis=2)
-    actors=make_case('eight')['actors'];all_metrics={};pair=[]
+    actors=(scene_case or make_case('eight'))['actors'];all_metrics={};pair=[]
     for i in range(5):
         per_actor={}
         for k,a in enumerate(actors):
@@ -77,7 +77,9 @@ def main():
     p.add_argument('--full-standard',action='store_true',help='Fixed complete 180s latest eight run; verifies full features and task parameters')
     p.add_argument('--delta-limit-diagnostic',action='store_true',help='Simulation-only full V3 with hard increments disabled; distinct diagnostic protocol')
     p.add_argument('--circle-consistency-candidate',action='store_true',help='V3 plus measured circle-association consistency, with original hard increments')
+    p.add_argument('--one-shot-scene',action='store_true',help='Three scheduled one-way intrusions, safe final parking; separate environment from old loops')
     a=p.parse_args()
+    if a.one_shot_scene and a.static_tracking_diagnostic:p.error('One-shot scene is not the static-only diagnostic')
     if a.circle_consistency_candidate and (a.method!='ours' or not a.full_standard or a.static_tracking_diagnostic or a.delta_limit_diagnostic):p.error('Circle candidate requires separate full-standard ours with hard increments')
     if a.delta_limit_diagnostic and (a.method!='ours' or not a.full_standard or a.static_tracking_diagnostic):p.error('Delta diagnosis requires full-standard ours, no static diagnostic')
     if a.teacher_no_static_accumulation and a.method!='teacher_static':p.error('Teacher per-scan override requires --method teacher_static')
@@ -85,13 +87,17 @@ def main():
     if a.successor_backup_guard and a.method!='ours':p.error('--successor-backup-guard requires --method ours')
     full_rule=None
     if a.full_standard:
-        from cbf_eight_full_run import profile,validate_cli,delta_diagnostic_profile,circle_consistency_profile
-        full_rule=(circle_consistency_profile() if a.circle_consistency_candidate else delta_diagnostic_profile() if a.delta_limit_diagnostic else profile());differences=validate_cli(a,full_rule)
+        from cbf_eight_full_run import profile,validate_cli,delta_diagnostic_profile,circle_consistency_profile,one_shot_profile
+        full_rule=(circle_consistency_profile() if a.circle_consistency_candidate else delta_diagnostic_profile() if a.delta_limit_diagnostic else profile())
+        if a.one_shot_scene:full_rule=one_shot_profile(full_rule)
+        differences=validate_cli(a,full_rule)
         if differences:p.error('Full standard requires ours, full 180s, seed733, raw bag and successor guard: '+str(differences))
     if not all(np.isfinite(v) and v>0 for v in (a.duration,a.wall_timeout,a.export_timeout)):
         p.error('Durations and timeouts must be finite and positive')
+    scene_case=make_case('eight','one_shot' if a.one_shot_scene else 'legacy')
     mode='static_diagnostic' if a.static_tracking_diagnostic else 'full'
     if a.method=='teacher_static':mode='teacher_static_per_scan' if a.teacher_no_static_accumulation else 'teacher_static_accumulated'
+    if a.one_shot_scene:mode+='_one_shot'
     if a.successor_backup_guard:mode+='_successor'
     if a.full_standard:mode=full_rule['id']
     stamp=datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d-%H-%M-%S-%f')
@@ -102,6 +108,7 @@ def main():
     if a.full_standard:print('完整标准：等待180秒自动结束；提前中断会保存记录，但不算完整结果。',flush=True)
     if a.delta_limit_diagnostic:print('仿真诊断组：仅关闭硬控制增量界；绝对速度、DCBF和场景保留，不是正式V3资格组。',flush=True)
     if a.circle_consistency_candidate:print('V4候选：恢复原硬增量，仅核查圆形身份与新观测是否矛盾；完整闭环效果待验证。',flush=True)
+    if a.one_shot_scene:print('新单次场景：20/78/143秒起步，30/85/150秒名义交会，单向一次后远离路线停车；不自动折返。',flush=True)
     request=StopRequest();request.install();journal=LiveJournal(out/'live')
     env=os.environ.copy();env.pop('ROS_HOSTNAME',None);env.pop('ROS_NAMESPACE',None)
     children=[];streams=[];truth=[];commands={i:[] for i in range(5)};histories={i:[] for i in range(5)}
@@ -120,7 +127,7 @@ def main():
         env.update(ROS_MASTER_URI='http://127.0.0.1:'+str(port),GAZEBO_MASTER_URI='http://127.0.0.1:'+str(free_port()),ROS_IP='127.0.0.1',ROS_HOME=str(out/'ros'),ROS_LOG_DIR=str(out/'roslog'),OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MPLBACKEND='Agg',TURTLEBOT3_MODEL='burger',GAZEBO_MODEL_DATABASE_URI='')
         os.environ.pop('ROS_HOSTNAME',None);os.environ.pop('ROS_NAMESPACE',None);os.environ.update(env)
         manifest=source_archive(P,out)
-        launch_command=experiment_launch_command(P,a.method,a.duration,out,a.seed,a.gui,a.rviz,a.static_tracking_diagnostic,a.successor_backup_guard,a.teacher_no_static_accumulation,a.delta_limit_diagnostic,a.circle_consistency_candidate)
+        launch_command=experiment_launch_command(P,a.method,a.duration,out,a.seed,a.gui,a.rviz,a.static_tracking_diagnostic,a.successor_backup_guard,a.teacher_no_static_accumulation,a.delta_limit_diagnostic,a.circle_consistency_candidate,a.one_shot_scene)
         if a.method=='teacher_static':
             from cbf_teacher_static_snapshot import identity as teacher_identity
             identity=teacher_identity(P,a.teacher_no_static_accumulation)
@@ -130,7 +137,7 @@ def main():
                 baseline_adapter_changes=['R=0.4 via existing bb parameter','startup readiness barrier','original __main__ log-variable binding'],
                 baseline_is_oct20_integrated_cbf=False)
             identity['controller_sha256']=manifest[identity['controller']]
-        atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,delta_limit_diagnostic=a.delta_limit_diagnostic,circle_consistency_candidate=a.circle_consistency_candidate,successor_backup_guard=a.successor_backup_guard,full_standard=a.full_standard,full_standard_profile=full_rule['id'] if full_rule else None,full_standard_rule=full_rule,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_snapshot='source_snapshot.tar',launch_command=launch_command,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=make_case('eight'),scope=__doc__))
+        atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,delta_limit_diagnostic=a.delta_limit_diagnostic,circle_consistency_candidate=a.circle_consistency_candidate,one_shot_scene=a.one_shot_scene,successor_backup_guard=a.successor_backup_guard,full_standard=a.full_standard,full_standard_profile=full_rule['id'] if full_rule else None,full_standard_rule=full_rule,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_snapshot='source_snapshot.tar',launch_command=launch_command,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=scene_case,scope=__doc__))
         print('控制源码:',identity['controller'],'SHA-256:',identity['controller_sha256'],flush=True)
         if request.event.is_set():raise InterruptedError('Stop requested before startup')
         print('静态检查启动文件（不启动节点）:',launch_command[1],flush=True)
@@ -139,13 +146,16 @@ def main():
                 stdout=preflight,stderr=subprocess.STDOUT,timeout=30)
         if request.event.is_set():raise InterruptedError('Stop requested during launch preflight')
         if check.returncode!=0:raise RuntimeError('Launch preflight failed; see launch_preflight.log')
+        if a.one_shot_scene:
+            from audit_cbf_eight_one_shot import audit as audit_scene
+            atomic_json(out/'one_shot_scene_audit.json',audit_scene(scene_case))
         if a.method=='teacher_static':
             import yaml
             from cbf_teacher_static_snapshot import verify_parameters as verify_teacher_parameters
             with (out/'teacher_protocol_params.yaml').open('w') as f,(out/'teacher_protocol_preflight.log').open('w') as err:
                 checked=subprocess.run([launch_command[0],'--dump-params']+launch_command[1:],cwd=REPO,env=env,stdout=f,stderr=err,timeout=30)
             if checked.returncode!=0:raise RuntimeError('Teacher protocol parameter parsing failed')
-            verification=verify_teacher_parameters(yaml.safe_load((out/'teacher_protocol_params.yaml').read_text()),P,a.teacher_no_static_accumulation,a.duration)
+            verification=verify_teacher_parameters(yaml.safe_load((out/'teacher_protocol_params.yaml').read_text()),P,a.teacher_no_static_accumulation,a.duration,'one_shot' if a.one_shot_scene else 'legacy')
             atomic_json(out/'teacher_protocol_verification.json',verification)
             if not verification['passed']:raise RuntimeError('Teacher protocol mismatch: '+str(verification['differences']))
         if a.full_standard:
@@ -183,7 +193,7 @@ def main():
                 if not accepting.is_set():return
                 if not epochs:epochs.append(msg.ros_timestamp-msg.trajectory_time)
                 journal.append('leader_history',{k:getattr(msg,k) for k in msg.__slots__})
-        actor_names=[b['name'] for b in make_case('eight')['actors']]
+        actor_names=[b['name'] for b in scene_case['actors']]
         def models(msg):
             with lock:
                 if not accepting.is_set():return
@@ -265,6 +275,7 @@ def main():
         with lock:accepting.clear();save_errors.extend(journal.close())
         for stream in streams:stream.close()
         status=dict(exit_reason=exit_reason,method=a.method,static_tracking_diagnostic=a.static_tracking_diagnostic,
+            one_shot_scene=a.one_shot_scene,
             circle_consistency_candidate=a.circle_consistency_candidate,
             delta_limit_diagnostic=a.delta_limit_diagnostic,
             successor_backup_guard=a.successor_backup_guard,
@@ -275,7 +286,7 @@ def main():
             truth_samples=len(truth),live_directory='live',source_snapshot='source_snapshot.tar',
             cbf_export_complete=cbf_export_complete,raw_bag_enabled=not a.no_rosbag)
         status=finalize_capture(out,summarize,(out,truth,epochs[0] if epochs else None,commands,histories,
-            min(a.duration,cutoff),normal_complete and failure is None,failure,graph),status,plot_capture)
+            min(a.duration,cutoff),normal_complete and failure is None,failure,graph,scene_case),status,plot_capture)
         if status['raw_data_saved']:
             payload='实验记录' if status['trajectory_available'] else '启动日志（尚无轨迹数据）'
             print('RUN_SAVED：'+payload+'已保存到 '+str(out),flush=True)

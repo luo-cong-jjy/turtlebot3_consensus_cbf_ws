@@ -1,0 +1,8 @@
+{
+  "version": "eight_one_shot_2026_12_20",
+  "fixed_source_sha256": {
+    "config/cbf_eight_scene_one_shot.json": "ae7339c45dc723fcbc522676e602efc148db2833b07750aeb6e931736f3eac55"
+  },
+  "scene_fingerprint": "ad1cdd5c3fa763f6080ad48fa09526fb209c920eefde42772f6cb55e241bdcdb",
+  "scope": "Original legacy scene retained separately; this protocol freezes only the new single-pass environment."
+}

@@ -527,7 +527,7 @@
     "next_guarded_run": "pending_user",
     "agent_gazebo_runs": 0
   },
-  "current_phase": "V4_circle_consistency_full_user_run_pending",
+  "current_phase": "V4_one_shot_scene_full_user_run_pending",
   "older_version_comparisons": "paused until latest full performance is usable and stable",
   "full_eight_mainline": {
     "document": "docs/八字完整最新版迭代计划_2026-12-18.md",
@@ -589,7 +589,7 @@
     ],
     "limits": "Single development full run; no physical safety certificate, new closed loop, controller change or baseline comparison."
   },
-  "next_action": "User runs run_eight_circle_consistency.sh, same full 180s scene, original hard increments on",
+  "next_action": "User runs run_eight_circle_consistency.sh for full 180s in new one-shot environment; hard increments and V4 algorithm unchanged",
   "current_full_v3_candidate": {
     "date": "2026-12-18",
     "status": "v3_offline_checks_passed_full_user_gazebo_pending",
@@ -972,5 +972,35 @@
     ],
     "report": "docs/增量诊断结果与V4圆模型一致性修复_2026-12-20.md",
     "limits": "One full delta diagnostic run. Frozen ROI association replay is not a new trajectory or physical safety proof."
+  },
+  "one_shot_scene_2026_12_20": {
+    "parent_source": "1527ec30e16ecd7842ac85df81d9270cef570a85",
+    "environment_profile": "eight_one_shot_2026_12_20",
+    "report": "docs/八字单向突入场景_2026-12-20.md",
+    "trigger_times": [
+      20,
+      78,
+      143
+    ],
+    "nominal_encounter_times": [
+      30,
+      85,
+      150
+    ],
+    "speeds": [
+      0.05,
+      0.1,
+      0.15
+    ],
+    "parking_surface_lower_bounds": [
+      0.4098166086,
+      1.0510240777,
+      0.5121301302
+    ],
+    "tests_passed": 507,
+    "assistant_gazebo_runs": 0,
+    "closed_loop_status": "pending_user",
+    "old_environment": "preserved; not same-condition comparison",
+    "control_core": "byte-identical to parent"
   }
 }

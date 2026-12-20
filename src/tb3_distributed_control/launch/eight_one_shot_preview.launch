@@ -1,0 +1,16 @@
+<launch>
+  <!-- Environment only, with the original four statics/fence. No robots. -->
+  <arg name="gui" default="true"/>
+  <arg name="autoplay" default="true"/>
+  <arg name="start_time" default="0"/>
+  <arg name="output_dir" default=""/>
+  <include file="$(find tb3_distributed_control)/launch/gazebo_scene_preview.launch">
+    <arg name="scene" value="eight"/>
+    <arg name="reference_mode" value="baseline"/>
+    <arg name="scene_profile" value="one_shot"/>
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="autoplay" value="$(arg autoplay)"/>
+    <arg name="start_time" value="$(arg start_time)"/>
+    <arg name="output_dir" value="$(arg output_dir)"/>
+  </include>
+</launch>

@@ -14,12 +14,12 @@ import sys
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parent/'tests'))
 from design_cbf_scenario_suite import reference,actor_motion as design_actor_motion,audit_case
-from cbf_baseline_scene import make_case,loop_motion
+from cbf_baseline_scene import make_case,actor_motion as baseline_actor_motion
 from cbf_scene_arena import prepare_case,preview_reference
 
 
 def actor_motion(actor,t):
-    return loop_motion(actor,t) if actor.get('motion')=='periodic_round_trip' else design_actor_motion(actor,t)
+    return baseline_actor_motion(actor,t) if actor.get('motion') in ('periodic_round_trip','single_pass') else design_actor_motion(actor,t)
 
 
 def visual(name,xy,size,color,yaw=0.,z=.012):
@@ -65,7 +65,7 @@ class ScenePreview:
         self.lock=threading.RLock();self.playing=False;self.elapsed=0.;self.last=0.;self.closed=False;self.run=0
         manifest=Path(rospy.get_param('~manifest'));mode=rospy.get_param('~reference_mode','baseline');kind=rospy.get_param('~scene','line');arena=rospy.get_param('~arena','auto')
         if mode=='baseline':
-            self.case=make_case(kind)
+            self.case=make_case(kind,rospy.get_param('~scene_profile','legacy'))
             if arena not in ('auto',self.case['arena_name']):raise ValueError('Baseline world is fixed by original launch; automatic fitting is disabled')
         elif mode=='design':
             self.case=next(c for c in json.loads(manifest.read_text())['primary_cases'] if c['kind']==kind)

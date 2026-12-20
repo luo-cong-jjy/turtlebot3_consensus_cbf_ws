@@ -3,6 +3,8 @@
   
   
   <arg name="method" default="ours"/>
+  <arg name="scene_profile" default="legacy"/>
+  <param name="/eight_scene/profile" value="$(arg scene_profile)" type="str"/>
   <arg name="successor_backup_guard" default="false"/>
   <param name="/cbf/mpc/successor_backup_guard" value="$(arg successor_backup_guard)" type="bool"/>
   <arg name="leader_line_velocity" default="0.15"/>

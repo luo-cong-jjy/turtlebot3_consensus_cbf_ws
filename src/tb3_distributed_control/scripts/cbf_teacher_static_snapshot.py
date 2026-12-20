@@ -46,7 +46,7 @@ def identity(package=P,per_scan=False):
         static_accumulation_override='disabled for per-scan diagnostic' if per_scan else None)
 
 
-def verify_parameters(params,package=P,per_scan=False,duration=180.):
+def verify_parameters(params,package=P,per_scan=False,duration=180.,scene_profile='legacy'):
     """Check original controller settings and current task before any launch."""
     import yaml
     p=Path(package);source=verify_snapshot(p)
@@ -58,6 +58,7 @@ def verify_parameters(params,package=P,per_scan=False,duration=180.):
         '/cbf/dual_warm_start':True,'/cbf/stagger_callbacks':True,
         '/cbf/recovery_gamma':.03,'/cbf/stall_recovery':True,
         '/cbf/trajectory_type':'eight_slow_slow','/eight_scene/method':'teacher_static',
+        '/eight_scene/profile':scene_profile,
         '/cbf/world_file':str((p/'worlds/consensus_obstacle_1.world').resolve()),
         '/tb3_virtual_leader/leader_node/trajectory_type':'eight_slow_slow',
         '/tb3_virtual_leader/leader_node/total_time':duration,
@@ -67,7 +68,7 @@ def verify_parameters(params,package=P,per_scan=False,duration=180.):
     for i in range(5):required['/teacher_controller_'+str(i)+'/static_accumulation']=not per_scan
     differences={}
     for k,wanted in required.items():
-        actual=params.get(k)
+        actual=params.get(k,'legacy') if k=='/eight_scene/profile' else params.get(k)
         if isinstance(wanted,bool):same=isinstance(actual,bool) and actual==wanted
         elif isinstance(wanted,(int,float)):same=isinstance(actual,(int,float)) and not isinstance(actual,bool) and math.isclose(actual,wanted,abs_tol=1e-9,rel_tol=1e-9)
         else:same=actual==wanted
@@ -75,5 +76,12 @@ def verify_parameters(params,package=P,per_scan=False,duration=180.):
     rule=json.loads((p/'config/cbf_eight_latest_full.json').read_text())
     for relative,expected in rule['fixed_source_sha256'].items():
         if hashlib.sha256((p/relative).read_bytes()).hexdigest()!=expected:differences[relative]='Current scene/task source changed'
+    if scene_profile=='one_shot':
+        from cbf_baseline_scene import make_case
+        frozen=json.loads((p/'config/cbf_eight_one_shot_protocol.json').read_text())
+        for relative,expected in frozen['fixed_source_sha256'].items():
+            if hashlib.sha256((p/relative).read_bytes()).hexdigest()!=expected:differences[relative]='One-shot scene source changed'
+        if hashlib.sha256(json.dumps(make_case('eight','one_shot'),sort_keys=True).encode()).hexdigest()!=frozen['scene_fingerprint']:
+            differences['scene_fingerprint']='One-shot scene construction changed'
     return dict(passed=not differences,differences=differences,source_tag=source['tag'],
         static_accumulation=not per_scan,scope='Historical source and same-task preflight only; not a Gazebo run')

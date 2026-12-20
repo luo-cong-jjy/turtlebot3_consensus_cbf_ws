@@ -33,6 +33,19 @@ def circle_consistency_profile(package=P):
     return rule
 
 
+def one_shot_profile(rule,package=P):
+    rule=json.loads(json.dumps(rule))
+    frozen=json.loads((Path(package)/'config/cbf_eight_one_shot_protocol.json').read_text())
+    rule['parent_environment_profile']='eight_dynamic_v2_2026_12_14'
+    rule['id']+='_one_shot';rule['scene_profile']='one_shot'
+    rule['required_parameters']['/eight_scene/profile']='one_shot'
+    rule['fixed_source_sha256'].pop('config/cbf_eight_scene_v2.json',None)
+    rule['fixed_source_sha256'].update(frozen['fixed_source_sha256'])
+    rule['scene_fingerprint']=frozen['scene_fingerprint']
+    rule['qualification']+=' New single-pass environment; do not compare as identical to old periodic runs.'
+    return rule
+
+
 def validate_cli(args,rule):
     expected=dict(method='ours',duration=rule['duration'],seed=rule['seed'],static_tracking_diagnostic=False,
                   successor_backup_guard=True,no_rosbag=False)
@@ -59,7 +72,10 @@ def verify_parameters(params,package=P,rule=None):
     for relative,digest in rule['fixed_source_sha256'].items():
         f=package/relative;actual=hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
         if actual!=digest:bad[relative]=dict(expected=digest,actual=actual)
-    fingerprint=hashlib.sha256(json.dumps(make_case('eight'),sort_keys=True).encode()).hexdigest()
+    selected_scene=rule.get('scene_profile','legacy')
+    if params.get('/eight_scene/profile','legacy')!=selected_scene:
+        bad['/eight_scene/profile']=dict(expected=selected_scene,actual=params.get('/eight_scene/profile'))
+    fingerprint=hashlib.sha256(json.dumps(make_case('eight',selected_scene),sort_keys=True).encode()).hexdigest()
     if fingerprint!=rule['scene_fingerprint']:bad['scene_fingerprint']=dict(expected=rule['scene_fingerprint'],actual=fingerprint)
     world=str((package/rule['world_relativepath']).resolve())
     if params.get('/cbf/world_file')!=world:bad['/cbf/world_file']=dict(expected=world,actual=params.get('/cbf/world_file'))

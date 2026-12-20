@@ -16,7 +16,8 @@ def source_archive(package,output):
     return manifest
 
 
-def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False,successor_guard=False,teacher_per_scan=False,delta_diagnostic=False,circle_candidate=False):
+def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False,successor_guard=False,teacher_per_scan=False,delta_diagnostic=False,circle_candidate=False,one_shot_scene=False):
+    if one_shot_scene and diagnostic:raise ValueError('One-shot scene is separate from static tracking diagnosis')
     if circle_candidate and (method!='ours' or diagnostic or teacher_per_scan or delta_diagnostic):
         raise ValueError('Circle consistency needs its separate delta-enabled ours entry')
     if delta_diagnostic and (method!='ours' or diagnostic or teacher_per_scan):
@@ -35,6 +36,7 @@ def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagn
         'open_rviz:='+str(rviz).lower()]
     if successor_guard:command.append('successor_backup_guard:=true')
     if teacher_per_scan:command.append('static_accumulation:=false')
+    if one_shot_scene:command.append('scene_profile:=one_shot')
     return command
 
 

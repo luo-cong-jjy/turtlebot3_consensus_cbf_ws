@@ -55,6 +55,54 @@ def loop_motion(a,t):
     return np.asarray(a['center'])+displacement[...,None]*direction,speed[...,None]*direction
 
 
+def one_shot_motion(a,t):
+    """A single C2 start/cruise/stop pass; fixed poses before/after the episode."""
+    t=np.asarray(t,dtype=float)
+    if not np.isfinite(t).all():raise ValueError('Nonfinite actor time')
+    v=float(a['speed']);r=float(a['ramp_seconds']);length=float(a['travel_distance'])
+    cruise=length/v-r
+    if v<=0 or r<=0 or cruise<0:raise ValueError('Invalid one-shot motion profile')
+    age=t-a['start_time'];up=np.clip(age,0.,r);flat=np.clip(age-r,0.,cruise);down=np.clip(age-r-cruise,0.,r)
+    distance=.5*v*(up-r/np.pi*np.sin(np.pi*up/r))+v*flat+.5*v*(down+r/np.pi*np.sin(np.pi*down/r))
+    speed=np.where((age>=0)&(age<r),.5*v*(1-np.cos(np.pi*up/r)),
+        np.where((age>=r)&(age<r+cruise),v,
+            np.where((age>=r+cruise)&(age<2*r+cruise),.5*v*(1+np.cos(np.pi*down/r)),0.)))
+    position=np.asarray(a['initial'])+distance[...,None]*np.asarray(a['direction'])
+    position=np.where((t>=a['end_time'])[...,None],np.asarray(a['final']),position)
+    return position,speed[...,None]*np.asarray(a['direction'])
+
+
+def actor_motion(a,t):
+    if a.get('motion')=='single_pass':return one_shot_motion(a,t)
+    return loop_motion(a,t)
+
+
+def make_one_shot_eight_case():
+    path=PACKAGE/'config/cbf_eight_scene_one_shot.json';profile=json.loads(path.read_text())
+    cfg=parameters('eight');actors=[];ramp=float(profile['ramp_seconds']);R=profile['nominal_formation_radius']
+    for i,spec in enumerate(profile['actors']):
+        event=float(spec['event']);start_time=float(spec['trigger_time']);speed=float(spec['speed'])
+        # baseline_reference carries +dt. Remove it to anchor at physical
+        # logical event time, as used by the independent world evaluator.
+        p,_=baseline_reference('eight',np.array([event-cfg['lookahead']]))
+        slot=spec['target_slot'];cross=p[0]+R*np.array([np.cos(2*np.pi*slot/5),np.sin(2*np.pi*slot/5)])
+        final=np.asarray(spec['parking'],float);direction=final-cross;after=float(np.linalg.norm(direction));direction/=after
+        lead=event-start_time
+        if lead<ramp or after<=speed*ramp/2:raise ValueError('Encounter must be in the cruise interval')
+        initial=cross-speed*(lead-ramp/2)*direction;length=float(np.linalg.norm(final-initial))
+        end_time=start_time+length/speed+ramp
+        if not 0<=start_time<event<end_time<cfg['duration']:raise ValueError('One-shot episode outside mission')
+        actors.append(dict(name='baseline_eight_actor_'+str(i),center=cross.tolist(),initial=initial.tolist(),final=final.tolist(),
+            direction=direction.tolist(),event=event,target_slot=slot,radius=spec['radius'],speed=speed,motion='single_pass',
+            start_time=start_time,end_time=end_time,ramp_seconds=ramp,travel_distance=length,
+            nominal_formation_radius=R,role=spec['role']))
+    return dict(kind='eight',duration=cfg['duration'],reference_mode='exact_baseline',baseline=cfg,actors=actors,
+        arena_name='simulation',reference_mode_marker='baseline_trajectory_unmodified',loop_playback=False,
+        scene_profile='one_shot',environment_profile=profile['version'],
+        environment_profile_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+        qualification='Environment-only one-way episodes; nominal timings/parking checked, no closed-loop success claim')
+
+
 
 def world_name(kind):
     return 'consensus_obstacle_1.world' if kind=='eight' else 'consensus_empty.world' if kind=='s_arc' else 'consensus_obstacle_real_experiment_line.world' if kind=='line' else 'consensus_obstacle_real_experiment.world'
@@ -74,7 +122,11 @@ def static_clearance(kind,center,direction,amplitude,radius=.12):
                 minimum=min(minimum,float(d.min()))
     return minimum
 
-def make_case(kind):
+def make_case(kind,scene_profile='legacy'):
+    if scene_profile=='one_shot':
+        if kind!='eight':raise ValueError('One-shot scene currently defined for the eight route only')
+        return make_one_shot_eight_case()
+    if scene_profile!='legacy':raise ValueError('Unknown baseline scene profile')
     cfg=parameters(kind);duration=cfg['duration']
     profile_path=PACKAGE/'config/cbf_eight_scene_v2.json'
     profile=json.loads(profile_path.read_text()) if kind=='eight' else None

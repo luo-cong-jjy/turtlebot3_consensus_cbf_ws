@@ -1,5 +1,7 @@
 <?xml version="1.0" ?>
 <launch>
+  <arg name="scene_profile" default="legacy"/>
+  <param name="/eight_scene/profile" value="$(arg scene_profile)" type="str"/>
   <arg name="method" default="teacher_static"/>
   <arg name="successor_backup_guard" default="false"/>
   <arg name="leader_line_velocity" default="0.15"/>

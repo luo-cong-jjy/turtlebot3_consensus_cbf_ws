@@ -1,6 +1,7 @@
 <launch>
   <!-- Simulation diagnosis only. Original latest entry remains unchanged. -->
   <arg name="method" default="ours"/>
+  <arg name="scene_profile" default="legacy"/>
   <arg name="total_time" default="180"/>
   <arg name="output_dir" default=""/>
   <arg name="gazebo_seed" default="733"/>
@@ -9,6 +10,7 @@
   <arg name="successor_backup_guard" default="true"/>
   <include file="$(find tb3_distributed_control)/launch/eight_dynamic_development.launch">
     <arg name="method" value="$(arg method)"/>
+    <arg name="scene_profile" value="$(arg scene_profile)"/>
     <arg name="total_time" value="$(arg total_time)"/>
     <arg name="output_dir" value="$(arg output_dir)"/>
     <arg name="gazebo_seed" value="$(arg gazebo_seed)"/>
