@@ -527,7 +527,7 @@
     "next_guarded_run": "pending_user",
     "agent_gazebo_runs": 0
   },
-  "current_phase": "V4_one_shot_scene_full_user_run_pending",
+  "current_phase": "V4_inside_out_scene_full_user_run_pending",
   "older_version_comparisons": "paused until latest full performance is usable and stable",
   "full_eight_mainline": {
     "document": "docs/八字完整最新版迭代计划_2026-12-18.md",
@@ -589,7 +589,7 @@
     ],
     "limits": "Single development full run; no physical safety certificate, new closed loop, controller change or baseline comparison."
   },
-  "next_action": "User runs run_eight_circle_consistency.sh for full 180s in new one-shot environment; hard increments and V4 algorithm unchanged",
+  "next_action": "User runs run_eight_circle_consistency.sh for full 180s; all three obstacles cross inside-to-outside once and park outside; control algorithm unchanged",
   "current_full_v3_candidate": {
     "date": "2026-12-18",
     "status": "v3_offline_checks_passed_full_user_gazebo_pending",
@@ -1002,5 +1002,44 @@
     "closed_loop_status": "pending_user",
     "old_environment": "preserved; not same-condition comparison",
     "control_core": "byte-identical to parent"
+  },
+  "inside_out_scene_2026_12_20": {
+    "parent_source": "e7b1d73d2cc8b718f3afe72aeb0cd18f8b346682",
+    "report": "docs/八字由内向外单次穿越_2026-12-20.md",
+    "environment_profile": "eight_inside_out_2026_12_20",
+    "trigger_times": [
+      20,
+      78,
+      143
+    ],
+    "nominal_encounter_times": [
+      40,
+      85,
+      150
+    ],
+    "final_positions": [
+      [
+        1.55,
+        3.6
+      ],
+      [
+        -3.6,
+        0.5
+      ],
+      [
+        -1.08,
+        -3.65
+      ]
+    ],
+    "parking_surface_lower_bounds": [
+      0.4697954888,
+      1.0510240777,
+      0.5121301302
+    ],
+    "starts_inside_all_five": true,
+    "parks_outside_all_five": true,
+    "tests_passed": 508,
+    "assistant_gazebo_runs": 0,
+    "closed_loop_status": "pending_user"
   }
 }

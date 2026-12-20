@@ -7,6 +7,13 @@ P=Path(__file__).resolve().parents[2];sys.path.insert(0,str(P/'scripts'))
 from cbf_baseline_scene import make_case,baseline_reference,actor_motion,static_clearance
 
 
+def inside_eight_lobes(points):
+    """Geometric interior of the original closed figure eight, not its hull."""
+    points=np.asarray(points,float);x=points[...,0]-.3;y=points[...,1]
+    half_width=2*np.abs(y)*np.sqrt(np.maximum(0.,1-(y/2.5)**2))
+    return (np.abs(y)<2.5)&(np.abs(x)<half_width)
+
+
 def audit(case=None):
     case=case or make_case('eight','one_shot');profile=json.loads((P/'config/cbf_eight_scene_one_shot.json').read_text())
     dt=.02;t=np.arange(0.,180.+dt/2,dt);leader,_=baseline_reference('eight',t-.1)
@@ -14,9 +21,26 @@ def audit(case=None):
     R=profile['nominal_formation_radius'];body=profile['nominal_body_proxy_radius']
     offsets=R*np.c_[np.cos(2*np.pi*np.arange(5)/5),np.sin(2*np.pi*np.arange(5)/5)]
     robots=leader[None]+offsets[:,None];leader_bound=float(np.hypot(2.5/15,2.5/30));time_reserve=leader_bound*dt/2
+    # Also check the full closed geometric contour, including the small part
+    # not reached in 180s. This does not change/extend the actual timed target.
+    phase=np.linspace(0.,2*np.pi,20001);closed=np.c_[.3+2.5*np.sin(2*phase),2.5*np.sin(phase)]
+    contour_reserve=float(np.hypot(5.,2.5)*np.pi/20000)
     actors=[];motions=[];sweeps=[]
     for a in case['actors']:
         initial=np.array(a['initial']);final=np.array(a['final']);direction=np.array(a['direction']);radius=a['radius']
+        assert bool(inside_eight_lobes(initial)), 'Actor must start inside an original leader lobe'
+        assert np.all(inside_eight_lobes(initial-offsets)), 'Start must be inside all five translated contours'
+        inner_gap=float(np.linalg.norm(closed-initial,axis=1).min()-radius-contour_reserve)
+        assert inner_gap>=profile['minimum_initial_inner_surface_gap'], 'Initial actor disk protrudes from lobe'
+        segment=np.linspace(initial,final,1001);crossings=[]
+        for offset in offsets:
+            within=inside_eight_lobes(segment-offset)
+            assert within[0] and not within[-1], 'Each path must be crossed from inside to outside'
+            count=int(np.count_nonzero(np.diff(within.astype(int))))
+            assert count==1, 'Must leave each contour once without re-entering'
+            crossings.append(count)
+        closed_parking=float(min(np.linalg.norm(closed+offset-final,axis=1).min() for offset in offsets)-radius-body-contour_reserve)
+        assert closed_parking>=profile['minimum_parking_surface_gap'], 'Parking blocks a closed nominal contour'
         moving,velocity=actor_motion(a,t);motions.append(moving);projection=(moving-initial)@direction
         assert np.diff(projection).min()>=-1e-12 and (velocity@direction).min()>=-1e-12
         assert np.linalg.norm(velocity,axis=1).max()<=a['speed']+1e-12
@@ -46,6 +70,8 @@ def audit(case=None):
             parking_surface_gap=parking,parking_continuous_lower_bound=parking-time_reserve,
             static_continuous_lower_bound=static-static_reserve,wall_surface_gap=wall,
             event_center_distance=float(np.linalg.norm(at[0]-target)),event_nominal_proxy_gap=-radius-body,
+            starts_inside_all_five=True,parks_outside_all_five=True,contour_crossings=crossings,
+            initial_inner_surface_lower_bound=inner_gap,closed_contour_parking_lower_bound=closed_parking,
             nominal_overlap_episodes=episodes))
     pairs=[]
     for i in range(3):
@@ -56,7 +82,7 @@ def audit(case=None):
             pairs.append(dict(actors=[i,j],time_synchronized_surface_lower_bound=gap-reserve))
     return dict(passed=True,environment_profile=case['environment_profile'],duration=180.,formation_radius=R,
         body_proxy_radius=body,original_four_statics_and_fence=True,actors=actors,actor_pairs=pairs,
-        time_grid=dt,nominal_time_discretization_reserve=time_reserve,loop_playback=False,
+        time_grid=dt,nominal_time_discretization_reserve=time_reserve,loop_playback=False,traversal='inside_to_outside',
         robot_experiments=0,limits='Nominal timing and sampled geometry with Lipschitz reserves only; no actual arrival, sensor-estimate, physical contact or closed-loop safety guarantee.')
 
 

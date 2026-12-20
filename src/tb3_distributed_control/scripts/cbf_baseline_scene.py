@@ -98,7 +98,7 @@ def make_one_shot_eight_case():
             nominal_formation_radius=R,role=spec['role']))
     return dict(kind='eight',duration=cfg['duration'],reference_mode='exact_baseline',baseline=cfg,actors=actors,
         arena_name='simulation',reference_mode_marker='baseline_trajectory_unmodified',loop_playback=False,
-        scene_profile='one_shot',environment_profile=profile['version'],
+        scene_profile='one_shot',environment_profile=profile['version'],traversal=profile['traversal'],
         environment_profile_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
         qualification='Environment-only one-way episodes; nominal timings/parking checked, no closed-loop success claim')
 

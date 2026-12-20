@@ -108,7 +108,10 @@ def main():
     if a.full_standard:print('完整标准：等待180秒自动结束；提前中断会保存记录，但不算完整结果。',flush=True)
     if a.delta_limit_diagnostic:print('仿真诊断组：仅关闭硬控制增量界；绝对速度、DCBF和场景保留，不是正式V3资格组。',flush=True)
     if a.circle_consistency_candidate:print('V4候选：恢复原硬增量，仅核查圆形身份与新观测是否矛盾；完整闭环效果待验证。',flush=True)
-    if a.one_shot_scene:print('新单次场景：20/78/143秒起步，30/85/150秒名义交会，单向一次后远离路线停车；不自动折返。',flush=True)
+    if a.one_shot_scene:
+        starts='/'.join(format(actor['start_time'],'g') for actor in scene_case['actors'])
+        events='/'.join(format(actor['event'],'g') for actor in scene_case['actors'])
+        print('由内向外单次场景：'+starts+'秒起步，'+events+'秒名义交会，穿出后停在轨迹外侧；不自动折返。',flush=True)
     request=StopRequest();request.install();journal=LiveJournal(out/'live')
     env=os.environ.copy();env.pop('ROS_HOSTNAME',None);env.pop('ROS_NAMESPACE',None)
     children=[];streams=[];truth=[];commands={i:[] for i in range(5)};histories={i:[] for i in range(5)}

@@ -1,8 +1,9 @@
 {
-  "version": "eight_one_shot_2026_12_20",
+  "version": "eight_inside_out_2026_12_20",
   "fixed_source_sha256": {
-    "config/cbf_eight_scene_one_shot.json": "ae7339c45dc723fcbc522676e602efc148db2833b07750aeb6e931736f3eac55"
+    "config/cbf_eight_scene_one_shot.json": "ddd91e2a4d38f2fe8b9493d1edd4d39516b602417e8a77472792ac9414957614"
   },
-  "scene_fingerprint": "ad1cdd5c3fa763f6080ad48fa09526fb209c920eefde42772f6cb55e241bdcdb",
-  "scope": "Original legacy scene retained separately; this protocol freezes only the new single-pass environment."
+  "scene_fingerprint": "04c81d06542a23b5abd9998c6debe4db790bd774374ef88aca9d3004199bacaf",
+  "scope": "Inside-to-outside single-pass environment; old inward and periodic environments retained as distinct historical source versions.",
+  "profile_suffix": "_one_shot_inside_out"
 }

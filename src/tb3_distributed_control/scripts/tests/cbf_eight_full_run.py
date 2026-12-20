@@ -37,7 +37,7 @@ def one_shot_profile(rule,package=P):
     rule=json.loads(json.dumps(rule))
     frozen=json.loads((Path(package)/'config/cbf_eight_one_shot_protocol.json').read_text())
     rule['parent_environment_profile']='eight_dynamic_v2_2026_12_14'
-    rule['id']+='_one_shot';rule['scene_profile']='one_shot'
+    rule['id']+=frozen.get('profile_suffix','_one_shot');rule['scene_profile']='one_shot'
     rule['required_parameters']['/eight_scene/profile']='one_shot'
     rule['fixed_source_sha256'].pop('config/cbf_eight_scene_v2.json',None)
     rule['fixed_source_sha256'].update(frozen['fixed_source_sha256'])

@@ -14,6 +14,7 @@ class OneShotSceneTests(unittest.TestCase):
     def test_each_episode_hits_the_original_physical_time_route_once(self):
         case=make_case('eight','one_shot');self.assertFalse(case['loop_playback'])
         self.assertEqual([a['start_time'] for a in case['actors']],[20.,78.,143.])
+        self.assertEqual([a['event'] for a in case['actors']],[40.,85.,150.])
         for a in case['actors']:
             p,v=actor_motion(a,np.array([a['event']]))
             leader,_=baseline_reference('eight',np.array([a['event']-.1]));i=a['target_slot']
@@ -45,12 +46,29 @@ class OneShotSceneTests(unittest.TestCase):
             self.assertGreater(a['static_continuous_lower_bound'],.45)
             self.assertGreater(a['wall_surface_gap'],.08)
             self.assertLess(a['event_nominal_proxy_gap'],0.)
+            self.assertTrue(a['starts_inside_all_five'] and a['parks_outside_all_five'])
+            self.assertEqual(a['contour_crossings'],[1]*5)
+            self.assertGreater(a['initial_inner_surface_lower_bound'],.05)
+            self.assertGreater(a['closed_contour_parking_lower_bound'],.30)
+
+    def test_previous_clear_but_inward_parking_design_is_rejected(self):
+        case=copy.deepcopy(make_case('eight','one_shot'));a=case['actors'][0]
+        cross,_=baseline_reference('eight',np.array([30.-.1]));cross=cross[0]+np.array([.4,0.])
+        final=np.array([.3,1.25]);direction=final-cross;direction/=np.linalg.norm(direction)
+        initial=cross-a['speed']*(30.-20.-.5)*direction;length=float(np.linalg.norm(final-initial))
+        a.update(event=30.,target_slot=0,center=cross.tolist(),initial=initial.tolist(),final=final.tolist(),
+            direction=direction.tolist(),travel_distance=length,end_time=20.+length/a['speed']+1.)
+        # The old endpoint had positive parking clearance but was inside the
+        # upper lobe. The new requirement must reject this geometrically.
+        with self.assertRaisesRegex(AssertionError,'start inside'):
+            audit(case)
 
     def test_new_protocol_cannot_be_labelled_as_old_loop_scene(self):
         base=circle_consistency_profile();rule=one_shot_profile(base)
         self.assertEqual(base['effective_model'],rule['effective_model'])
         self.assertNotEqual(base['scene_fingerprint'],rule['scene_fingerprint'])
         self.assertNotIn('scene_profile',base)
+        self.assertTrue(rule['id'].endswith('_one_shot_inside_out'))
         params=dict(rule['required_parameters']);params['/cbf/world_file']=str(P/'worlds/consensus_obstacle_1.world')
         self.assertTrue(verify_parameters(params,rule=rule)['passed'])
         self.assertFalse(verify_parameters(params,rule=base)['passed'])
@@ -59,7 +77,7 @@ class OneShotSceneTests(unittest.TestCase):
 
     def test_evaluator_uses_the_selected_scene_not_hidden_legacy_actor_definitions(self):
         case=copy.deepcopy(make_case('eight','one_shot'));case['actors'][0]['name']='custom_selected_actor'
-        t=np.array([0.,30.,85.,150.,179.9]);leader,_=baseline_reference('eight',t-.1);truth=[]
+        t=np.array([0.,40.,85.,150.,179.9]);leader,_=baseline_reference('eight',t-.1);truth=[]
         for k,value in enumerate(t):
             row=dict(ros_time=10.+float(value))
             for i in range(5):
@@ -72,7 +90,7 @@ class OneShotSceneTests(unittest.TestCase):
             path=Path(directory);summarize(path,truth,10.,{i:[] for i in range(5)},{i:[] for i in range(5)},180.,True,None,None,case)
             r=json.loads((path/'evaluation.json').read_text())
             self.assertIn('custom_selected_actor',r['robots']['0']['actors'])
-            self.assertAlmostEqual(r['robots']['0']['actors']['custom_selected_actor']['minimum_proxy_surface_gap'],-.31)
+            self.assertAlmostEqual(r['robots']['1']['actors']['custom_selected_actor']['minimum_proxy_surface_gap'],-.31)
 
 
 if __name__=='__main__':unittest.main()
