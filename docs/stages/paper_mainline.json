@@ -527,7 +527,7 @@
     "next_guarded_run": "pending_user",
     "agent_gazebo_runs": 0
   },
-  "current_phase": "arrow_full_run_failed_read_only_review_complete",
+  "current_phase": "autonomous_candidate_update_preference_full_user_run_pending",
   "older_version_comparisons": "paused until latest full performance is usable and stable",
   "full_eight_mainline": {
     "document": "docs/八字完整最新版迭代计划_2026-12-18.md",
@@ -589,7 +589,7 @@
     ],
     "limits": "Single development full run; no physical safety certificate, new closed loop, controller change or baseline comparison."
   },
-  "next_action": "Keep arrow scene; fix own O1 side-choice/continued feasibility under original delta, and motion-observation lifecycle independently before next full user run",
+  "next_action": "User full180s same arrow scene via run_eight_candidate_update.sh; no prescribed side, original hard model",
   "current_full_v3_candidate": {
     "date": "2026-12-18",
     "status": "v3_offline_checks_passed_full_user_gazebo_pending",
@@ -1071,5 +1071,16 @@
       "tb3_0": 42.339
     },
     "notes": "Finite grids do not prove continuous infeasibility; 65s certificate concerns frozen estimated model only; no global scenario-feasibility proof"
+  },
+  "candidate_update_preference_2026_12_20": {
+    "parent": "bb7ad47d4e8ca7e1b8b071c4d7e84353cd571b72",
+    "report": "docs/首交会自主候选审计与更新余量优先_2026-12-20.md",
+    "recorded_inputs": 213,
+    "reproduced_decisions": 209,
+    "changed_reproduced_decisions": 8,
+    "tests_passed": 520,
+    "assistant_gazebo_runs": 0,
+    "closed_loop": "pending_user",
+    "unresolved": "long-lived motion-observation degradation and whole-run stability"
   }
 }

@@ -1544,6 +1544,7 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     if lifecycle:memory['spatial_request_valid']=False
     previous_probe = memory.pop('return_admission_previous', None)
     previous_external = memory.pop('return_admission_external', None)
+    outbound_previous = memory.pop('spatial_outbound_external',None)
     n, dt = config['horizon'], config['dt']
     extra_levels=spatial_lateral_extras(config)
     shift_durations=spatial_shift_durations(config)
@@ -1794,6 +1795,15 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
         for j in return_indices:
             valid[j] = descriptors[j]['duration'] in admitted
     full_valid=valid.copy()
+    outbound_detail=None
+    if config.get('spatial_outbound_update_preference',False) and not (old is None and valid[0]):
+        from mpc_dcbf_candidate_update import prefer_update_reserve
+        _check_preview_budget(config)
+        update=return_forecast_stability(states,soft_h[focus:focus+1],[obs],outbound_previous,source_stamp,config)
+        memory['spatial_outbound_external']=dict(stamp=source_stamp,obstacles=deepcopy([obs]))
+        preserved=returning|np.array([d['side']==0 for d in descriptors])
+        valid,outbound_detail=prefer_update_reserve(valid,preserved,update)
+        _check_preview_budget(config)
     prefix_scope = False
     if old is None and valid[0]:
         return abstain('nominal_preview_clear')
@@ -1880,6 +1890,7 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
             memory['spatial_summary'].update(lifecycle=lifecycle_detail,motion_qualification=motion_details)
         if handoff is not None:memory['spatial_summary']['focus_handoff']=handoff
         if admission is not None:memory['spatial_summary']['return_admission'] = admission
+        if outbound_detail is not None:memory['spatial_summary']['outbound_update_preference']=outbound_detail
         return _legacy_continuous_guidance(state, goals, obstacles, config, memory)
     error = states[:, :, :2] - targets[None]
     score = np.mean(np.sum(error**2, axis=2), axis=1) + .2*np.sum(error[:, -1]**2, axis=1)
@@ -1942,6 +1953,10 @@ def _spatial_pass_guidance_active(state, goals, obstacles, config, memory):
     if lifecycle:
         memory['spatial_summary'].update(lifecycle=lifecycle_detail,motion_qualification=motion_details,
             request_qualification=dict(valid=True,scope='original_all_obstacle_hard_prefix',execution_promise=False))
+    if outbound_detail is not None:
+        outbound_detail['selected_reserved_h']=(outbound_detail['reserved_min_h'][chosen]
+            if outbound_detail.get('assessed') else None)
+        memory['spatial_summary']['outbound_update_preference']=outbound_detail
     return vectors, 1., predicted[1:, 2].copy()
 
 

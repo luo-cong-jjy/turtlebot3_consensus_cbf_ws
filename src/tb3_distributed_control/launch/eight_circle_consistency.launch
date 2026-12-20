@@ -1,6 +1,7 @@
 <launch>
   <!-- Candidate only: V3 with normal hard increments and one association fix. -->
   <arg name="method" default="ours"/>
+  <arg name="outbound_update_preference" default="false"/>
   <arg name="scene_profile" default="legacy"/>
   <arg name="total_time" default="180"/>
   <arg name="output_dir" default=""/>
@@ -19,5 +20,6 @@
     <arg name="successor_backup_guard" value="$(arg successor_backup_guard)"/>
   </include>
   <param name="/cbf/dynamic/circle_hypothesis_consistency" value="true" type="bool"/>
+  <param name="/cbf/mpc/spatial_outbound_update_preference" value="$(arg outbound_update_preference)" type="bool"/>
   <param name="/cbf/research_protection_mode" value="eight_v4_circle_consistency_candidate" type="str"/>
 </launch>

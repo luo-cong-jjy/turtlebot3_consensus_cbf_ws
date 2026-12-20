@@ -54,6 +54,14 @@ def validate_cli(args,rule):
     return {k:dict(expected=v,actual=getattr(args,k)) for k,v in expected.items() if getattr(args,k)!=v}
 
 
+def outbound_update_profile(rule):
+    rule=json.loads(json.dumps(rule));rule['parent_candidate_profile']=rule['id']
+    rule['id']+='_update_preference'
+    rule['required_parameters']['/cbf/mpc/spatial_outbound_update_preference']=True
+    rule['qualification']+=' Autonomous preference among existing qualified candidates; forecast-change reserve is a soft heuristic, not a safety guarantee.'
+    return rule
+
+
 def verify_parameters(params,package=P,rule=None):
     import sys
     for folder in ('scripts','纯仿真代码'):
@@ -71,6 +79,9 @@ def verify_parameters(params,package=P,rule=None):
     circle_key='/cbf/dynamic/circle_hypothesis_consistency'
     if circle_key not in rule['required_parameters'] and params.get(circle_key,False) is not False:
         bad[circle_key]=dict(expected=False,actual=params.get(circle_key))
+    update_key='/cbf/mpc/spatial_outbound_update_preference'
+    if update_key not in rule['required_parameters'] and params.get(update_key,False) is not False:
+        bad[update_key]=dict(expected=False,actual=params.get(update_key))
     for relative,digest in rule['fixed_source_sha256'].items():
         f=package/relative;actual=hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
         if actual!=digest:bad[relative]=dict(expected=digest,actual=actual)
