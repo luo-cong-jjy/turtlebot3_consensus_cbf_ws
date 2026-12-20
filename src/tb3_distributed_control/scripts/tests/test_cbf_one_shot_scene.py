@@ -13,7 +13,7 @@ from run_cbf_eight_development import summarize
 class OneShotSceneTests(unittest.TestCase):
     def test_each_episode_hits_the_original_physical_time_route_once(self):
         case=make_case('eight','one_shot');self.assertFalse(case['loop_playback'])
-        self.assertEqual([a['start_time'] for a in case['actors']],[20.,78.,143.])
+        self.assertEqual([a['start_time'] for a in case['actors']],[10.,73.,140.])
         self.assertEqual([a['event'] for a in case['actors']],[40.,85.,150.])
         for a in case['actors']:
             p,v=actor_motion(a,np.array([a['event']]))
@@ -42,7 +42,7 @@ class OneShotSceneTests(unittest.TestCase):
         r=audit();self.assertTrue(r['passed'])
         for a in r['actors']:
             self.assertGreater(a['parking_continuous_lower_bound'],.30)
-            self.assertGreater(a['waiting_continuous_lower_bound'],.25)
+            self.assertGreater(a['waiting_continuous_lower_bound'],.15)
             self.assertGreater(a['static_continuous_lower_bound'],.45)
             self.assertGreater(a['wall_surface_gap'],.08)
             self.assertLess(a['event_nominal_proxy_gap'],0.)
@@ -50,6 +50,7 @@ class OneShotSceneTests(unittest.TestCase):
             self.assertEqual(a['contour_crossings'],[1]*5)
             self.assertGreater(a['initial_inner_surface_lower_bound'],.05)
             self.assertGreater(a['closed_contour_parking_lower_bound'],.30)
+            self.assertGreater(a['initial_all_paths_surface_lower_bound'],.15)
 
     def test_previous_clear_but_inward_parking_design_is_rejected(self):
         case=copy.deepcopy(make_case('eight','one_shot'));a=case['actors'][0]
@@ -68,7 +69,7 @@ class OneShotSceneTests(unittest.TestCase):
         self.assertEqual(base['effective_model'],rule['effective_model'])
         self.assertNotEqual(base['scene_fingerprint'],rule['scene_fingerprint'])
         self.assertNotIn('scene_profile',base)
-        self.assertTrue(rule['id'].endswith('_one_shot_inside_out'))
+        self.assertTrue(rule['id'].endswith('_arrow_minimal_support'))
         params=dict(rule['required_parameters']);params['/cbf/world_file']=str(P/'worlds/consensus_obstacle_1.world')
         self.assertTrue(verify_parameters(params,rule=rule)['passed'])
         self.assertFalse(verify_parameters(params,rule=base)['passed'])

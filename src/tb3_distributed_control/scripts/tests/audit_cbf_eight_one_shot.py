@@ -31,6 +31,8 @@ def audit(case=None):
         assert bool(inside_eight_lobes(initial)), 'Actor must start inside an original leader lobe'
         assert np.all(inside_eight_lobes(initial-offsets)), 'Start must be inside all five translated contours'
         inner_gap=float(np.linalg.norm(closed-initial,axis=1).min()-radius-contour_reserve)
+        initial_all_paths=float(min(np.linalg.norm(closed+offset-initial,axis=1).min() for offset in offsets)-radius-body-contour_reserve)
+        assert initial_all_paths>=profile['minimum_initial_all_paths_surface_gap'], 'Waiting endpoint intrudes into another route segment'
         assert inner_gap>=profile['minimum_initial_inner_surface_gap'], 'Initial actor disk protrudes from lobe'
         segment=np.linspace(initial,final,1001);crossings=[]
         for offset in offsets:
@@ -71,7 +73,7 @@ def audit(case=None):
             static_continuous_lower_bound=static-static_reserve,wall_surface_gap=wall,
             event_center_distance=float(np.linalg.norm(at[0]-target)),event_nominal_proxy_gap=-radius-body,
             starts_inside_all_five=True,parks_outside_all_five=True,contour_crossings=crossings,
-            initial_inner_surface_lower_bound=inner_gap,closed_contour_parking_lower_bound=closed_parking,
+            initial_all_paths_surface_lower_bound=initial_all_paths,initial_inner_surface_lower_bound=inner_gap,closed_contour_parking_lower_bound=closed_parking,
             nominal_overlap_episodes=episodes))
     pairs=[]
     for i in range(3):

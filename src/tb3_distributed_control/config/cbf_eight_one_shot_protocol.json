@@ -1,9 +1,46 @@
 {
-  "version": "eight_inside_out_2026_12_20",
+  "version": "eight_arrow_clear_endpoints_2026_12_20",
   "fixed_source_sha256": {
-    "config/cbf_eight_scene_one_shot.json": "ddd91e2a4d38f2fe8b9493d1edd4d39516b602417e8a77472792ac9414957614"
+    "config/cbf_eight_scene_one_shot.json": "b9ab3645c8e5751b359a75b2750d738b609dd0d60224b572bf0e046bc6bb3760"
   },
-  "scene_fingerprint": "04c81d06542a23b5abd9998c6debe4db790bd774374ef88aca9d3004199bacaf",
+  "scene_fingerprint": "cf537c2062f8388d0097ea61643e8834153ab49cca7f2a9a9dea284d6b5bd7a9",
   "scope": "Inside-to-outside single-pass environment; old inward and periodic environments retained as distinct historical source versions.",
-  "profile_suffix": "_one_shot_inside_out"
+  "profile_suffix": "_arrow_minimal_support",
+  "phase_windows": [
+    {
+      "id": "startup_static",
+      "start": 0,
+      "end": 10
+    },
+    {
+      "id": "encounter_O1",
+      "start": 10,
+      "end": 65
+    },
+    {
+      "id": "recovery_1",
+      "start": 65,
+      "end": 73
+    },
+    {
+      "id": "encounter_O2",
+      "start": 73,
+      "end": 112
+    },
+    {
+      "id": "recovery_2",
+      "start": 112,
+      "end": 140
+    },
+    {
+      "id": "encounter_O3",
+      "start": 140,
+      "end": 170
+    },
+    {
+      "id": "final_recovery",
+      "start": 170,
+      "end": 180
+    }
+  ]
 }

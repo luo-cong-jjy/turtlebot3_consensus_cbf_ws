@@ -1,3 +1,5 @@
+> 当前为箭头场景＋最小协助候选，起步10/73/140秒、交会40/85/150秒，命令不变，结果profile为`_arrow_minimal_support`。见[当前说明](箭头场景与最小让行候选_2026-12-20.md)。
+
 > 本轮最新澄清：三个障碍均由轨迹内侧穿到外侧停车，O1名义交会改为40秒。入口不变，结果独立标记`_one_shot_inside_out`。[当前场景与核对](八字由内向外单次穿越_2026-12-20.md)。
 
 > 2026-12-20最新场景调整：当前V4完整入口已使用单次单向突入场景，三障碍各走一次后停车。完整启动命令仍为`bash src/tb3_distributed_control/scripts/run_eight_circle_consistency.sh`；仅看场景使用`eight_one_shot_preview.launch`。见[时机、停车检查及命令](八字单向突入场景_2026-12-20.md)。旧版往返结果与新环境分开记录，助手不运行Gazebo。

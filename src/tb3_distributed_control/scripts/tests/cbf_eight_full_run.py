@@ -39,9 +39,11 @@ def one_shot_profile(rule,package=P):
     rule['parent_environment_profile']='eight_dynamic_v2_2026_12_14'
     rule['id']+=frozen.get('profile_suffix','_one_shot');rule['scene_profile']='one_shot'
     rule['required_parameters']['/eight_scene/profile']='one_shot'
+    rule['required_parameters']['/cbf/mpc/intent_minimal_support']=True
     rule['fixed_source_sha256'].pop('config/cbf_eight_scene_v2.json',None)
     rule['fixed_source_sha256'].update(frozen['fixed_source_sha256'])
     rule['scene_fingerprint']=frozen['scene_fingerprint']
+    rule['phases']=frozen.get('phase_windows',rule['phases'])
     rule['qualification']+=' New single-pass environment; do not compare as identical to old periodic runs.'
     return rule
 

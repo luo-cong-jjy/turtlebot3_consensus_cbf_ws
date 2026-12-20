@@ -973,4 +973,5 @@
   <param name="/cbf/mpc/delta_w" value=".5" type="double"/>
   <param name="/cbf/mpc/worker_max_age" value=".3" type="double"/>
   <node pkg="tb3_distributed_control" type="cbf_eight_development.py" name="eight_actors" args="--role actors" output="screen"/>
+  <param if="$(eval arg('scene_profile') == 'one_shot' and arg('method') == 'ours')" name="/cbf/mpc/intent_minimal_support" value="true" type="bool"/>
 </launch>

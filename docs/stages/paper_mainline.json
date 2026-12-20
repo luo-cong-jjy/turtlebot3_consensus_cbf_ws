@@ -527,7 +527,7 @@
     "next_guarded_run": "pending_user",
     "agent_gazebo_runs": 0
   },
-  "current_phase": "V4_inside_out_scene_full_user_run_pending",
+  "current_phase": "arrow_scene_minimal_support_full_user_run_pending",
   "older_version_comparisons": "paused until latest full performance is usable and stable",
   "full_eight_mainline": {
     "document": "docs/八字完整最新版迭代计划_2026-12-18.md",
@@ -589,7 +589,7 @@
     ],
     "limits": "Single development full run; no physical safety certificate, new closed loop, controller change or baseline comparison."
   },
-  "next_action": "User runs run_eight_circle_consistency.sh for full 180s; all three obstacles cross inside-to-outside once and park outside; control algorithm unchanged",
+  "next_action": "User runs full180s run_eight_circle_consistency.sh; inspect excessive support, endpoint false triggers, safety and timing",
   "current_full_v3_candidate": {
     "date": "2026-12-18",
     "status": "v3_offline_checks_passed_full_user_gazebo_pending",
@@ -1041,5 +1041,17 @@
     "tests_passed": 508,
     "assistant_gazebo_runs": 0,
     "closed_loop_status": "pending_user"
+  },
+  "arrow_compact_support_2026_12_20": {
+    "parent": "5be5ea9814d402a7aa5a2eb0ce2b2f0991725587",
+    "report": "docs/箭头场景与最小让行候选_2026-12-20.md",
+    "tests_passed": 512,
+    "protocol_rechecks": 7,
+    "frozen_replays": 36,
+    "default_off_mismatch": 0,
+    "reduced_frozen_candidates": 6,
+    "assistant_gazebo_runs": 0,
+    "closed_loop_status": "pending_user",
+    "scenarios_and_algorithm_both_changed": true
   }
 }

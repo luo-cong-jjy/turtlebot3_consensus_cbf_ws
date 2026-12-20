@@ -2344,7 +2344,6 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
         summary['return_curvature_ff']=dict(active=active,angular_rates=return_ff.tolist(),
             construction='nominal_vector_tangent',guide_angular_cap=min(.9,config['omega_max']),
             scope='coordinated_return')
-    states=np.empty((n+1,3));states[0]=state;controls=np.empty((n,2));last=previous.copy()
     bounds=memory.get('progress_bounds',[-.22,.22]);reverse=bool(memory.get('intent_reverse',False))
     current_direction=bool(config.get('intent_current_direction',False))
     if current_direction:
@@ -2357,29 +2356,55 @@ def formation_intent_guidance(state,goals,obstacles,config,memory,base):
             reverse=bool(previous[0]<0);source='issued_command'
         summary.update(direction_initial_reverse=reverse,direction_source=source,
                        direction_previous_v=float(previous[0]))
-    for j in range(n):
-        along=float((goals[j+1,:2]-states[j,:2])@forward)
-        across=float((states[j,:2]-goals[j+1,:2])@normal)
-        if curve_frames is None:
-            velocity=np.clip(speed+.6*along,.10,bounds[1])*forward+(derivative[j+1]+1.2*(desired[j+1]-across))*normal
-        else:
-            f,nn,turn=curve_frames
-            current=goals[j,:2]+desired[j]*nn[j]
-            following=goals[j+1,:2]+desired[j+1]*nn[j+1]
-            error=following-states[j,:2]
-            velocity=(following-current)/dt+.6*float(error@f[j])*f[j]+1.2*float(error@nn[j])*nn[j]
-        aim=math.atan2(velocity[1],velocity[0]);facing=math.cos(aim-states[j,2])
-        reverse=bool(bounds[0]<0 and (facing<-.25 or reverse and facing<.25))
-        if j==0:first_reverse=reverse
-        heading=aim-np.pi if reverse else aim
-        angle=math.atan2(math.sin(heading-states[j,2]),math.cos(heading-states[j,2]))
-        vmax=min(.22,-bounds[0] if reverse else bounds[1])
-        command=np.array([(-1. if reverse else 1.)*min(vmax,np.linalg.norm(velocity))*max(math.cos(angle),0.),
-                          np.clip((curve_frames[2][j] if curve_frames is not None else return_ff[j])+3.*angle,-min(.9,config['omega_max']),min(.9,config['omega_max']))])
-        control=last+dt/(.2+dt)*(command-last)
-        control=np.clip(control,[bounds[0],-config['omega_max']],[bounds[1],config['omega_max']])
-        if config['delta_limit']:control=np.clip(control,last-[config['delta_v'],config['delta_w']],last+[config['delta_v'],config['delta_w']])
-        controls[j]=control;states[j+1]=rollout(states[j],control[None],dt)[1];last=control
+    def build_support(profile,profile_rate):
+        desired,derivative=profile,profile_rate
+        states=np.empty((n+1,3));states[0]=state;controls=np.empty((n,2));last=previous.copy()
+        reverse=initial_reverse
+        for j in range(n):
+            along=float((goals[j+1,:2]-states[j,:2])@forward)
+            across=float((states[j,:2]-goals[j+1,:2])@normal)
+            if curve_frames is None:
+                velocity=np.clip(speed+.6*along,.10,bounds[1])*forward+(derivative[j+1]+1.2*(desired[j+1]-across))*normal
+            else:
+                f,nn,turn=curve_frames
+                current=goals[j,:2]+desired[j]*nn[j]
+                following=goals[j+1,:2]+desired[j+1]*nn[j+1]
+                error=following-states[j,:2]
+                velocity=(following-current)/dt+.6*float(error@f[j])*f[j]+1.2*float(error@nn[j])*nn[j]
+            aim=math.atan2(velocity[1],velocity[0]);facing=math.cos(aim-states[j,2])
+            reverse=bool(bounds[0]<0 and (facing<-.25 or reverse and facing<.25))
+            if j==0:first_reverse=reverse
+            heading=aim-np.pi if reverse else aim
+            angle=math.atan2(math.sin(heading-states[j,2]),math.cos(heading-states[j,2]))
+            vmax=min(.22,-bounds[0] if reverse else bounds[1])
+            command=np.array([(-1. if reverse else 1.)*min(vmax,np.linalg.norm(velocity))*max(math.cos(angle),0.),
+                              np.clip((curve_frames[2][j] if curve_frames is not None else return_ff[j])+3.*angle,-min(.9,config['omega_max']),min(.9,config['omega_max']))])
+            control=last+dt/(.2+dt)*(command-last)
+            control=np.clip(control,[bounds[0],-config['omega_max']],[bounds[1],config['omega_max']])
+            if config['delta_limit']:control=np.clip(control,last-[config['delta_v'],config['delta_w']],last+[config['delta_v'],config['delta_w']])
+            controls[j]=control;states[j+1]=rollout(states[j],control[None],dt)[1];last=control
+        return states,controls,reverse,first_reverse
+    initial_reverse=reverse
+    trials=[(1.,desired,derivative)]
+    if config.get('intent_minimal_support',False) and phase==0 and requests and summary.get('mode')=='support' and all(int(p[6])==1 for _,p in compatible):
+        from mpc_dcbf_minimal_support import support_trials
+        trials=support_trials(state,goals,peers,compatible,desired,derivative,previous,now,config)
+    checker=CachedMPCProblem.__new__(CachedMPCProblem);checker.config=config;checker.dt=dt;checker.constraint_mode='dcbf'
+    trial_log=[]
+    for scale,profile,profile_rate in trials:
+        states,controls,reverse,first_reverse=build_support(profile,profile_rate)
+        vectors=controls[:,:1]*np.column_stack((np.cos(states[1:,2]),np.sin(states[1:,2])))
+        trial=dict(states=states,controls=controls,plan_controls=vectors)
+        qualified=checker.validate(trial,state,obstacles,bounds,previous)
+        if config.get('curved_lifecycle',False):
+            from mpc_dcbf_curve_lifecycle import motion_qualification
+            moving=bool(motion_qualification(controls,goals,dt)[0][0])
+        else:moving=float(np.abs(controls[:,0]).mean())>=.09
+        trial_log.append(dict(scale=scale,hard_valid=bool(qualified),motion_valid=moving))
+        if qualified and moving or scale==1.:
+            desired,derivative=profile,profile_rate
+            break
+    if config.get('intent_minimal_support',False):summary['minimal_support']=dict(trials=trial_log,selected_scale=scale,scope='Soft support only; original hard window checked; future intent is not a promise')
     if not current_direction:memory['intent_reverse']=reverse
     vectors=controls[:,:1]*np.column_stack((np.cos(states[1:,2]),np.sin(states[1:,2])))
     candidate=dict(controls=controls,states=states,plan_controls=vectors)
