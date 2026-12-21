@@ -1,3 +1,5 @@
+> 2026-12-21当前独立候选：`bash src/tb3_distributed_control/scripts/run_eight_geometry_reacquisition.sh`，软触发4cm、硬裕量12cm、同一箭头场景180秒。清理前状态不等于最终保存成功，等待RUN_SAVED及EXPERIMENT_COMPLETED。[当前说明](退化重估与4厘米软触发候选_2026-12-21.md)。
+
 > 当前独立候选入口：`bash src/tb3_distributed_control/scripts/run_eight_candidate_update.sh`，同一箭头场景180秒，profile后缀`_update_preference`。旧入口不默认开启。[当前说明](首交会自主候选审计与更新余量优先_2026-12-20.md)。
 
 > 当前为箭头场景＋最小协助候选，起步10/73/140秒、交会40/85/150秒，命令不变，结果profile为`_arrow_minimal_support`。见[当前说明](箭头场景与最小让行候选_2026-12-20.md)。

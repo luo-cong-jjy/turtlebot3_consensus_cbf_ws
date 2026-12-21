@@ -62,6 +62,16 @@ def outbound_update_profile(rule):
     return rule
 
 
+def geometry_reacquisition_profile(rule):
+    rule=json.loads(json.dumps(rule));rule['parent_candidate_profile']=rule['id']
+    rule['id']+='_geometry_reacquisition_trigger004'
+    rule['required_parameters']['/cbf/dynamic/circle_motion_reacquisition']=True
+    rule['required_parameters']['/cbf/mpc/spatial_activation_threshold']=.04
+    if 'spatial_activation_threshold' in rule['effective_model']:rule['effective_model']['spatial_activation_threshold']=.04
+    rule['qualification']+=' Bounded motion-loss reinterpretation with conditional inferred-body coverage; 4cm soft trigger, original hard model. Full effect pending.'
+    return rule
+
+
 def verify_parameters(params,package=P,rule=None):
     import sys
     for folder in ('scripts','纯仿真代码'):
@@ -82,6 +92,9 @@ def verify_parameters(params,package=P,rule=None):
     update_key='/cbf/mpc/spatial_outbound_update_preference'
     if update_key not in rule['required_parameters'] and params.get(update_key,False) is not False:
         bad[update_key]=dict(expected=False,actual=params.get(update_key))
+    reacquisition_key='/cbf/dynamic/circle_motion_reacquisition'
+    if reacquisition_key not in rule['required_parameters'] and params.get(reacquisition_key,False) is not False:
+        bad[reacquisition_key]=dict(expected=False,actual=params.get(reacquisition_key))
     for relative,digest in rule['fixed_source_sha256'].items():
         f=package/relative;actual=hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
         if actual!=digest:bad[relative]=dict(expected=digest,actual=actual)

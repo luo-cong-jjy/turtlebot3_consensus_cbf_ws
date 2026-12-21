@@ -21,7 +21,8 @@ def make_model(metadata,parameters):
         speed_threshold=d.get('speed_threshold',.05),reaction_time=metadata['dynamic_reaction_time'],
         extra_margin=metadata['dynamic_extra_margin'],transport_geometry=metadata['transport_geometry'],
         geometry_observer='circle',circle_prior_retention=metadata['circle_prior_retention'],
-        circle_hypothesis_consistency=metadata.get('circle_hypothesis_consistency',d.get('circle_hypothesis_consistency',False)))
+        circle_hypothesis_consistency=metadata.get('circle_hypothesis_consistency',d.get('circle_hypothesis_consistency',False)),
+        circle_motion_reacquisition=d.get('circle_motion_reacquisition',False))
 
 
 def fitted_inputs(frame):

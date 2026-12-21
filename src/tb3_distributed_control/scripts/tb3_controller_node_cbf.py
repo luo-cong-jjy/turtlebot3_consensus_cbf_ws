@@ -576,7 +576,7 @@ class DynamicEllipseTracker:
                  known_radius_tolerance=.005,known_point_error=.01,known_radius_refine=False,
                  known_noise_sigma=0.,known_noise_alpha=.01,known_range_error=0.,known_transform_error=0.,
                  nominal_body_radius=0.,nominal_body_padding=.03,nominal_fixed_center=False,
-                 circle_hypothesis_consistency=False):
+                 circle_hypothesis_consistency=False,circle_motion_reacquisition=False):
         if dt<=0 or horizon<1 or association_distance<=0 or timeout<=0 or mode not in ('cv','frozen','ca','singer'):
             raise ValueError('Invalid dynamic tracker configuration')
         self.dt,self.horizon,self.max_distance,self.timeout=dt,horizon,association_distance,timeout
@@ -598,6 +598,9 @@ class DynamicEllipseTracker:
         self.geometry_observer=geometry_observer
         self.circle_prior_retention=bool(circle_prior_retention)
         self.circle_hypothesis_consistency=bool(circle_hypothesis_consistency)
+        self.circle_motion_reacquisition=bool(circle_motion_reacquisition)
+        if self.circle_motion_reacquisition and (geometry_observer!='circle' or not self.circle_prior_retention or known_radius>0 or nominal_body_radius>0):
+            raise ValueError('Motion reacquisition requires exclusive retained unknown-radius circle observations')
         if self.circle_hypothesis_consistency and not (geometry_observer=='circle' and self.circle_prior_retention):
             raise ValueError('Circle consistency requires retained circle observations')
         if self.circle_prior_retention and geometry_observer!='circle':
@@ -718,12 +721,26 @@ class DynamicEllipseTracker:
             assigned={r:ids[c] for r,c in zip(rows,cols) if c<len(ids) and distances[r,c]<=self.max_distance}
         for index,ellipse in enumerate(ellipses):
             key=assigned.get(index)
-            existing=self.tracks.get(key);position_observed=True;kind='mvee'
+            existing=self.tracks.get(key);position_observed=True;kind='mvee';reacquiring=False
             if self.geometry_observer=='circle':
                 candidate=getattr(ellipse,'circle_candidate',{})
+                if (self.circle_motion_reacquisition and existing is not None
+                        and 'reacquisition_radius_bound' in existing and candidate.get('accepted',False)
+                        and candidate['enclosure_radius']+.03<existing['reacquisition_radius_bound']):
+                    candidate=dict(candidate,accepted=False,reason='reacquisition_radius_inconsistent')
+                    ellipse.circle_candidate=candidate
                 if candidate.get('accepted',False):
                     ellipse.cx,ellipse.cy=candidate['center'];ellipse.a=ellipse.b=candidate['enclosure_radius'];ellipse.theta=0.
                     kind='circle'
+                elif (self.circle_motion_reacquisition and existing is not None
+                        and existing.get('observation_kind')=='circle'
+                        and stamp-existing.get('last_motion_observed',existing['seen'])>self.timeout):
+                    # The new ellipse still contains the CURRENT raw returns.
+                    # Stop treating the propagated circle centre as a current
+                    # position observation; re-estimate the sensed geometry.
+                    reacquiring=True
+                    existing['reacquisition_radius_bound']=float(existing.get('circle_prior_radius',max(existing['raw_a'],existing['raw_b'])))
+                    existing['reacquisition_age']=float(stamp-existing.get('last_motion_observed',existing['seen']))
                 elif (existing is not None and existing.get('observation_kind')=='circle'
                         and (self.circle_prior_retention or stamp-existing.get('last_motion_observed',-1e9)<=.35)):
                     center=existing['x'][:2];radius=circle_enclosure_radius(center,ellipse)
@@ -748,8 +765,15 @@ class DynamicEllipseTracker:
             track=self.tracks[key];track['history'].append([ellipse.a,ellipse.b])
             if self.geometry_observer=='circle':
                 if existing is not None and track.get('observation_kind','mvee')!=kind:
-                    velocity=track['x'][5:7].copy();track['x']=np.zeros(9);track['x'][:5]=z;track['x'][5:7]=velocity
+                    velocity=track['x'][5:7].copy();velocity_covariance=track['P'][5:7,5:7].copy()
+                    track['x']=np.zeros(9);track['x'][:5]=z;track['x'][5:7]=velocity
                     track['P']=self.P0.copy();track['history']=deque([[ellipse.a,ellipse.b]],maxlen=self.history_size)
+                    if self.circle_motion_reacquisition:
+                        # A changed measurement interpretation cannot retain
+                        # a confident old velocity. Preserve its second moment
+                        # as uncertainty while reinitialising its mean.
+                        track['x'][5:7]=0.
+                        track['P'][5:7,5:7]=velocity_covariance+np.outer(velocity,velocity)
                     track['observer_resets']=track.get('observer_resets',0)+1
                 track.update(observation_kind=kind,position_observed=position_observed)
                 if self.circle_prior_retention:track['prior_shape_retained']=not position_observed
@@ -779,9 +803,26 @@ class DynamicEllipseTracker:
                 if not hasattr(ellipse,'nominal_body_guard'):raise ValueError('Missing nominal body completion')
                 track['nominal_body_guard']=ellipse.nominal_body_guard
             else:track.pop('nominal_body_guard',None)
+            if self.circle_motion_reacquisition and kind=='mvee' and 'reacquisition_radius_bound' in track:
+                radius=track['reacquisition_radius_bound']
+                # Conditional geometric bound: if this is the same circular
+                # body of radius <=R and at least one enclosed return is on
+                # it, its whole disk lies within 2R+max(a,b) of this ellipse's
+                # centre. This is an inferred-shape assumption, not a sensor
+                # confidence or physical safety certificate.
+                guard=dict(center=z[:2].tolist(),radius=float(2*radius+max(ellipse.a,ellipse.b)),
+                    nominal_radius=radius,kind='last_circle_assumed_body_completion',
+                    scope='Conditional on same circular body and valid inferred radius; no probability or physical safety guarantee')
+                track['nominal_body_guard']=guard;ellipse.nominal_body_guard=guard
+            elif self.circle_motion_reacquisition and kind=='circle':
+                track.pop('reacquisition_radius_bound',None)
+            if reacquiring:
+                ellipse.motion_reacquired=True
+                track['motion_reacquisitions']=track.get('motion_reacquisitions',0)+1
             if self.circle_prior_retention and kind=='circle' and position_observed:
                 track['circle_prior_radius']=float(ellipse.a)
                 track['circle_prior_offset']=z[:2].copy()-track['x'][:2]
+                if self.circle_motion_reacquisition:track['last_circle_center_observed']=stamp
             speed=float(np.linalg.norm(track['x'][5:7]))
             track['moving_votes']=max(-3,min(3,track['moving_votes']+(1 if speed>self.speed_threshold else -1)))
             if track['moving_votes']>=2:track['dynamic']=True
@@ -871,6 +912,10 @@ class DynamicEllipseTracker:
                 **(dict(selected_guard_disk=selected_guard_disk) if 'enclosing_disks' in initialization_guard else {}))} if initialization_guard is not None else {}),
             circle_prior_retention=self.circle_prior_retention,prior_shape_retained=track.get('prior_shape_retained',False),
             motion_observation_age=float(now-track.get('last_motion_observed',track['seen'])),
+            **(dict(motion_reacquisitions=track.get('motion_reacquisitions',0),
+                motion_measurement_basis=track.get('observation_kind','mvee'),
+                circle_center_observation_age=float(now-track.get('last_circle_center_observed',track['seen'])))
+               if self.circle_motion_reacquisition else {}),
             circle_quality_degraded=bool(self.circle_prior_retention and track.get('observation_kind')=='circle'
                 and now-track.get('last_motion_observed',track['seen'])>.35))
 
@@ -1391,6 +1436,7 @@ class TurtleBot3CBFController:
             geometry_observer=self.geometry_observer,
             circle_prior_retention=bool(get('/cbf/dynamic/circle_prior_retention',False)),
             circle_hypothesis_consistency=bool(get('/cbf/dynamic/circle_hypothesis_consistency',False)),
+            circle_motion_reacquisition=bool(get('/cbf/dynamic/circle_motion_reacquisition',False)),
             nominal_body_radius=float(get('/cbf/dynamic/nominal_body_radius',0.)),nominal_body_padding=self.padding,
             nominal_fixed_center=bool(get('/cbf/dynamic/nominal_fixed_center',False)),
             known_radius=float(get('/cbf/dynamic/known_radius',0.)),
@@ -1603,6 +1649,8 @@ class TurtleBot3CBFController:
                     motion_observation_age=o.get('motion_observation_age',0.),
                     circle_quality_degraded=o.get('circle_quality_degraded',False)) for o in observed]
                 for row,o in zip(rows,observed):
+                    for key in ('motion_reacquisitions','motion_measurement_basis','circle_center_observation_age'):
+                        if key in o:row[key]=o[key]
                     if 'known_radius_guard' in o:row['known_radius_guard']=o['known_radius_guard']
                     if 'nominal_body_guard' in o:row['nominal_body_guard']=o['nominal_body_guard']
                 if self.dynamic_tracker.mode=='adaptive':

@@ -527,7 +527,7 @@
     "next_guarded_run": "pending_user",
     "agent_gazebo_runs": 0
   },
-  "current_phase": "autonomous_candidate_update_preference_full_user_run_pending",
+  "current_phase": "geometry_reacquisition_trigger004_full_user_run_pending",
   "older_version_comparisons": "paused until latest full performance is usable and stable",
   "full_eight_mainline": {
     "document": "docs/八字完整最新版迭代计划_2026-12-18.md",
@@ -589,7 +589,7 @@
     ],
     "limits": "Single development full run; no physical safety certificate, new closed loop, controller change or baseline comparison."
   },
-  "next_action": "User full180s same arrow scene via run_eight_candidate_update.sh; no prescribed side, original hard model",
+  "next_action": "User full180s same arrow scene via run_eight_geometry_reacquisition.sh; inspect envelope handoff, peer gap, first encounters and full recovery",
   "current_full_v3_candidate": {
     "date": "2026-12-18",
     "status": "v3_offline_checks_passed_full_user_gazebo_pending",
@@ -1082,5 +1082,32 @@
     "assistant_gazebo_runs": 0,
     "closed_loop": "pending_user",
     "unresolved": "long-lived motion-observation degradation and whole-run stability"
+  },
+  "geometry_reacquisition_2026_12_21": {
+    "parent": "4ba3d33122b7cbb8e604d609dd6c0211c129defa",
+    "report": "docs/退化重估与4厘米软触发候选_2026-12-21.md",
+    "latest_user_run": {
+      "complete": true,
+      "mean_error": 0.5792973249644154,
+      "final_mean": 0.0009692505803168425,
+      "minimum_external_gap": 0.22081932094911244,
+      "minimum_peer_gap": -0.0022844772473190056,
+      "qualified": false
+    },
+    "soft_trigger_old": 0.06,
+    "soft_trigger_new": 0.04,
+    "hard_margin": 0.12,
+    "tests": 528,
+    "default_replay_forecasts": 55941,
+    "default_max_difference": 0,
+    "new_replay_frames": 9064,
+    "new_forecasts": 55829,
+    "reacquisitions": 161,
+    "boundary_samples": 4243600,
+    "stale_visible_circle_records_before": 2018,
+    "stale_visible_circle_records_after": 0,
+    "gazebo_runs_by_assistant": 0,
+    "new_closed_loop": "pending_user",
+    "remaining": "Wall/other MVEE large envelopes; assumption-dependent body completion; whole-run safety/motion not qualified"
   }
 }
