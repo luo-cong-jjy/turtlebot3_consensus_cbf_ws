@@ -3163,6 +3163,7 @@ class MPCSolverManager:
                 if candidate is None and cfg.get('full_window_beam_backup',False):
                     from cbf_full_window_backup import full_window_backup
                     candidate,full_window_report=full_window_backup(problem,state,goals,obstacles,bounds,previous,cfg,deadline)
+                    if candidate is not None:guidance=(np.zeros((n,2)),0.)
                 if candidate is None:
                     candidate,checked,valid=self._screen_backup(problem,state,goals,obstacles,bounds,previous,plan,guess,guidance,deadline)
                 screen_intent['accepted_steps']=0 if candidate is None else candidate.get('validated_steps',0)
