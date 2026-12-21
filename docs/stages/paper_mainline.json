@@ -527,7 +527,7 @@
     "next_guarded_run": "pending_user",
     "agent_gazebo_runs": 0
   },
-  "current_phase": "geometry_reacquisition_trigger004_full_user_run_pending",
+  "current_phase": "corridor_geometry_partial_arc_full_user_run_pending",
   "older_version_comparisons": "paused until latest full performance is usable and stable",
   "full_eight_mainline": {
     "document": "docs/八字完整最新版迭代计划_2026-12-18.md",
@@ -589,7 +589,7 @@
     ],
     "limits": "Single development full run; no physical safety certificate, new closed loop, controller change or baseline comparison."
   },
-  "next_action": "User full180s same arrow scene via run_eight_geometry_reacquisition.sh; inspect envelope handoff, peer gap, first encounters and full recovery",
+  "next_action": "User runs same full180s via run_eight_corridor_geometry.sh; physical body0.12 encoded once, signed speed [-0.22,0.22], no prescribed side",
   "current_full_v3_candidate": {
     "date": "2026-12-18",
     "status": "v3_offline_checks_passed_full_user_gazebo_pending",
@@ -1109,5 +1109,34 @@
     "gazebo_runs_by_assistant": 0,
     "new_closed_loop": "pending_user",
     "remaining": "Wall/other MVEE large envelopes; assumption-dependent body completion; whole-run safety/motion not qualified"
+  },
+  "corridor_geometry_2026_12_21": {
+    "parent": "2cd888ea6c6f3cf0accea7fe729d74c43bf2fac8",
+    "report": "docs/速度与右下通道诊断及几何候选_2026-12-21.md",
+    "latest_user_result": {
+      "mean_error": 0.8675383593506462,
+      "final_mean": 0.003621690919598617,
+      "failed_stop_cycles": 1832,
+      "qualified": false
+    },
+    "physical_body_radius": 0.12,
+    "additional_scalar_margin": 0.0,
+    "encoding": "outer_ellipse",
+    "velocity_bounds": [
+      -0.22,
+      0.22
+    ],
+    "soft_trigger": 0.04,
+    "tests": 538,
+    "exact_raw_geometry_frames": 200,
+    "eligible_partial_samples": 160,
+    "accepted_partial_samples": 84,
+    "default_old_new_frames": 8916,
+    "default_old_new_forecasts": 55898,
+    "default_old_new_max_diff": 0,
+    "frozen_firststep_old": 0,
+    "frozen_firststep_new": 486,
+    "frozen_full_n10_qualified": false,
+    "new_gazebo_runs": 0
   }
 }

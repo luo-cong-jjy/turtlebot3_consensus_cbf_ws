@@ -40,6 +40,7 @@ if (PACKAGE / "纯仿真代码").is_dir():
 from cbf_mpc_core import (default_config, TimedReference, ObservedEnvelopes, nearest_line_reference,
                           peer_obstacle, padded_obstacles,LeaderMetricTimeline,
                           accepted_plan_reference,sample_plan_reference,wrap_angle,METRICS_SCHEMA_VERSION)
+from cbf_body_margin import encode_body_margin
 from mpc_dcbf_cached_solver import (MPCSolverManager, CachedMPCProblem, make_mpc_problem, barrier_values,
     adapt_negative_recovery,obstacle_batch,progress_obstacles,LocalMPCWorker,delay_compensated_request,
     validate_formation_intent,qualified_formation_intent)
@@ -576,7 +577,7 @@ class DynamicEllipseTracker:
                  known_radius_tolerance=.005,known_point_error=.01,known_radius_refine=False,
                  known_noise_sigma=0.,known_noise_alpha=.01,known_range_error=0.,known_transform_error=0.,
                  nominal_body_radius=0.,nominal_body_padding=.03,nominal_fixed_center=False,
-                 circle_hypothesis_consistency=False,circle_motion_reacquisition=False):
+                 circle_hypothesis_consistency=False,circle_motion_reacquisition=False,circle_partial_refit=False):
         if dt<=0 or horizon<1 or association_distance<=0 or timeout<=0 or mode not in ('cv','frozen','ca','singer'):
             raise ValueError('Invalid dynamic tracker configuration')
         self.dt,self.horizon,self.max_distance,self.timeout=dt,horizon,association_distance,timeout
@@ -599,6 +600,9 @@ class DynamicEllipseTracker:
         self.circle_prior_retention=bool(circle_prior_retention)
         self.circle_hypothesis_consistency=bool(circle_hypothesis_consistency)
         self.circle_motion_reacquisition=bool(circle_motion_reacquisition)
+        self.circle_partial_refit=bool(circle_partial_refit)
+        if self.circle_partial_refit and (geometry_observer!='circle' or not self.circle_prior_retention or self.circle_motion_reacquisition or known_radius>0 or nominal_body_radius>0):
+            raise ValueError('Partial refit requires retained circles without coarse geometry reacquisition')
         if self.circle_motion_reacquisition and (geometry_observer!='circle' or not self.circle_prior_retention or known_radius>0 or nominal_body_radius>0):
             raise ValueError('Motion reacquisition requires exclusive retained unknown-radius circle observations')
         if self.circle_hypothesis_consistency and not (geometry_observer=='circle' and self.circle_prior_retention):
@@ -680,6 +684,9 @@ class DynamicEllipseTracker:
         if self.last_stamp is not None and stamp<self.last_stamp:self.reset()
         if self.last_stamp is not None and stamp<=self.last_stamp:return ellipses
         self.last_stamp=stamp
+        if self.circle_partial_refit:
+            for ellipse in ellipses:
+                ellipse.association_circle_quality=dict(getattr(ellipse,'circle_candidate',{}))
         if self.circle_hypothesis_consistency:
             for ellipse in ellipses:
                 span=getattr(ellipse,'observed_span',None)
@@ -724,6 +731,13 @@ class DynamicEllipseTracker:
             existing=self.tracks.get(key);position_observed=True;kind='mvee';reacquiring=False
             if self.geometry_observer=='circle':
                 candidate=getattr(ellipse,'circle_candidate',{})
+                if (self.circle_partial_refit and not candidate.get('accepted',False) and existing is not None
+                        and 'measured_circle_radius' in existing and hasattr(ellipse,'motion_points')):
+                    refit=fixed_radius_observation(ellipse.motion_points,ellipse,ellipse.sensor_origin,existing['measured_circle_radius'])
+                    if refit.get('accepted',False):
+                        candidate=dict(refit,observation_model='inferred_radius_partial_arc',radius_is_calibrated=False)
+                        ellipse.circle_candidate=candidate
+                        ellipse.partial_motion_refit=True
                 if (self.circle_motion_reacquisition and existing is not None
                         and 'reacquisition_radius_bound' in existing and candidate.get('accepted',False)
                         and candidate['enclosure_radius']+.03<existing['reacquisition_radius_bound']):
@@ -781,6 +795,8 @@ class DynamicEllipseTracker:
             variance=float(np.var(np.asarray(track['history']),axis=0).sum())**1.3
             variance+=max(0,3-len(track['history']))*.0005
             r=self.R.copy();r[0,0]*=3000.**np.log10(np.clip(variance,.005,.05)/.005);r[1,1]=r[0,0]
+            if self.circle_partial_refit and candidate.get('observation_model')=='inferred_radius_partial_arc':
+                r[0,0]=r[1,1]=max(r[0,0],float(candidate['center_std'])**2)
             # Major-axis direction is modulo pi, not modulo 2*pi.
             delta=z[4]-track['x'][4]
             z[4]=track['x'][4]+.5*np.arctan2(np.sin(2*delta),np.cos(2*delta))
@@ -822,6 +838,9 @@ class DynamicEllipseTracker:
             if self.circle_prior_retention and kind=='circle' and position_observed:
                 track['circle_prior_radius']=float(ellipse.a)
                 track['circle_prior_offset']=z[:2].copy()-track['x'][:2]
+                if self.circle_partial_refit:track['measured_circle_radius']=float(candidate['radius'])
+            if self.circle_partial_refit and getattr(ellipse,'partial_motion_refit',False):
+                track['partial_motion_refits']=track.get('partial_motion_refits',0)+1
                 if self.circle_motion_reacquisition:track['last_circle_center_observed']=stamp
             speed=float(np.linalg.norm(track['x'][5:7]))
             track['moving_votes']=max(-3,min(3,track['moving_votes']+(1 if speed>self.speed_threshold else -1)))
@@ -912,6 +931,7 @@ class DynamicEllipseTracker:
                 **(dict(selected_guard_disk=selected_guard_disk) if 'enclosing_disks' in initialization_guard else {}))} if initialization_guard is not None else {}),
             circle_prior_retention=self.circle_prior_retention,prior_shape_retained=track.get('prior_shape_retained',False),
             motion_observation_age=float(now-track.get('last_motion_observed',track['seen'])),
+            **(dict(partial_motion_refits=track.get('partial_motion_refits',0)) if self.circle_partial_refit else {}),
             **(dict(motion_reacquisitions=track.get('motion_reacquisitions',0),
                 motion_measurement_basis=track.get('observation_kind','mvee'),
                 circle_center_observation_age=float(now-track.get('last_circle_center_observed',track['seen'])))
@@ -1188,6 +1208,9 @@ class TurtleBot3CBFController:
         self.names=rospy.get_param("/cbf/robot_names",["tb3_"+str(i) for i in range(5)])
         self.name=self.names[self.robot_id]
         self.cfg=default_config();self.cfg.update(rospy.get_param("/cbf/mpc",{}))
+        self.velocity_bounds=tuple(float(v) for v in rospy.get_param('/cbf/velocity_bounds',[-.22,.22]))
+        if self.velocity_bounds!=(-.22,.22):raise ValueError('This experiment requires signed physical speed bounds [-0.22,0.22]')
+        encode_body_margin([],self.cfg)
         if self.cfg.get('control_core','integrated')=='reference_mpc_dcbf' and len(self.names)!=1:
             raise ValueError('Reference control-core adapter is qualified only for a single robot')
         self.intent_enabled=bool(self.cfg.get('formation_intent_support',False))
@@ -1437,6 +1460,7 @@ class TurtleBot3CBFController:
             circle_prior_retention=bool(get('/cbf/dynamic/circle_prior_retention',False)),
             circle_hypothesis_consistency=bool(get('/cbf/dynamic/circle_hypothesis_consistency',False)),
             circle_motion_reacquisition=bool(get('/cbf/dynamic/circle_motion_reacquisition',False)),
+            circle_partial_refit=bool(get('/cbf/dynamic/circle_partial_refit',False)),
             nominal_body_radius=float(get('/cbf/dynamic/nominal_body_radius',0.)),nominal_body_padding=self.padding,
             nominal_fixed_center=bool(get('/cbf/dynamic/nominal_fixed_center',False)),
             known_radius=float(get('/cbf/dynamic/known_radius',0.)),
@@ -1598,6 +1622,8 @@ class TurtleBot3CBFController:
                     ellipse.base_enclosure=dict(center=[ellipse.cx,ellipse.cy],a=ellipse.a,b=ellipse.b,
                         theta=ellipse.theta,point_count=ellipse.point_count)
                     ellipse.circle_candidate=circle_observation(cluster,ellipse,[translation.x,translation.y],self.padding)
+                    if getattr(self.dynamic_tracker,'circle_partial_refit',False):
+                        ellipse.motion_points=cluster.copy();ellipse.sensor_origin=np.array([translation.x,translation.y])
                 tracker=getattr(self,'dynamic_tracker',None)
                 if tracker is not None and getattr(tracker,'known_radius',0.)>0:
                     ellipse.known_radius_guard=known_radius_center_guard(cluster,tracker.known_radius,
@@ -1649,7 +1675,7 @@ class TurtleBot3CBFController:
                     motion_observation_age=o.get('motion_observation_age',0.),
                     circle_quality_degraded=o.get('circle_quality_degraded',False)) for o in observed]
                 for row,o in zip(rows,observed):
-                    for key in ('motion_reacquisitions','motion_measurement_basis','circle_center_observation_age'):
+                    for key in ('motion_reacquisitions','motion_measurement_basis','circle_center_observation_age','partial_motion_refits'):
                         if key in o:row[key]=o[key]
                     if 'known_radius_guard' in o:row['known_radius_guard']=o['known_radius_guard']
                     if 'nominal_body_guard' in o:row['nominal_body_guard']=o['nominal_body_guard']
@@ -1670,6 +1696,9 @@ class TurtleBot3CBFController:
                             position_observed=e.position_observed,circle_quality={k:v for k,v in quality.items() if k!='center'})
                         measurement.update(observed_span=e.observed_span,
                             incompatible_circle_ids=getattr(e,'incompatible_circle_ids',[]))
+                        if getattr(self.dynamic_tracker,'circle_partial_refit',False):
+                            measurement['association_circle_quality']={k:(v.tolist() if isinstance(v,np.ndarray) else v)
+                                for k,v in e.association_circle_quality.items()}
                         if hasattr(e,'nominal_body_guard'):measurement['nominal_body_guard']=e.nominal_body_guard
                         if hasattr(e,'known_radius_guard'):measurement['known_radius_guard']=e.known_radius_guard
                         if hasattr(e,'retained_prior'):measurement['retained_prior']=e.retained_prior
@@ -1766,12 +1795,20 @@ class TurtleBot3CBFController:
             sensed = obs['peer_source'] == 'laser'
             color = (0.15,1.,0.45) if sensed else (.65,.65,.65)
             safe_scale = 1.+self.cfg['margin']/obs['b']
+            safe_obs=obs
+            if self.cfg.get('body_margin_encoding','radial')=='outer_ellipse':
+                from cbf_body_margin import encode_body_margin
+                safe_obs=encode_body_margin([obs],self.cfg)[0]
+            safe_a,safe_b=safe_obs['a']*safe_scale,safe_obs['b']*safe_scale
+            future_a,future_b=safe_a,safe_b
+            if self.cfg.get('body_margin_encoding','radial')=='outer_ellipse' and 'prediction_axes' in safe_obs:
+                future_a,future_b=safe_obs['prediction_axes'][-1]
             contours = [('peer_body', obs['center'], obs['a'], obs['b'], obs['theta'], color, 1.)]
             if self.geometry_debug:
-                contours += [('peer_safe', obs['center'], obs['a']*safe_scale, obs['b']*safe_scale,
+                contours += [('peer_safe', obs['center'], safe_a, safe_b,
                  obs['theta'], color, .35),
-                ('peer_future', obs['prediction_centers'][-1], obs['a']*safe_scale,
-                 obs['b']*safe_scale, obs.get('prediction_angles',[obs['theta']])[-1],
+                ('peer_future', obs['prediction_centers'][-1], future_a,
+                 future_b, obs.get('prediction_angles',[obs['theta']])[-1],
                  (.65,.65,.65) if getattr(self,'peer_layers',False) else color,
                  .45 if getattr(self,'peer_layers',False) else .25)]
                 if getattr(self,'peer_layers',False):
@@ -1948,7 +1985,11 @@ class TurtleBot3CBFController:
             layers=[('ellipse',ellipse.a,ellipse.b,1.)]
             if self.geometry_debug and effective is not None:
                 scale=1.+self.cfg['margin']/effective['b']
-                layers.append(('display_margin',effective['a']*scale,effective['b']*scale,.35))
+                safe_effective=effective
+                if self.cfg.get('body_margin_encoding','radial')=='outer_ellipse':
+                    from cbf_body_margin import encode_body_margin
+                    safe_effective=encode_body_margin([effective],self.cfg)[0]
+                layers.append(('display_margin',safe_effective['a']*scale,safe_effective['b']*scale,.35))
             for namespace, a, b, alpha in layers:
                 marker = self.geometry_marker(stamp, ellipse.track_id, namespace, Marker.LINE_STRIP)
                 marker.scale.x = 0.025
@@ -2170,7 +2211,7 @@ class TurtleBot3CBFController:
                     dummy=padded_obstacles([],self.slots)
                     problem=self.manager.problems[self.problem_key]
                     try:
-                        problem.solve(state,np.tile(state,(self.n+1,1)),dummy,(-.22,.22),None,
+                        problem.solve(state,np.tile(state,(self.n+1,1)),dummy,self.velocity_bounds,None,
                             np.zeros((self.n,2)),np.zeros((self.n,2)))
                     except RuntimeError:
                         self.stop_motion();return
@@ -2223,6 +2264,8 @@ class TurtleBot3CBFController:
                         peer['formation_intent']=intents[i]['packet'];peer['intent_received_stamp']=intents[i]['received']
                 peers.append((i,peer));obstacles.append(peer)
         self.publish_peer_geometry(rospy.Time.from_sec(now),peers)
+        from cbf_body_margin import encode_body_margin
+        obstacles=encode_body_margin(obstacles,self.cfg)
         actual_obstacles=[o for o in obstacles if o['name']!='inactive']
         # Sensor envelopes may grow around an already physically free robot.
         # Forward invariance only applies when h0>=0. Outside that modeled set,
@@ -2233,7 +2276,7 @@ class TurtleBot3CBFController:
         obstacles=[dict(o,gamma=self.recovery_gamma) if o['name'] in recovery_names else o for o in obstacles]
         previous_control=self.applied_control.copy()
         if self.adaptive_recovery and recovery_names:
-            obstacles,self.recovery_record=adapt_negative_recovery(state,obstacles,(-.22,.22),previous_control,self.cfg)
+            obstacles,self.recovery_record=adapt_negative_recovery(state,obstacles,self.velocity_bounds,previous_control,self.cfg)
         actual_obstacles=[o for o in obstacles if o['name']!='inactive']
         obstacles=padded_obstacles(obstacles,self.slots)
         # Only retain the immutable inputs here; render on the separate timer.
@@ -2265,15 +2308,15 @@ class TurtleBot3CBFController:
                 if not self.worker_compensation:
                     submitted=self.local_worker.submit(dict(sequence=self.cycle_id,stamp=now,
                         submitted_wall=time.perf_counter(),state=state,goals=goals,obstacles=obstacles,
-                        bounds=(-.22,.22),previous=previous_control,last=last,shift=shift,label=self.name,
+                        bounds=self.velocity_bounds,previous=previous_control,last=last,shift=shift,label=self.name,
                         budget=self.control_budget-.003))
                     self.worker_submissions+=int(submitted);self.worker_dropped_submissions+=int(not submitted)
-                solution=self.manager.select_local(state,goals,obstacles,(-.22,.22),previous_control,
+                solution=self.manager.select_local(state,goals,obstacles,self.velocity_bounds,previous_control,
                     self.name,now,self.worker_result,last,self.last_solution_stamp,
                     min(self.stale,self.worker_max_age),begin+self.control_budget-.003,self.cycle_id)
             else:
                 solution=self.manager.solve(state,goals,obstacles,
-                    (-.22,.22),last,self.name,
+                    self.velocity_bounds,last,self.name,
                     deadline=begin+self.control_budget-.003 if self.cfg['realtime'] else None,
                     applied_previous=previous_control,seed_shift=shift,cycle_token=self.cycle_id)
             control=solution['controls'][0].copy()
@@ -2304,13 +2347,15 @@ class TurtleBot3CBFController:
         self.last_command_wall=time.perf_counter();self.command_wall_ms=1000*(self.last_command_wall-begin)
         if self.local_worker is not None and self.worker_compensation and not self.closed:
             task=dict(sequence=self.cycle_id,stamp=now,submitted_wall=time.perf_counter(),state=state,
-                goals=goals,obstacles=obstacles,bounds=(-.22,.22),previous=control,
+                goals=goals,obstacles=obstacles,bounds=self.velocity_bounds,previous=control,
                 last=solution,shift=1,label=self.name,budget=self.control_budget-.003)
             submitted=self.local_worker.submit(delay_compensated_request(task,control,self.cfg))
             self.worker_submissions+=int(submitted);self.worker_dropped_submissions+=int(not submitted)
         self.record(now,state,goals,actual_obstacles,age,status,begin,solution,control)
 
     def record(self,now,state,goals,obstacles,age,status,begin,solution=None,control=None):
+        from cbf_body_margin import encode_body_margin
+        obstacles=encode_body_margin(obstacles,self.cfg)
         if self.closed or not self.running:return
         record_begin=time.perf_counter()
         control=np.zeros(2) if control is None else control

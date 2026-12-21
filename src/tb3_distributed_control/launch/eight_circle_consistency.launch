@@ -4,6 +4,7 @@
   <arg name="outbound_update_preference" default="false"/>
   <arg name="geometry_reacquisition" default="false"/>
   <arg name="soft_trigger" default="0.06"/>
+  <arg name="corridor_geometry" default="false"/>
   <arg name="scene_profile" default="legacy"/>
   <arg name="total_time" default="180"/>
   <arg name="output_dir" default=""/>
@@ -25,5 +26,14 @@
   <param name="/cbf/mpc/spatial_outbound_update_preference" value="$(arg outbound_update_preference)" type="bool"/>
   <param name="/cbf/dynamic/circle_motion_reacquisition" value="$(arg geometry_reacquisition)" type="bool"/>
   <param name="/cbf/mpc/spatial_activation_threshold" value="$(arg soft_trigger)" type="double"/>
+  <group if="$(arg corridor_geometry)">
+    <rosparam param="/cbf/velocity_bounds">[-0.22, 0.22]</rosparam>
+    <param name="/cbf/dynamic/circle_partial_refit" value="true" type="bool"/>
+    <param name="/cbf/dynamic/local_cluster_recording" value="true" type="bool"/>
+    <param name="/cbf/mpc/body_margin_encoding" value="outer_ellipse"/>
+    <param name="/cbf/mpc/body_radius" value="0.12" type="double"/>
+    <!-- Footprint is encoded in each input ellipse; no second subtraction. -->
+    <param name="/cbf/mpc/margin" value="0.0" type="double"/>
+  </group>
   <param name="/cbf/research_protection_mode" value="eight_v4_circle_consistency_candidate" type="str"/>
 </launch>

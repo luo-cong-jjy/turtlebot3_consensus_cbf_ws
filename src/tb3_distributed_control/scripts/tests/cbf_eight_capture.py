@@ -16,7 +16,8 @@ def source_archive(package,output):
     return manifest
 
 
-def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False,successor_guard=False,teacher_per_scan=False,delta_diagnostic=False,circle_candidate=False,one_shot_scene=False,outbound_update=False,geometry_reacquisition=False):
+def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False,successor_guard=False,teacher_per_scan=False,delta_diagnostic=False,circle_candidate=False,one_shot_scene=False,outbound_update=False,geometry_reacquisition=False,corridor_geometry=False):
+    if corridor_geometry and (not outbound_update or geometry_reacquisition):raise ValueError('Corridor geometry excludes coarse reacquisition and requires the update candidate')
     if geometry_reacquisition and not outbound_update:raise ValueError('Geometry reacquisition uses the separate full update candidate')
     if outbound_update and not (circle_candidate and one_shot_scene):raise ValueError('Update preference requires the circle candidate and preserved arrow scene')
     if one_shot_scene and diagnostic:raise ValueError('One-shot scene is separate from static tracking diagnosis')
@@ -41,6 +42,7 @@ def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagn
     if one_shot_scene:command.append('scene_profile:=one_shot')
     if outbound_update:command.append('outbound_update_preference:=true')
     if geometry_reacquisition:command.extend(['geometry_reacquisition:=true','soft_trigger:=0.04'])
+    if corridor_geometry:command.extend(['corridor_geometry:=true','soft_trigger:=0.04'])
     return command
 
 

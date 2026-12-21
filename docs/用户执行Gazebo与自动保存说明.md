@@ -1,3 +1,5 @@
+> 当前独立入口：`bash src/tb3_distributed_control/scripts/run_eight_corridor_geometry.sh`，同场景180秒，profile后缀`_corridor_geometry`。物理裕量0.12m已编码，额外scalar margin=0；不是取消车体。保留signed速度[-.22,.22]。[当前诊断与边界](速度与右下通道诊断及几何候选_2026-12-21.md)。
+
 > 2026-12-21当前独立候选：`bash src/tb3_distributed_control/scripts/run_eight_geometry_reacquisition.sh`，软触发4cm、硬裕量12cm、同一箭头场景180秒。清理前状态不等于最终保存成功，等待RUN_SAVED及EXPERIMENT_COMPLETED。[当前说明](退化重估与4厘米软触发候选_2026-12-21.md)。
 
 > 当前独立候选入口：`bash src/tb3_distributed_control/scripts/run_eight_candidate_update.sh`，同一箭头场景180秒，profile后缀`_update_preference`。旧入口不默认开启。[当前说明](首交会自主候选审计与更新余量优先_2026-12-20.md)。

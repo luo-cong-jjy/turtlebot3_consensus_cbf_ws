@@ -80,7 +80,9 @@ def main():
     p.add_argument('--one-shot-scene',action='store_true',help='Three scheduled one-way intrusions, safe final parking; separate environment from old loops')
     p.add_argument('--outbound-update-candidate',action='store_true',help='Autonomous preference among qualified outbound references using observed forecast updates')
     p.add_argument('--geometry-reacquisition-candidate',action='store_true',help='Observed-geometry reinterpretation after circle centre loss, with 4cm soft trigger')
+    p.add_argument('--corridor-geometry-candidate',action='store_true',help='Encoded 0.12m footprint and inferred-radius partial arc fits, signed 0.22m/s bounds')
     a=p.parse_args()
+    if a.corridor_geometry_candidate and (not a.outbound_update_candidate or a.geometry_reacquisition_candidate):p.error('Corridor candidate requires update candidate and excludes coarse reacquisition')
     if a.geometry_reacquisition_candidate and not a.outbound_update_candidate:p.error('Geometry reacquisition requires the independent update candidate')
     if a.outbound_update_candidate and not (a.circle_consistency_candidate and a.one_shot_scene and a.full_standard):p.error('Update candidate requires full circle candidate in the preserved arrow scene')
     if a.one_shot_scene and a.static_tracking_diagnostic:p.error('One-shot scene is not the static-only diagnostic')
@@ -100,6 +102,9 @@ def main():
         if a.geometry_reacquisition_candidate:
             from cbf_eight_full_run import geometry_reacquisition_profile
             full_rule=geometry_reacquisition_profile(full_rule)
+        if a.corridor_geometry_candidate:
+            from cbf_eight_full_run import corridor_geometry_profile
+            full_rule=corridor_geometry_profile(full_rule)
         differences=validate_cli(a,full_rule)
         if differences:p.error('Full standard requires ours, full 180s, seed733, raw bag and successor guard: '+str(differences))
     if not all(np.isfinite(v) and v>0 for v in (a.duration,a.wall_timeout,a.export_timeout)):
@@ -117,6 +122,7 @@ def main():
     print('按一次 Ctrl+C 提前结束；程序会停止本次进程并保存数据，请等待 RUN_SAVED 提示。',flush=True)
     if a.full_standard:print('完整标准：等待180秒自动结束；提前中断会保存记录，但不算完整结果。',flush=True)
     if a.delta_limit_diagnostic:print('仿真诊断组：仅关闭硬控制增量界；绝对速度、DCBF和场景保留，不是正式V3资格组。',flush=True)
+    if a.corridor_geometry_candidate:print('通道几何候选：物理速度[-0.22,0.22]，0.12m车体裕量已编码进椭圆，求解器不重复扣裕量；停用宽补全。',flush=True)
     if a.geometry_reacquisition_candidate:print('退化重估候选：软触发4厘米，原硬裕量12厘米，圆中心失观超过原超时后按当前测量重估；条件形状补全不等于物理安全证明。',flush=True)
     if a.outbound_update_candidate:print('自主候选更新余量优先：不指定左右侧；场景和原硬约束保持，等待完整180秒验证。',flush=True)
     if a.circle_consistency_candidate:print('V4候选：恢复原硬增量，仅核查圆形身份与新观测是否矛盾；完整闭环效果待验证。',flush=True)
@@ -142,7 +148,7 @@ def main():
         env.update(ROS_MASTER_URI='http://127.0.0.1:'+str(port),GAZEBO_MASTER_URI='http://127.0.0.1:'+str(free_port()),ROS_IP='127.0.0.1',ROS_HOME=str(out/'ros'),ROS_LOG_DIR=str(out/'roslog'),OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MPLBACKEND='Agg',TURTLEBOT3_MODEL='burger',GAZEBO_MODEL_DATABASE_URI='')
         os.environ.pop('ROS_HOSTNAME',None);os.environ.pop('ROS_NAMESPACE',None);os.environ.update(env)
         manifest=source_archive(P,out)
-        launch_command=experiment_launch_command(P,a.method,a.duration,out,a.seed,a.gui,a.rviz,a.static_tracking_diagnostic,a.successor_backup_guard,a.teacher_no_static_accumulation,a.delta_limit_diagnostic,a.circle_consistency_candidate,a.one_shot_scene,a.outbound_update_candidate,a.geometry_reacquisition_candidate)
+        launch_command=experiment_launch_command(P,a.method,a.duration,out,a.seed,a.gui,a.rviz,a.static_tracking_diagnostic,a.successor_backup_guard,a.teacher_no_static_accumulation,a.delta_limit_diagnostic,a.circle_consistency_candidate,a.one_shot_scene,a.outbound_update_candidate,a.geometry_reacquisition_candidate,a.corridor_geometry_candidate)
         if a.method=='teacher_static':
             from cbf_teacher_static_snapshot import identity as teacher_identity
             identity=teacher_identity(P,a.teacher_no_static_accumulation)
@@ -152,7 +158,7 @@ def main():
                 baseline_adapter_changes=['R=0.4 via existing bb parameter','startup readiness barrier','original __main__ log-variable binding'],
                 baseline_is_oct20_integrated_cbf=False)
             identity['controller_sha256']=manifest[identity['controller']]
-        atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,delta_limit_diagnostic=a.delta_limit_diagnostic,circle_consistency_candidate=a.circle_consistency_candidate,one_shot_scene=a.one_shot_scene,outbound_update_candidate=a.outbound_update_candidate,geometry_reacquisition_candidate=a.geometry_reacquisition_candidate,successor_backup_guard=a.successor_backup_guard,full_standard=a.full_standard,full_standard_profile=full_rule['id'] if full_rule else None,full_standard_rule=full_rule,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_snapshot='source_snapshot.tar',launch_command=launch_command,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=scene_case,scope=__doc__))
+        atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,delta_limit_diagnostic=a.delta_limit_diagnostic,circle_consistency_candidate=a.circle_consistency_candidate,one_shot_scene=a.one_shot_scene,outbound_update_candidate=a.outbound_update_candidate,geometry_reacquisition_candidate=a.geometry_reacquisition_candidate,corridor_geometry_candidate=a.corridor_geometry_candidate,successor_backup_guard=a.successor_backup_guard,full_standard=a.full_standard,full_standard_profile=full_rule['id'] if full_rule else None,full_standard_rule=full_rule,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_snapshot='source_snapshot.tar',launch_command=launch_command,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=scene_case,scope=__doc__))
         print('控制源码:',identity['controller'],'SHA-256:',identity['controller_sha256'],flush=True)
         if request.event.is_set():raise InterruptedError('Stop requested before startup')
         print('静态检查启动文件（不启动节点）:',launch_command[1],flush=True)
@@ -292,7 +298,7 @@ def main():
         with lock:accepting.clear();save_errors.extend(journal.close())
         for stream in streams:stream.close()
         status=dict(exit_reason=exit_reason,method=a.method,static_tracking_diagnostic=a.static_tracking_diagnostic,
-            one_shot_scene=a.one_shot_scene,outbound_update_candidate=a.outbound_update_candidate,geometry_reacquisition_candidate=a.geometry_reacquisition_candidate,
+            one_shot_scene=a.one_shot_scene,outbound_update_candidate=a.outbound_update_candidate,geometry_reacquisition_candidate=a.geometry_reacquisition_candidate,corridor_geometry_candidate=a.corridor_geometry_candidate,
             circle_consistency_candidate=a.circle_consistency_candidate,
             delta_limit_diagnostic=a.delta_limit_diagnostic,
             successor_backup_guard=a.successor_backup_guard,

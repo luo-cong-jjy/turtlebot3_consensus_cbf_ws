@@ -22,17 +22,21 @@ def make_model(metadata,parameters):
         extra_margin=metadata['dynamic_extra_margin'],transport_geometry=metadata['transport_geometry'],
         geometry_observer='circle',circle_prior_retention=metadata['circle_prior_retention'],
         circle_hypothesis_consistency=metadata.get('circle_hypothesis_consistency',d.get('circle_hypothesis_consistency',False)),
-        circle_motion_reacquisition=d.get('circle_motion_reacquisition',False))
+        circle_motion_reacquisition=d.get('circle_motion_reacquisition',False),
+        circle_partial_refit=d.get('circle_partial_refit',False))
 
 
 def fitted_inputs(frame):
     fits=[]
     for m in frame['measurements']:
         b=m['base_enclosure'];e=inline.Ellipse(*b['center'],b['a'],b['b'],b['theta'],b['point_count'])
-        q=dict(m['circle_quality'])
-        if q['accepted']:q['center']=m['center']
+        q=dict(m.get('association_circle_quality',m['circle_quality']))
+        if q['accepted'] and 'center' not in q:q['center']=m['center']
         e.circle_candidate=q
+        if q.get('observation_model')=='inferred_radius_partial_arc':e.partial_motion_refit=True
         if 'observed_span' in m:e.observed_span=m['observed_span']
+        if 'points' in m and 'sensor_origin' in frame:
+            e.motion_points=np.asarray(m['points']);e.sensor_origin=np.asarray(frame['sensor_origin'])
         fits.append(e)
     return fits
 
@@ -41,10 +45,20 @@ def replay(directory,output):
     metadata=json.loads((directory/'run_metadata.json').read_text());parameters=json.loads((directory/'actual_params.json').read_text())
     output.mkdir(parents=True,exist_ok=False);models={i:make_model(metadata,parameters) for i in range(5)}
     counts={i:0 for i in models};maximum={i:0. for i in models};mismatches=[]
+    private={};cursor={}
+    if parameters.get('dynamic',{}).get('circle_partial_refit',False):
+        for i in models:
+            file=directory/('tb3_'+str(i)+'_local_clusters.jsonl')
+            if not file.exists():raise ValueError('Partial-fit replay requires private raw-cluster history; do not fabricate it')
+            private[i]=sorted((json.loads(line) for line in file.open()),key=lambda r:r['stamp']);cursor[i]=0
     with (output/'track_states.jsonl').open('w') as states:
         for line in (directory/'obstacle_predictions.jsonl').open():
             f=json.loads(line);i=int(f['observer'].split('_')[-1]);model=models[i]
-            model.update(fitted_inputs(f),f['stamp'])
+            if i in private:
+                while cursor[i]<len(private[i]) and private[i][cursor[i]]['stamp']<=f['stamp']+1e-9:
+                    raw=private[i][cursor[i]];model.update(fitted_inputs(raw),raw['stamp']);cursor[i]+=1
+                if model.last_stamp is None or abs(model.last_stamp-f['stamp'])>1e-8:raise ValueError('Missing private frame for published forecast')
+            else:model.update(fitted_inputs(f),f['stamp'])
             result={o['id']:o for o in model.obstacles(model.snapshot(f['stamp']),f['stamp'])};expected={o['id']:o for o in f['tracks']}
             if set(result)!=set(expected):mismatches.append(dict(observer=i,stamp=f['stamp'],reason='ID mismatch'));break
             for k,o in result.items():

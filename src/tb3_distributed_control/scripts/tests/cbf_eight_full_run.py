@@ -72,6 +72,17 @@ def geometry_reacquisition_profile(rule):
     return rule
 
 
+def corridor_geometry_profile(rule):
+    rule=json.loads(json.dumps(rule));rule['parent_candidate_profile']=rule['id'];rule['id']+='_corridor_geometry'
+    rule['required_parameters'].update({'/cbf/velocity_bounds':[-.22,.22],
+        '/cbf/dynamic/circle_motion_reacquisition':False,'/cbf/dynamic/circle_partial_refit':True,
+        '/cbf/dynamic/local_cluster_recording':True,'/cbf/mpc/spatial_activation_threshold':.04,
+        '/cbf/mpc/body_margin_encoding':'outer_ellipse','/cbf/mpc/body_radius':.12,'/cbf/mpc/margin':0.})
+    rule['effective_model'].update(margin=0.,body_margin_encoding='outer_ellipse',body_radius=.12)
+    rule['qualification']+=' Ego 0.12m disk encoded once into input ellipses; zero EXTRA scalar margin. Safety set/h changes, not physical margin removal. Partial-radius fit uses inferred shape, not calibrated truth.'
+    return rule
+
+
 def verify_parameters(params,package=P,rule=None):
     import sys
     for folder in ('scripts','纯仿真代码'):
@@ -95,6 +106,12 @@ def verify_parameters(params,package=P,rule=None):
     reacquisition_key='/cbf/dynamic/circle_motion_reacquisition'
     if reacquisition_key not in rule['required_parameters'] and params.get(reacquisition_key,False) is not False:
         bad[reacquisition_key]=dict(expected=False,actual=params.get(reacquisition_key))
+    partial_key='/cbf/dynamic/circle_partial_refit'
+    if partial_key not in rule['required_parameters'] and params.get(partial_key,False) is not False:
+        bad[partial_key]=dict(expected=False,actual=params.get(partial_key))
+    encoding_key='/cbf/mpc/body_margin_encoding'
+    if encoding_key not in rule['required_parameters'] and params.get(encoding_key,'radial')!='radial':
+        bad[encoding_key]=dict(expected='radial',actual=params.get(encoding_key))
     for relative,digest in rule['fixed_source_sha256'].items():
         f=package/relative;actual=hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
         if actual!=digest:bad[relative]=dict(expected=digest,actual=actual)
