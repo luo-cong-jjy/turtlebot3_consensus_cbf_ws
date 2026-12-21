@@ -5,6 +5,7 @@
   <arg name="geometry_reacquisition" default="false"/>
   <arg name="soft_trigger" default="0.06"/>
   <arg name="corridor_geometry" default="false"/>
+  <arg name="full_window_backup" default="false"/>
   <arg name="scene_profile" default="legacy"/>
   <arg name="total_time" default="180"/>
   <arg name="output_dir" default=""/>
@@ -34,6 +35,12 @@
     <param name="/cbf/mpc/body_radius" value="0.12" type="double"/>
     <!-- Footprint is encoded in each input ellipse; no second subtraction. -->
     <param name="/cbf/mpc/margin" value="0.0" type="double"/>
+  </group>
+  <param name="/cbf/mpc/full_window_beam_backup" value="$(arg full_window_backup)" type="bool"/>
+  <group if="$(arg full_window_backup)">
+    <param name="/cbf/mpc/full_window_beam_width" value="24" type="int"/>
+    <param name="/cbf/mpc/full_window_backup_ms" value="10.0" type="double"/>
+    <param name="/cbf/mpc/full_window_reserve" value="0.01" type="double"/>
   </group>
   <param name="/cbf/research_protection_mode" value="eight_v4_circle_consistency_candidate" type="str"/>
 </launch>

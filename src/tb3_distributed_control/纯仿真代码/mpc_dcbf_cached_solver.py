@@ -2933,6 +2933,14 @@ def feasible_objective_certificate(candidate,config,guidance):
 class MPCSolverManager:
     def __init__(self, config, recovery=True):
         self.config = dict(config)
+        if config.get('full_window_beam_backup',False):
+            if (not config.get('delta_limit',False) or config.get('constraint_mode','dcbf')!='dcbf'
+                    or config.get('body_margin_encoding')!='outer_ellipse' or config['margin']!=0.
+                    or not np.isfinite(config.get('body_radius',0.)) or config.get('body_radius',0.)<=0
+                    or config['horizon']<2 or not 4<=int(config.get('full_window_beam_width',24))<=64
+                    or not 0<float(config.get('full_window_backup_ms',10.))<=20
+                    or not 0<float(config.get('full_window_reserve',.01))<=.05):
+                raise ValueError('Full-window backup requires bounded DCBF/delta configuration')
         gap=float(config.get('budget_objective_gap',0.))
         if not np.isfinite(gap) or gap<0 or gap>0 and not config.get('cycle_budget_guard',False):
             raise ValueError('Objective-gap admission requires cycle budget guard and finite nonnegative tolerance')
@@ -3124,6 +3132,7 @@ class MPCSolverManager:
         else:retained_reason='not_used'
         checked=valid=0
         screen_intent=dict(attempted=False,mode='not_needed')
+        full_window_report=dict(attempted=False,adopted=False,reason='not_needed')
         if candidate is None:
             delta=goals[1,:2]-state[:2];angle=math.atan2(delta[1],delta[0])-state[2]
             angle=math.atan2(math.sin(angle),math.cos(angle))
@@ -3151,6 +3160,9 @@ class MPCSolverManager:
                             # preference only; every screened command still
                             # needs the original one-step numerical validation.
                             if finite:screen_intent['mode']='unvalidated_direction_only'
+                if candidate is None and cfg.get('full_window_beam_backup',False):
+                    from cbf_full_window_backup import full_window_backup
+                    candidate,full_window_report=full_window_backup(problem,state,goals,obstacles,bounds,previous,cfg,deadline)
                 if candidate is None:
                     candidate,checked,valid=self._screen_backup(problem,state,goals,obstacles,bounds,previous,plan,guess,guidance,deadline)
                 screen_intent['accepted_steps']=0 if candidate is None else candidate.get('validated_steps',0)
@@ -3176,6 +3188,7 @@ class MPCSolverManager:
         if cfg.get('current_intent_repair',False):record['current_intent_repair']=repair
         if cfg.get('current_worker_projection',False):record['current_worker_projection']=projection
         if cfg.get('intent_aware_screen',False):record['intent_aware_screen']=screen_intent
+        if cfg.get('full_window_beam_backup',False):record['full_window_backup']=full_window_report
         if cfg.get('successor_backup_guard',False):
             record['successor_guard']=dict(enabled=True,applied=bool(candidate is not None and candidate.get('validated_steps')==1),
                 witness=None if candidate is None else candidate.get('successor_witness'))

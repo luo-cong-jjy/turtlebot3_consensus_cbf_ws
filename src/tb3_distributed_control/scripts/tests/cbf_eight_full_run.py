@@ -83,6 +83,14 @@ def corridor_geometry_profile(rule):
     return rule
 
 
+def full_window_backup_profile(rule):
+    rule=json.loads(json.dumps(rule));rule['parent_candidate_profile']=rule['id'];rule['id']+='_full_window_backup'
+    rule['required_parameters'].update({'/cbf/mpc/full_window_beam_backup':True,
+        '/cbf/mpc/full_window_beam_width':24,'/cbf/mpc/full_window_backup_ms':10.,'/cbf/mpc/full_window_reserve':.01})
+    rule['qualification']+=' Finite full-window backup after normal full candidates fail. Original gamma/geometry/input model unchanged; extra reserve is a candidate-only engineering check, not a disturbance bound.'
+    return rule
+
+
 def verify_parameters(params,package=P,rule=None):
     import sys
     for folder in ('scripts','纯仿真代码'):
@@ -112,6 +120,9 @@ def verify_parameters(params,package=P,rule=None):
     encoding_key='/cbf/mpc/body_margin_encoding'
     if encoding_key not in rule['required_parameters'] and params.get(encoding_key,'radial')!='radial':
         bad[encoding_key]=dict(expected='radial',actual=params.get(encoding_key))
+    full_window_key='/cbf/mpc/full_window_beam_backup'
+    if full_window_key not in rule['required_parameters'] and params.get(full_window_key,False) is not False:
+        bad[full_window_key]=dict(expected=False,actual=params.get(full_window_key))
     for relative,digest in rule['fixed_source_sha256'].items():
         f=package/relative;actual=hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
         if actual!=digest:bad[relative]=dict(expected=digest,actual=actual)
