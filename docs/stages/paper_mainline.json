@@ -527,7 +527,7 @@
     "next_guarded_run": "pending_user",
     "agent_gazebo_runs": 0
   },
-  "current_phase": "original_constraint_full_window_backup_full_user_run_pending",
+  "current_phase": "full_window_user_run_pending_peer_execution_offline_review_complete",
   "older_version_comparisons": "paused until latest full performance is usable and stable",
   "full_eight_mainline": {
     "document": "docs/八字完整最新版迭代计划_2026-12-18.md",
@@ -589,7 +589,7 @@
     ],
     "limits": "Single development full run; no physical safety certificate, new closed loop, controller change or baseline comparison."
   },
-  "next_action": "User full180s same scene via run_eight_full_window_backup.sh; gamma not changed, verify O2 pre-stop intervention plus peer/safety/endpoints/timing",
+  "next_action": "User runs original full-window candidate f9611ad-equivalent src for 180s. Use full result to assess before integrating empirical actuator model",
   "current_full_v3_candidate": {
     "date": "2026-12-18",
     "status": "v3_offline_checks_passed_full_user_gazebo_pending",
@@ -1171,5 +1171,36 @@
     "offline_attempt_p95_ms": 8.336567509104498,
     "actual_new_closed_loop_runs": 0,
     "limits": "Finite nonoptimal current-model backup, not recursive/physical/real-time proof; existing negative-domain/peer failures not individually repaired"
+  },
+  "peer_actuation_review_2026_12_22": {
+    "parent": "f9611add51b45dce80ea45aa3969f86b7f6f84df",
+    "source_experiment": "31d3db98486c10486937a73c264082e75c2c8ea5",
+    "report": "docs/实际执行滞后与同伴避碰复核_2026-12-22.md",
+    "observed_reverse_response_seconds": 0.668,
+    "actual_displacement_before_reversal": 0.028460149669327646,
+    "training_transition_count": 3450,
+    "training_window": [
+      2,
+      25
+    ],
+    "holdout_window": [
+      25,
+      180
+    ],
+    "model": {
+      "command_delay": 0.025,
+      "response_tau": 0.06,
+      "rate_limit": 0.4
+    },
+    "old_holdout_mean_100ms_position_error": 0.0010612031566759686,
+    "fitted_holdout_mean_100ms_position_error": 0.00032272371314806536,
+    "ideal_frozen_backup_count": 66,
+    "lag_sensitive_negative_h_count": 19,
+    "lag_sensitive_negative_residual_count": 42,
+    "dual_model_witness_count": 39,
+    "dual_model_offline_p95_ms": 16.558023256948218,
+    "controller_changes": 0,
+    "new_gazebo_runs": 0,
+    "qualification": "Same-run empirical identification and offline frozen model sensitivity; model not integrated; no physical/recursive/realtime proof"
   }
 }
