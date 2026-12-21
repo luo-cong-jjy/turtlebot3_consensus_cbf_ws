@@ -527,7 +527,7 @@
     "next_guarded_run": "pending_user",
     "agent_gazebo_runs": 0
   },
-  "current_phase": "corridor_geometry_partial_arc_full_user_run_pending",
+  "current_phase": "corridor_full_result_motion_improved_safety_failed_analysis_complete",
   "older_version_comparisons": "paused until latest full performance is usable and stable",
   "full_eight_mainline": {
     "document": "docs/八字完整最新版迭代计划_2026-12-18.md",
@@ -589,7 +589,7 @@
     ],
     "limits": "Single development full run; no physical safety certificate, new closed loop, controller change or baseline comparison."
   },
-  "next_action": "User runs same full180s via run_eight_corridor_geometry.sh; physical body0.12 encoded once, signed speed [-0.22,0.22], no prescribed side",
+  "next_action": "Develop independent positive-safe-domain feasibility-driven decay/braking candidate with update reserve; preserve current scene/bounds, and regress peer02 at48.275 before another full user run",
   "current_full_v3_candidate": {
     "date": "2026-12-18",
     "status": "v3_offline_checks_passed_full_user_gazebo_pending",
@@ -1138,5 +1138,22 @@
     "frozen_firststep_new": 486,
     "frozen_full_n10_qualified": false,
     "new_gazebo_runs": 0
+  },
+  "corridor_full_effect_2026_12_21": {
+    "source": "31d3db98486c10486937a73c264082e75c2c8ea5",
+    "report": "docs/通道候选完整效果复盘与安全优先项_2026-12-21.md",
+    "completed": true,
+    "qualified": false,
+    "mean_error": 0.5729637565600147,
+    "final_mean": 0.2852472354884218,
+    "failed_stop_cycles": 643,
+    "near_stop_robot_seconds": 124.086,
+    "minimum_external_proxy_gap": -0.0792682703677711,
+    "minimum_peer_proxy_gap": -0.026065175014626102,
+    "prediction_replay_count": 54838,
+    "prediction_max_difference": 0,
+    "o2_70frame_mean_1s_error": 0.006261252724296138,
+    "focus_gamma07_frozen_ten_step_witness": true,
+    "scope": "No deployed gamma change, no controller/scene edits or new simulator runs; min witness h near boundary not robust proof"
   }
 }
