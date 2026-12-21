@@ -527,7 +527,7 @@
     "next_guarded_run": "pending_user",
     "agent_gazebo_runs": 0
   },
-  "current_phase": "full_window_user_run_pending_peer_execution_offline_review_complete",
+  "current_phase": "selective_peer_braking_candidate_full_user_run_pending",
   "older_version_comparisons": "paused until latest full performance is usable and stable",
   "full_eight_mainline": {
     "document": "docs/八字完整最新版迭代计划_2026-12-18.md",
@@ -589,7 +589,7 @@
     ],
     "limits": "Single development full run; no physical safety certificate, new closed loop, controller change or baseline comparison."
   },
-  "next_action": "User runs original full-window candidate f9611ad-equivalent src for 180s. Use full result to assess before integrating empirical actuator model",
+  "next_action": "User runs full180s same arrow scene via run_eight_peer_braking.sh; inspect following peer spacing, stops, full dynamic and final recovery",
   "current_full_v3_candidate": {
     "date": "2026-12-18",
     "status": "v3_offline_checks_passed_full_user_gazebo_pending",
@@ -1202,5 +1202,39 @@
     "controller_changes": 0,
     "new_gazebo_runs": 0,
     "qualification": "Same-run empirical identification and offline frozen model sensitivity; model not integrated; no physical/recursive/realtime proof"
+  },
+  "peer_braking_2026_12_22": {
+    "parent": "cffe23ecda0f560099ecde08a4f3d7a30260cae5",
+    "report": "docs/全窗后备结果与同伴制动预测_2026-12-22.md",
+    "latest_result": {
+      "source_commit": "cffe23ecda0f560099ecde08a4f3d7a30260cae5",
+      "mean": 0.6599097663299276,
+      "final": 0.002206274560806018,
+      "failed_stop": 977,
+      "peer_min_gap": -0.09913814321752229,
+      "external_min_gap": -0.09053348340768977,
+      "adopted_full_window": 2,
+      "qualified": false
+    },
+    "tests": 553,
+    "recorded_frames": 8971,
+    "gate_active_frames": 667,
+    "early_frozen_solve_pass": 4,
+    "early_frozen_solve_total": 6,
+    "first_following_gate_time": 91.837,
+    "parameters": {
+      "deceleration": 0.4,
+      "reaction_seconds": 0.125,
+      "clearance": 0.04,
+      "release_hysteresis": 0.03
+    },
+    "physical_body_radius": 0.12,
+    "velocity_bounds": [
+      -0.22,
+      0.22
+    ],
+    "gamma": 0.3,
+    "new_gazebo_runs": 0,
+    "limits": "Conditional stopping along nominal polyline, future geometry changed; no arbitrary-motion/physical safety proof, new closed loop pending"
   }
 }

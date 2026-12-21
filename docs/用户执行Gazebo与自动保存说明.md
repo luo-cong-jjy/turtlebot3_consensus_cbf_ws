@@ -1,3 +1,5 @@
+> 当前独立入口`bash src/tb3_distributed_control/scripts/run_eight_peer_braking.sh`，同一箭头场景180秒，profile后缀`_peer_braking`。保持原速度/增量，增加条件同伴停车预测。见[本轮说明](全窗后备结果与同伴制动预测_2026-12-22.md)。
+
 > 当前独立候选入口：`bash src/tb3_distributed_control/scripts/run_eight_full_window_backup.sh`，同箭头场景180秒，原γ/几何/速度/增量保持，profile后缀`_full_window_backup`。等待RUN_SAVED/EXPERIMENT_COMPLETED。[当前说明](原约束全窗可行后备候选_2026-12-21.md)。
 
 > 当前独立入口：`bash src/tb3_distributed_control/scripts/run_eight_corridor_geometry.sh`，同场景180秒，profile后缀`_corridor_geometry`。物理裕量0.12m已编码，额外scalar margin=0；不是取消车体。保留signed速度[-.22,.22]。[当前诊断与边界](速度与右下通道诊断及几何候选_2026-12-21.md)。

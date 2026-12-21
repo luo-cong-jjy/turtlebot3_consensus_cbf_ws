@@ -91,6 +91,15 @@ def full_window_backup_profile(rule):
     return rule
 
 
+def peer_braking_profile(rule):
+    rule=json.loads(json.dumps(rule));rule['parent_candidate_profile']=rule['id'];rule['id']+='_peer_braking'
+    rule['required_parameters'].update({'/cbf/mpc/peer_braking_prediction':True,
+        '/cbf/mpc/peer_braking_deceleration':.4,'/cbf/mpc/peer_braking_reaction':.125,
+        '/cbf/mpc/peer_braking_clearance':.04,'/cbf/mpc/peer_braking_release':.03})
+    rule['qualification']+=' Selective following-peer stopping occupancy forecast. Conditional nominal-path hypothesis, not an arbitrary-motion or physical safety guarantee.'
+    return rule
+
+
 def verify_parameters(params,package=P,rule=None):
     import sys
     for folder in ('scripts','纯仿真代码'):
@@ -123,6 +132,9 @@ def verify_parameters(params,package=P,rule=None):
     full_window_key='/cbf/mpc/full_window_beam_backup'
     if full_window_key not in rule['required_parameters'] and params.get(full_window_key,False) is not False:
         bad[full_window_key]=dict(expected=False,actual=params.get(full_window_key))
+    braking_key='/cbf/mpc/peer_braking_prediction'
+    if braking_key not in rule['required_parameters'] and params.get(braking_key,False) is not False:
+        bad[braking_key]=dict(expected=False,actual=params.get(braking_key))
     for relative,digest in rule['fixed_source_sha256'].items():
         f=package/relative;actual=hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
         if actual!=digest:bad[relative]=dict(expected=digest,actual=actual)

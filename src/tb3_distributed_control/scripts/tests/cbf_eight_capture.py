@@ -16,7 +16,8 @@ def source_archive(package,output):
     return manifest
 
 
-def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False,successor_guard=False,teacher_per_scan=False,delta_diagnostic=False,circle_candidate=False,one_shot_scene=False,outbound_update=False,geometry_reacquisition=False,corridor_geometry=False,full_window_backup=False):
+def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False,successor_guard=False,teacher_per_scan=False,delta_diagnostic=False,circle_candidate=False,one_shot_scene=False,outbound_update=False,geometry_reacquisition=False,corridor_geometry=False,full_window_backup=False,peer_braking=False):
+    if peer_braking and not full_window_backup:raise ValueError('Peer braking requires the separate full-window candidate')
     if full_window_backup and not corridor_geometry:raise ValueError('Full-window backup uses the separate corridor candidate')
     if corridor_geometry and (not outbound_update or geometry_reacquisition):raise ValueError('Corridor geometry excludes coarse reacquisition and requires the update candidate')
     if geometry_reacquisition and not outbound_update:raise ValueError('Geometry reacquisition uses the separate full update candidate')
@@ -45,6 +46,7 @@ def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagn
     if geometry_reacquisition:command.extend(['geometry_reacquisition:=true','soft_trigger:=0.04'])
     if corridor_geometry:command.extend(['corridor_geometry:=true','soft_trigger:=0.04'])
     if full_window_backup:command.append('full_window_backup:=true')
+    if peer_braking:command.append('peer_braking_prediction:=true')
     return command
 
 

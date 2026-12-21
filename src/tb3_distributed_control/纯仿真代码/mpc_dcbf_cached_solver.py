@@ -307,7 +307,8 @@ def solver_input_snapshot(state,goals,obstacles,bounds,previous,config,guidance=
         if isinstance(value,(list,tuple)):return [plain(v) for v in value]
         return value
     keys=('name','center','a','b','theta','gamma','peer','dynamic','guidance','recovery_stamp','coordination_stamp','formation_intent','intent_received_stamp','prediction_model','stage_velocity_guidance','prediction_centers',
-        'prediction_axes','prediction_angles','guidance_motion','rear_prediction_centers','rear_prediction_axes','body_margin_encoded')
+        'prediction_axes','prediction_angles','guidance_motion','rear_prediction_centers','rear_prediction_axes','body_margin_encoded',
+        'peer_braking_tube','peer_braking_nominal_centers','peer_braking_nominal_axes','peer_braking_source_stamp')
     return plain(dict(state=state,goals=goals,previous=previous,bounds=bounds,
         config={k:v for k,v in config.items() if not k.startswith('_')},
         guidance=None if guidance is None else dict(vectors=guidance[0],level=guidance[1],

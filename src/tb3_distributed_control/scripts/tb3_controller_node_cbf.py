@@ -1211,6 +1211,8 @@ class TurtleBot3CBFController:
         self.velocity_bounds=tuple(float(v) for v in rospy.get_param('/cbf/velocity_bounds',[-.22,.22]))
         if self.velocity_bounds!=(-.22,.22):raise ValueError('This experiment requires signed physical speed bounds [-0.22,0.22]')
         encode_body_margin([],self.cfg)
+        self.peer_braking_memory={}
+        self.peer_braking_report=[]
         if self.cfg.get('control_core','integrated')=='reference_mpc_dcbf' and len(self.names)!=1:
             raise ValueError('Reference control-core adapter is qualified only for a single robot')
         self.intent_enabled=bool(self.cfg.get('formation_intent_support',False))
@@ -1778,7 +1780,7 @@ class TurtleBot3CBFController:
                 size_floor_dominates=bool(abs(a-self.peer_radius)<1e-9 and abs(b-self.peer_radius)<1e-9)))
         self.estimates_pub.publish(String(data=json.dumps(dict(rows=rows))))
 
-    def publish_peer_geometry(self, stamp, peers):
+    def publish_peer_geometry(self, stamp, peers, solver_peers=None):
         """Render the very same robot envelopes supplied to this MPC cycle."""
         if self.closed:
             return
@@ -1799,6 +1801,8 @@ class TurtleBot3CBFController:
             if self.cfg.get('body_margin_encoding','radial')=='outer_ellipse':
                 from cbf_body_margin import encode_body_margin
                 safe_obs=encode_body_margin([obs],self.cfg)[0]
+            if solver_peers is not None:
+                safe_obs=solver_peers.get(obs['name'],safe_obs)
             safe_a,safe_b=safe_obs['a']*safe_scale,safe_obs['b']*safe_scale
             future_a,future_b=safe_a,safe_b
             if self.cfg.get('body_margin_encoding','radial')=='outer_ellipse' and 'prediction_axes' in safe_obs:
@@ -1807,8 +1811,8 @@ class TurtleBot3CBFController:
             if self.geometry_debug:
                 contours += [('peer_safe', obs['center'], safe_a, safe_b,
                  obs['theta'], color, .35),
-                ('peer_future', obs['prediction_centers'][-1], future_a,
-                 future_b, obs.get('prediction_angles',[obs['theta']])[-1],
+                ('peer_future', safe_obs['prediction_centers'][-1], future_a,
+                 future_b, safe_obs.get('prediction_angles',[safe_obs['theta']])[-1],
                  (.65,.65,.65) if getattr(self,'peer_layers',False) else color,
                  .45 if getattr(self,'peer_layers',False) else .25)]
                 if getattr(self,'peer_layers',False):
@@ -2175,6 +2179,7 @@ class TurtleBot3CBFController:
         self.cycle_cpu_begin=time.thread_time();self.input_ms=0.;self.manager_ms=0.;self.command_wall_ms=0.
         self.cycle_validated_steps=0
         self.recovery_record=None
+        self.peer_braking_report=[]
         with self.lock:
             if self.cfg.get('cycle_scheduler_guard',False):now=rospy.get_time()
             self.metric_context={}
@@ -2263,9 +2268,16 @@ class TurtleBot3CBFController:
                     if i in intents:
                         peer['formation_intent']=intents[i]['packet'];peer['intent_received_stamp']=intents[i]['received']
                 peers.append((i,peer));obstacles.append(peer)
-        self.publish_peer_geometry(rospy.Time.from_sec(now),peers)
+        if not self.cfg.get('peer_braking_prediction',False):
+            self.publish_peer_geometry(rospy.Time.from_sec(now),peers)
         from cbf_body_margin import encode_body_margin
         obstacles=encode_body_margin(obstacles,self.cfg)
+        if self.cfg.get('peer_braking_prediction',False):
+            from cbf_peer_braking import adapt_peer_predictions
+            obstacles,self.peer_braking_report=adapt_peer_predictions(
+                state,poses[self.robot_id][2],self.applied_control,obstacles,self.cfg,self.peer_braking_memory)
+            self.publish_peer_geometry(rospy.Time.from_sec(now),peers,
+                {o['name']:o for o in obstacles if o.get('peer',False)})
         actual_obstacles=[o for o in obstacles if o['name']!='inactive']
         # Sensor envelopes may grow around an already physically free robot.
         # Forward invariance only applies when h0>=0. Outside that modeled set,
@@ -2471,6 +2483,7 @@ class TurtleBot3CBFController:
                     cycle_cpu_ms=1000*(time.thread_time()-self.cycle_cpu_begin),manager=detail,
                     **(dict(cycle_begin_wall=begin) if self.cfg.get('gc_diagnostics',False) else {}),
                     **(dict(geometry_interval=dict(self.record_geometry_timing)) if self.cfg.get('cycle_scheduler_guard',False) else {}),
+                    **(dict(peer_braking_prediction=self.peer_braking_report) if self.cfg.get('peer_braking_prediction',False) else {}),
                     local_reference_mode=getattr(self,'local_reference_mode','timed'),
                     reference_projection_applied=getattr(self,'reference_projection_applied',False),
                     reference_projection_error=getattr(self,'reference_projection_error',None),
