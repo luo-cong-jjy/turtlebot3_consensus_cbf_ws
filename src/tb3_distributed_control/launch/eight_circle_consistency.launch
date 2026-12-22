@@ -9,6 +9,7 @@
   <arg name="peer_braking_prediction" default="false"/>
   <arg name="execution_aware_window" default="false"/>
   <arg name="peer_conflict_window" default="false"/>
+  <arg name="static_dynamic_separation" default="false"/>
   <arg name="scene_profile" default="legacy"/>
   <arg name="total_time" default="180"/>
   <arg name="output_dir" default=""/>
@@ -55,6 +56,7 @@
   </group>
   <param name="/cbf/mpc/execution_aware_window" value="$(arg execution_aware_window)" type="bool"/>
   <param name="/cbf/mpc/peer_conflict_window" value="$(arg peer_conflict_window)" type="bool"/>
+  <param name="/cbf/dynamic/static_dynamic_separation" value="$(arg static_dynamic_separation)" type="bool"/>
   <group if="$(arg execution_aware_window)">
     <param name="/cbf/mpc/full_window_beam_width" value="16" type="int"/>
     <param name="/cbf/mpc/full_window_backup_ms" value="15.0" type="double"/>

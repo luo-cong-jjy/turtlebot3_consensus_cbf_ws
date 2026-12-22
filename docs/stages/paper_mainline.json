@@ -527,7 +527,7 @@
     "next_guarded_run": "pending_user",
     "agent_gazebo_runs": 0
   },
-  "current_phase": "peer_conflict_window_full_user_run_pending",
+  "current_phase": "static_dynamic_separation_full_user_run_pending",
   "older_version_comparisons": "paused until latest full performance is usable and stable",
   "full_eight_mainline": {
     "document": "docs/八字完整最新版迭代计划_2026-12-18.md",
@@ -589,7 +589,7 @@
     ],
     "limits": "Single development full run; no physical safety certificate, new closed loop, controller change or baseline comparison."
   },
-  "next_action": "User full180s same arrow scene via run_eight_peer_conflict_window.sh; verify peer01 spacing and actual candidate use, motion, external gaps and endpoint",
+  "next_action": "User full180s same arrow scene via run_eight_static_dynamic.sh; parent peer conflict also not yet run; inspect still/moving transitions, static compactness, all safety proxy and timing",
   "current_full_v3_candidate": {
     "date": "2026-12-18",
     "status": "v3_offline_checks_passed_full_user_gazebo_pending",
@@ -1290,5 +1290,24 @@
     "geometry_changed_at_current_node": false,
     "new_gazebo_runs": 0,
     "scope": "Extend conditional dual-model search and following retention only; no new closed loop, no arbitrary/physical safety guarantee"
+  },
+  "static_dynamic_separation_2026_12_22": {
+    "parent": "6c3c60e131bd84d0930ba5d93b492c9c5aa3691d",
+    "source_experiment": "b4a2b5f5f3f0cdc718f88578aa0f63a1843e80de",
+    "report": "docs/静动态分离与紧凑静态包络候选_2026-12-22.md",
+    "parent_closed_loop_pending": true,
+    "tests": 572,
+    "replay_frames": 8870,
+    "total_predictions": 53495,
+    "static_predictions": 8424,
+    "nonstationary_max_diff": 0,
+    "raw_points": 973323,
+    "max_rho": 0.9454073211673611,
+    "actor_moving_matched": 3985,
+    "actor_start_stationary_count": 8,
+    "stationary_actor_future_coverage_count": 2749,
+    "stationary_actor_future_coverage_violations": 0,
+    "new_gazebo_runs": 0,
+    "limits": "Conditional stationary evidence and inferred circle body, onset lag retained, future coverage only recorded experiment; no independent closed-loop validation yet"
   }
 }

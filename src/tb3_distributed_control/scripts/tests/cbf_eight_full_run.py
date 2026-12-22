@@ -117,6 +117,13 @@ def peer_conflict_window_profile(rule):
     return rule
 
 
+def static_dynamic_profile(rule):
+    rule=json.loads(json.dumps(rule));rule['parent_candidate_profile']=rule['id'];rule['id']+='_static_dynamic'
+    rule['required_parameters']['/cbf/dynamic/static_dynamic_separation']=True
+    rule['qualification']+=' Reliable stationary evidence selects a fixed-mean random-walk forecast and compact raw-point circle coverage. Moving/unconfirmed retain CV. Conditional shape/motion evidence, not a certified classification.'
+    return rule
+
+
 def verify_parameters(params,package=P,rule=None):
     import sys
     for folder in ('scripts','纯仿真代码'):
@@ -158,6 +165,9 @@ def verify_parameters(params,package=P,rule=None):
     conflict_key='/cbf/mpc/peer_conflict_window'
     if conflict_key not in rule['required_parameters'] and params.get(conflict_key,False) is not False:
         bad[conflict_key]=dict(expected=False,actual=params.get(conflict_key))
+    stationary_key='/cbf/dynamic/static_dynamic_separation'
+    if stationary_key not in rule['required_parameters'] and params.get(stationary_key,False) is not False:
+        bad[stationary_key]=dict(expected=False,actual=params.get(stationary_key))
     for relative,digest in rule['fixed_source_sha256'].items():
         f=package/relative;actual=hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
         if actual!=digest:bad[relative]=dict(expected=digest,actual=actual)

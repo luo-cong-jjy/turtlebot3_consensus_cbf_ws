@@ -1,3 +1,5 @@
+> 当前独立入口`bash src/tb3_distributed_control/scripts/run_eight_static_dynamic.sh`，同一八字场景180秒，profile后缀`_static_dynamic`。同时含此前待测同伴交会候选，静动态分离及起停过程需完整验证。[当前说明](静动态分离与紧凑静态包络候选_2026-12-22.md)。
+
 > 当前独立入口`bash src/tb3_distributed_control/scripts/run_eight_peer_conflict_window.sh`，同一八字场景180秒，profile后缀`_peer_conflict_window`。等待RUN_SAVED与EXPERIMENT_COMPLETED。[本轮说明](执行响应结果与同伴交会全窗候选_2026-12-22.md)。
 
 > 当前独立候选入口`bash src/tb3_distributed_control/scripts/run_eight_execution_window.sh`，同场景180秒，profile后缀`_execution_window`。采用实测速度响应检查和全窗候选，不全局改γ。[说明](同伴制动结果与执行响应全窗候选_2026-12-22.md)。

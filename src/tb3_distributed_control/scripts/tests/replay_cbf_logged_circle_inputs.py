@@ -23,7 +23,8 @@ def make_model(metadata,parameters):
         geometry_observer='circle',circle_prior_retention=metadata['circle_prior_retention'],
         circle_hypothesis_consistency=metadata.get('circle_hypothesis_consistency',d.get('circle_hypothesis_consistency',False)),
         circle_motion_reacquisition=d.get('circle_motion_reacquisition',False),
-        circle_partial_refit=d.get('circle_partial_refit',False))
+        circle_partial_refit=d.get('circle_partial_refit',False),
+        static_dynamic_separation=d.get('static_dynamic_separation',False))
 
 
 def fitted_inputs(frame):

@@ -559,6 +559,67 @@ def circle_observation(points, enclosure, sensor_origin, padding=.03):
         residual=rms,arc_span=float(span),center_std=center_std)
 
 
+def update_stationary_evidence(track, ellipse, candidate, stamp, padding):
+    """Confirm a stationary measurement history without using object truth.
+
+    The CV state remains live through all observations. This separate model
+    only controls the forecasting representation during qualified stillness.
+    Unobserved centres, changing shape, and stale observations lose eligibility.
+    """
+    previous = track.get('stationary_model')
+    history = track.get('stationary_evidence', ())
+    track.pop('stationary_model', None)
+    kind = track.get('observation_kind', 'mvee')
+    if not track.get('position_observed', True):
+        # Do not apply a compact forecast during loss of centre observation.
+        # Brief gaps can keep measurement evidence for later requalification.
+        if history and stamp-history[-1]['stamp']>.30:track['stationary_evidence']=()
+        return
+    center = np.array([ellipse.cx, ellipse.cy], float)
+    axes = np.array([ellipse.a, ellipse.b], float)
+    radius = None
+    if kind == 'circle':
+        # Only accepted fits with actual measured points authorize compact
+        # circle geometry. The legacy MVEE-enclosing circle remains in the KF.
+        points = np.asarray(getattr(ellipse, 'motion_points', []), float)
+        if (not candidate.get('accepted', False) or points.ndim != 2 or points.shape[1] != 2
+                or len(points) < 3 or not np.isfinite(points).all()):
+            track['stationary_evidence'] = ()
+            return
+        radius = max(float(candidate['radius']), float(np.linalg.norm(points-center,axis=1).max()))+padding
+        shape = np.array([radius,radius,0.])
+    else:
+        c,s=np.cos(ellipse.theta),np.sin(ellipse.theta)
+        # World-frame support extents are invariant to ellipse angle wrapping.
+        shape=np.array([np.hypot(axes[0]*c,axes[1]*s),np.hypot(axes[0]*s,axes[1]*c),0.])
+    if (not history or history[-1]['kind']!=kind or stamp-history[-1]['stamp']>.30):history=()
+    # A confirmed target leaving its measured centre is immediately returned
+    # to the live motion model. Do not average away the start of motion.
+    speed=float(np.linalg.norm(track['x'][5:7]))
+    if previous is not None and (np.linalg.norm(center-previous['center'])>.020 or speed>.025):history=()
+    current=dict(stamp=stamp,kind=kind,center=center,shape=shape,radius=radius)
+    history=tuple(q for q in history if stamp-q['stamp']<=1.5)+ (current,)
+    track['stationary_evidence']=history
+    if len(history)<7 or stamp-history[0]['stamp']<1.0 or speed>.02 or track.get('dynamic',False):return
+    centers=np.array([q['center'] for q in history]);times=np.array([q['stamp'] for q in history]);times-=times.mean()
+    velocity=times@(centers-centers.mean(axis=0))/max(float(times@times),1e-12)
+    median=np.median(centers,axis=0)
+    shape_variation=np.ptp(np.array([q['shape'] for q in history]),axis=0).max()
+    short_count=3
+    short_delta=np.median(centers[-short_count:],axis=0)-np.median(centers[-2*short_count:-short_count],axis=0)
+    short_time=np.mean(times[-short_count:])-np.mean(times[-2*short_count:-short_count])
+    if (np.linalg.norm(velocity)>.015 or np.linalg.norm(short_delta)>.025*short_time+.004
+            or np.linalg.norm(centers-median,axis=1).max()>.028
+            or shape_variation>(.055 if kind=='circle' else .035)):return
+    model=dict(center=median,kind=kind,evidence_seconds=float(stamp-history[0]['stamp']),stamp=stamp,
+               speed=float(np.linalg.norm(velocity)))
+    if radius is not None:
+        # Contains the measured point disks from the entire evidence window,
+        # conditional on the accepted circular-body interpretation.
+        model['radius']=float(max(np.linalg.norm(q['center']-median)+q['radius'] for q in history))
+    track['stationary_model']=model
+
+
 class DynamicEllipseTracker:
     """Local measured ellipses -> predictive association -> upstream 9-state KF.
 
@@ -577,7 +638,8 @@ class DynamicEllipseTracker:
                  known_radius_tolerance=.005,known_point_error=.01,known_radius_refine=False,
                  known_noise_sigma=0.,known_noise_alpha=.01,known_range_error=0.,known_transform_error=0.,
                  nominal_body_radius=0.,nominal_body_padding=.03,nominal_fixed_center=False,
-                 circle_hypothesis_consistency=False,circle_motion_reacquisition=False,circle_partial_refit=False):
+                 circle_hypothesis_consistency=False,circle_motion_reacquisition=False,circle_partial_refit=False,
+                 static_dynamic_separation=False):
         if dt<=0 or horizon<1 or association_distance<=0 or timeout<=0 or mode not in ('cv','frozen','ca','singer'):
             raise ValueError('Invalid dynamic tracker configuration')
         self.dt,self.horizon,self.max_distance,self.timeout=dt,horizon,association_distance,timeout
@@ -601,6 +663,10 @@ class DynamicEllipseTracker:
         self.circle_hypothesis_consistency=bool(circle_hypothesis_consistency)
         self.circle_motion_reacquisition=bool(circle_motion_reacquisition)
         self.circle_partial_refit=bool(circle_partial_refit)
+        self.static_dynamic_separation=bool(static_dynamic_separation)
+        if self.static_dynamic_separation and (mode!='cv' or geometry_observer!='circle' or not transport_geometry
+                or not self.circle_partial_refit or known_radius>0 or nominal_body_radius>0 or self.circle_motion_reacquisition):
+            raise ValueError('Static/dynamic separation requires the current unknown-radius CV partial-circle pipeline')
         if self.circle_partial_refit and (geometry_observer!='circle' or not self.circle_prior_retention or self.circle_motion_reacquisition or known_radius>0 or nominal_body_radius>0):
             raise ValueError('Partial refit requires retained circles without coarse geometry reacquisition')
         if self.circle_motion_reacquisition and (geometry_observer!='circle' or not self.circle_prior_retention or known_radius>0 or nominal_body_radius>0):
@@ -846,7 +912,16 @@ class DynamicEllipseTracker:
             track['moving_votes']=max(-3,min(3,track['moving_votes']+(1 if speed>self.speed_threshold else -1)))
             if track['moving_votes']>=2:track['dynamic']=True
             elif track['moving_votes']<=-2:track['dynamic']=False
+            if self.static_dynamic_separation:
+                update_stationary_evidence(track,ellipse,getattr(ellipse,'circle_candidate',{}),stamp,
+                                           self.nominal_body_padding)
             ellipse.track_id=key;ellipse.variance=variance
+        if self.static_dynamic_separation:
+            for track in self.tracks.values():
+                if track['missed']:
+                    track.pop('stationary_model',None)
+                    history=track.get('stationary_evidence',())
+                    if history and stamp-history[-1]['stamp']>.30:track['stationary_evidence']=()
         return ellipses
 
     def snapshot(self,now):
@@ -872,6 +947,25 @@ class DynamicEllipseTracker:
         shape=np.diag(1./base)@rotation@np.diag([track['raw_a'],track['raw_b']])
         scale=max(1.,np.linalg.norm(local/base)+np.linalg.norm(shape,2))
         shape_guard=base*scale
+        stationary=track.get('stationary_model') if self.static_dynamic_separation else None
+        if stationary is not None and (track['missed'] or now-track['seen']>.25):stationary=None
+        if stationary is not None:
+            if stationary['kind']=='circle':
+                x[:2]=stationary['center'];x[4]=0.
+                shape_guard=np.repeat(stationary['radius'],2)
+                guard_center=x[:2].copy()
+                transported=False
+            else:
+                # Retain the full current measured MVEE and filtered guard.
+                # Compensate translation from its original predicted centre.
+                old=x[:2].copy();x[:2]=stationary['center']
+                shift=(old-x[:2])@np.array([[c,-s],[s,c]])
+                shape_guard=shape_guard*(1+np.linalg.norm(shift/shape_guard))
+                raw_shift=(track['raw_center']-x[:2])@np.array([[c,-s],[s,c]])
+                raw_shape=np.diag(1./shape_guard)@rotation@np.diag([track['raw_a'],track['raw_b']])
+                shape_guard*=max(1.,np.linalg.norm(raw_shift/shape_guard)+np.linalg.norm(raw_shape,2))
+            x[5:9]=0.
+            motion=dict(mode='frozen',position=x[:2].tolist(),velocity=[0.,0.],acceleration=[0.,0.],tau=self.singer_tau)
         original_shape_guard=shape_guard.copy()
         initialization_guard=track.get('known_radius_guard',track.get('nominal_body_guard'))
         coarse_shape_guard=None
@@ -889,8 +983,14 @@ class DynamicEllipseTracker:
         # exactly this margin to the existing b*(rho-1) barrier, not an
         # unverified a+=d,b+=d approximation of an ellipse Minkowski sum.
         execution_margin=self.extra_margin+self.reaction_time*np.linalg.norm(track['x'][5:7])
+        if stationary is not None:execution_margin=self.extra_margin
         for j in range(self.horizon+1):
-            if j:x,p=self.propagate(x,p,self.dt)
+            if j:
+                if stationary is None:x,p=self.propagate(x,p,self.dt)
+                else:
+                    # Static mean with random-walk uncertainty, independent
+                    # of the CV velocity covariance. Keep initial uncertainty.
+                    p=p+self.Q
             centers.append(x[:2].copy())
             velocities.append(x[5:7].copy());position_covariances.append(p[:2,:2].copy())
             margin=execution_margin
@@ -914,14 +1014,14 @@ class DynamicEllipseTracker:
         return dict(id=track['id'],name='tracked_'+str(track['id']),center=np.asarray(centers[0]),
             a=float(axes[0][0]),b=float(axes[0][1]),theta=float(x[4]),
             prediction_centers=np.asarray(centers),prediction_axes=np.asarray(axes),
-            prediction_model=self.mode,stage_velocity_guidance=self.stage_velocity_guidance,
+            prediction_model='frozen' if stationary is not None else self.mode,stage_velocity_guidance=self.stage_velocity_guidance,
             guidance_motion=dict(stamp=now,weights=[1.],models=[motion]),
             prediction_velocities=np.asarray(velocities),
             prediction_position_covariances=np.asarray(position_covariances),
             prediction_execution_margins=np.asarray(margins),acceleration=acceleration,
-            velocity=track['x'][5:7].copy(),dynamic=track['dynamic'],
+            velocity=np.zeros(2) if stationary is not None else track['x'][5:7].copy(),dynamic=False if stationary is not None else track['dynamic'],
             execution_margin=margins[0],
-            guidance=not track['dynamic'],seen=track['seen'],measurement_age=now-track['seen'],
+            guidance=True if stationary is not None else not track['dynamic'],seen=track['seen'],measurement_age=now-track['seen'],
             geometry_transport_applied=bool(transported),guard_measurement_center=guard_center,
             geometry_reference_stamp=track['seen'],
             raw_a=track['raw_a'],raw_b=track['raw_b'],point_count=track['point_count'],missed=track['missed'],
@@ -932,6 +1032,10 @@ class DynamicEllipseTracker:
             circle_prior_retention=self.circle_prior_retention,prior_shape_retained=track.get('prior_shape_retained',False),
             motion_observation_age=float(now-track.get('last_motion_observed',track['seen'])),
             **(dict(partial_motion_refits=track.get('partial_motion_refits',0)) if self.circle_partial_refit else {}),
+            **(dict(motion_class='stationary' if stationary is not None else 'moving' if track['dynamic'] else 'unconfirmed',
+                    stationary_evidence_seconds=stationary['evidence_seconds'] if stationary is not None else 0.,
+                    compact_stationary_radius=stationary.get('radius') if stationary is not None else None)
+               if self.static_dynamic_separation else {}),
             **(dict(motion_reacquisitions=track.get('motion_reacquisitions',0),
                 motion_measurement_basis=track.get('observation_kind','mvee'),
                 circle_center_observation_age=float(now-track.get('last_circle_center_observed',track['seen'])))
@@ -1463,6 +1567,7 @@ class TurtleBot3CBFController:
             circle_hypothesis_consistency=bool(get('/cbf/dynamic/circle_hypothesis_consistency',False)),
             circle_motion_reacquisition=bool(get('/cbf/dynamic/circle_motion_reacquisition',False)),
             circle_partial_refit=bool(get('/cbf/dynamic/circle_partial_refit',False)),
+            static_dynamic_separation=bool(get('/cbf/dynamic/static_dynamic_separation',False)),
             nominal_body_radius=float(get('/cbf/dynamic/nominal_body_radius',0.)),nominal_body_padding=self.padding,
             nominal_fixed_center=bool(get('/cbf/dynamic/nominal_fixed_center',False)),
             known_radius=float(get('/cbf/dynamic/known_radius',0.)),
@@ -1677,7 +1782,8 @@ class TurtleBot3CBFController:
                     motion_observation_age=o.get('motion_observation_age',0.),
                     circle_quality_degraded=o.get('circle_quality_degraded',False)) for o in observed]
                 for row,o in zip(rows,observed):
-                    for key in ('motion_reacquisitions','motion_measurement_basis','circle_center_observation_age','partial_motion_refits'):
+                    for key in ('motion_reacquisitions','motion_measurement_basis','circle_center_observation_age','partial_motion_refits',
+                                'motion_class','stationary_evidence_seconds','compact_stationary_radius'):
                         if key in o:row[key]=o[key]
                     if 'known_radius_guard' in o:row['known_radius_guard']=o['known_radius_guard']
                     if 'nominal_body_guard' in o:row['nominal_body_guard']=o['nominal_body_guard']
@@ -1980,6 +2086,8 @@ class TurtleBot3CBFController:
         for ellipse, cluster in zip(ellipses, clusters):
             effective=by_id.get(ellipse.track_id)
             color = (1.,.45,.1) if effective is not None and effective.get('dynamic',False) else (.15,.65,1.)
+            separated=effective is not None and 'motion_class' in effective
+            if separated and effective['motion_class']=='unconfirmed':color=(.65,.65,.65)
             marker = self.geometry_marker(stamp, ellipse.track_id, 'clusters', Marker.POINTS)
             marker.scale.x = marker.scale.y = 0.045
             marker.color.r, marker.color.g, marker.color.b = color
@@ -1987,6 +2095,10 @@ class TurtleBot3CBFController:
             marker.points = [Point(x=float(p[0]), y=float(p[1]), z=0.07) for p in cluster]
             cluster_markers.markers.append(marker)
             layers=[('ellipse',ellipse.a,ellipse.b,1.)]
+            display_center=[ellipse.cx,ellipse.cy];display_theta=ellipse.theta
+            if separated:
+                layers=[('ellipse',effective['a'],effective['b'],1.)]
+                display_center=effective['center'];display_theta=effective['theta']
             if self.geometry_debug and effective is not None:
                 scale=1.+self.cfg['margin']/effective['b']
                 safe_effective=effective
@@ -1999,17 +2111,18 @@ class TurtleBot3CBFController:
                 marker.scale.x = 0.025
                 marker.color.r, marker.color.g, marker.color.b = color
                 marker.color.a = alpha
-                contour=Ellipse(ellipse.cx,ellipse.cy,a,b,ellipse.theta,ellipse.point_count)
+                contour=Ellipse(*display_center,a,b,display_theta,ellipse.point_count)
                 marker.points = [Point(x=float(p[0]), y=float(p[1]), z=0.09)
                                  for p in contour.contour()]
                 ellipse_markers.markers.append(marker)
             if not self.geometry_debug:continue
             marker = self.geometry_marker(stamp, ellipse.track_id, 'labels', Marker.TEXT_VIEW_FACING)
-            marker.pose.position.x, marker.pose.position.y = ellipse.cx, ellipse.cy
+            marker.pose.position.x, marker.pose.position.y = display_center
             marker.pose.position.z = 0.35
             marker.scale.z = 0.14
             marker.color.r = marker.color.g = marker.color.b = marker.color.a = 1.0
             marker.text = f'#{ellipse.track_id} raw a={ellipse.a:.4f} b={ellipse.b:.4f}'
+            if separated:marker.text=f"#{ellipse.track_id} {effective['motion_class']} a={effective['a']:.2f} b={effective['b']:.2f}"
             ellipse_markers.markers.append(marker)
         current_ids = {e.track_id for e in ellipses}
         for track_id in self.visible_ids - current_ids:
