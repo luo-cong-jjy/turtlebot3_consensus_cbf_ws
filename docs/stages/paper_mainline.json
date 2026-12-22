@@ -527,7 +527,7 @@
     "next_guarded_run": "pending_user",
     "agent_gazebo_runs": 0
   },
-  "current_phase": "static_dynamic_separation_full_user_run_pending",
+  "current_phase": "reference_circle_envelope_full_user_run_pending",
   "older_version_comparisons": "paused until latest full performance is usable and stable",
   "full_eight_mainline": {
     "document": "docs/八字完整最新版迭代计划_2026-12-18.md",
@@ -589,7 +589,7 @@
     ],
     "limits": "Single development full run; no physical safety certificate, new closed loop, controller change or baseline comparison."
   },
-  "next_action": "User full180s same arrow scene via run_eight_static_dynamic.sh; parent peer conflict also not yet run; inspect still/moving transitions, static compactness, all safety proxy and timing",
+  "next_action": "User full180s same arrow scene via run_eight_reference_circle.sh; parent peer/static candidates also pending; verify true closed-loop geometry, classification, safety, error and timing",
   "current_full_v3_candidate": {
     "date": "2026-12-18",
     "status": "v3_offline_checks_passed_full_user_gazebo_pending",
@@ -1309,5 +1309,24 @@
     "stationary_actor_future_coverage_violations": 0,
     "new_gazebo_runs": 0,
     "limits": "Conditional stationary evidence and inferred circle body, onset lag retained, future coverage only recorded experiment; no independent closed-loop validation yet"
+  },
+  "reference_circle_2026_12_22": {
+    "parent": "bd67ed72424caa09125cb592478950c1c5f702db",
+    "source_experiment": "b4a2b5f5f3f0cdc718f88578aa0f63a1843e80de",
+    "report": "docs/参考MPC_DCBF包络链路与圆弧改进_2026-12-22.md",
+    "tests": 578,
+    "replay_frames": 8870,
+    "predictions": 53495,
+    "compact_free_circle": 10564,
+    "compact_actor_matches": 6538,
+    "compact_actor_coverage": 6538,
+    "total_actor_matches": 13644,
+    "total_actor_coverage": 13644,
+    "measurement_points": 973323,
+    "center_covariance_state_same": true,
+    "noncompact_max_difference": 0,
+    "prior_two_candidates_pending": true,
+    "new_gazebo_runs": 0,
+    "scope": "Reference C++ source review and conditional local free-circle compact geometry. Same-run empirical coverage, no universal physical safety proof."
   }
 }

@@ -86,7 +86,9 @@ def main():
     p.add_argument('--execution-window-candidate',action='store_true',help='Dual-model full-window backup with measured execution response')
     p.add_argument('--peer-conflict-window-candidate',action='store_true',help='Include approaching peers in execution-aware search and retain braking hypothesis while slowing')
     p.add_argument('--static-dynamic-candidate',action='store_true',help='Confirmed stationary objects use compact measurement geometry and static covariance propagation')
+    p.add_argument('--reference-circle-candidate',action='store_true',help='Qualified direct free-circle fit geometry with estimated fit uncertainty')
     a=p.parse_args()
+    if a.reference_circle_candidate and not a.static_dynamic_candidate:p.error('Reference circle requires static/dynamic candidate')
     if a.static_dynamic_candidate and not a.peer_conflict_window_candidate:p.error('Static/dynamic candidate requires peer conflict window')
     if a.peer_conflict_window_candidate and not a.execution_window_candidate:p.error('Peer conflict window requires execution-aware window')
     if a.execution_window_candidate and not a.peer_braking_candidate:p.error('Execution-aware window requires peer-braking candidate')
@@ -130,6 +132,9 @@ def main():
         if a.static_dynamic_candidate:
             from cbf_eight_full_run import static_dynamic_profile
             full_rule=static_dynamic_profile(full_rule)
+        if a.reference_circle_candidate:
+            from cbf_eight_full_run import reference_circle_profile
+            full_rule=reference_circle_profile(full_rule)
         differences=validate_cli(a,full_rule)
         if differences:p.error('Full standard requires ours, full 180s, seed733, raw bag and successor guard: '+str(differences))
     if not all(np.isfinite(v) and v>0 for v in (a.duration,a.wall_timeout,a.export_timeout)):
@@ -147,6 +152,7 @@ def main():
     print('按一次 Ctrl+C 提前结束；程序会停止本次进程并保存数据，请等待 RUN_SAVED 提示。',flush=True)
     if a.full_standard:print('完整标准：等待180秒自动结束；提前中断会保存记录，但不算完整结果。',flush=True)
     if a.delta_limit_diagnostic:print('仿真诊断组：仅关闭硬控制增量界；绝对速度、DCBF和场景保留，不是正式V3资格组。',flush=True)
+    if a.reference_circle_candidate:print('参考包络候选：可靠自由圆弧采用单次直接几何与拟合不确定性，保留原CV预测增长、执行缓冲及车体裕量。',flush=True)
     if a.static_dynamic_candidate:print('静动态分离候选：可靠静止证据选择紧凑回波包络及静态均值预测，运动或未确认目标继续CV。',flush=True)
     if a.peer_conflict_window_candidate:print('同伴交会全窗候选：将接近的同伴纳入实测响应搜索，并保留减速期间的停车占据预测。',flush=True)
     if a.execution_window_candidate:print('执行响应全窗候选：近移动外部障碍时核对实测速度响应，有限搜索同时验证两模型，原gamma/输入/几何保持。',flush=True)
@@ -178,7 +184,7 @@ def main():
         env.update(ROS_MASTER_URI='http://127.0.0.1:'+str(port),GAZEBO_MASTER_URI='http://127.0.0.1:'+str(free_port()),ROS_IP='127.0.0.1',ROS_HOME=str(out/'ros'),ROS_LOG_DIR=str(out/'roslog'),OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MPLBACKEND='Agg',TURTLEBOT3_MODEL='burger',GAZEBO_MODEL_DATABASE_URI='')
         os.environ.pop('ROS_HOSTNAME',None);os.environ.pop('ROS_NAMESPACE',None);os.environ.update(env)
         manifest=source_archive(P,out)
-        launch_command=experiment_launch_command(P,a.method,a.duration,out,a.seed,a.gui,a.rviz,a.static_tracking_diagnostic,a.successor_backup_guard,a.teacher_no_static_accumulation,a.delta_limit_diagnostic,a.circle_consistency_candidate,a.one_shot_scene,a.outbound_update_candidate,a.geometry_reacquisition_candidate,a.corridor_geometry_candidate,a.full_window_backup_candidate,a.peer_braking_candidate,a.execution_window_candidate,a.peer_conflict_window_candidate,a.static_dynamic_candidate)
+        launch_command=experiment_launch_command(P,a.method,a.duration,out,a.seed,a.gui,a.rviz,a.static_tracking_diagnostic,a.successor_backup_guard,a.teacher_no_static_accumulation,a.delta_limit_diagnostic,a.circle_consistency_candidate,a.one_shot_scene,a.outbound_update_candidate,a.geometry_reacquisition_candidate,a.corridor_geometry_candidate,a.full_window_backup_candidate,a.peer_braking_candidate,a.execution_window_candidate,a.peer_conflict_window_candidate,a.static_dynamic_candidate,a.reference_circle_candidate)
         if a.method=='teacher_static':
             from cbf_teacher_static_snapshot import identity as teacher_identity
             identity=teacher_identity(P,a.teacher_no_static_accumulation)
@@ -188,7 +194,7 @@ def main():
                 baseline_adapter_changes=['R=0.4 via existing bb parameter','startup readiness barrier','original __main__ log-variable binding'],
                 baseline_is_oct20_integrated_cbf=False)
             identity['controller_sha256']=manifest[identity['controller']]
-        atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,delta_limit_diagnostic=a.delta_limit_diagnostic,circle_consistency_candidate=a.circle_consistency_candidate,one_shot_scene=a.one_shot_scene,outbound_update_candidate=a.outbound_update_candidate,geometry_reacquisition_candidate=a.geometry_reacquisition_candidate,corridor_geometry_candidate=a.corridor_geometry_candidate,full_window_backup_candidate=a.full_window_backup_candidate,peer_braking_candidate=a.peer_braking_candidate,execution_window_candidate=a.execution_window_candidate,peer_conflict_window_candidate=a.peer_conflict_window_candidate,static_dynamic_candidate=a.static_dynamic_candidate,successor_backup_guard=a.successor_backup_guard,full_standard=a.full_standard,full_standard_profile=full_rule['id'] if full_rule else None,full_standard_rule=full_rule,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_snapshot='source_snapshot.tar',launch_command=launch_command,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=scene_case,scope=__doc__))
+        atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,delta_limit_diagnostic=a.delta_limit_diagnostic,circle_consistency_candidate=a.circle_consistency_candidate,one_shot_scene=a.one_shot_scene,outbound_update_candidate=a.outbound_update_candidate,geometry_reacquisition_candidate=a.geometry_reacquisition_candidate,corridor_geometry_candidate=a.corridor_geometry_candidate,full_window_backup_candidate=a.full_window_backup_candidate,peer_braking_candidate=a.peer_braking_candidate,execution_window_candidate=a.execution_window_candidate,peer_conflict_window_candidate=a.peer_conflict_window_candidate,static_dynamic_candidate=a.static_dynamic_candidate,reference_circle_candidate=a.reference_circle_candidate,successor_backup_guard=a.successor_backup_guard,full_standard=a.full_standard,full_standard_profile=full_rule['id'] if full_rule else None,full_standard_rule=full_rule,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_snapshot='source_snapshot.tar',launch_command=launch_command,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=scene_case,scope=__doc__))
         print('控制源码:',identity['controller'],'SHA-256:',identity['controller_sha256'],flush=True)
         if request.event.is_set():raise InterruptedError('Stop requested before startup')
         print('静态检查启动文件（不启动节点）:',launch_command[1],flush=True)
@@ -328,7 +334,7 @@ def main():
         with lock:accepting.clear();save_errors.extend(journal.close())
         for stream in streams:stream.close()
         status=dict(exit_reason=exit_reason,method=a.method,static_tracking_diagnostic=a.static_tracking_diagnostic,
-            one_shot_scene=a.one_shot_scene,outbound_update_candidate=a.outbound_update_candidate,geometry_reacquisition_candidate=a.geometry_reacquisition_candidate,corridor_geometry_candidate=a.corridor_geometry_candidate,full_window_backup_candidate=a.full_window_backup_candidate,peer_braking_candidate=a.peer_braking_candidate,execution_window_candidate=a.execution_window_candidate,peer_conflict_window_candidate=a.peer_conflict_window_candidate,static_dynamic_candidate=a.static_dynamic_candidate,
+            one_shot_scene=a.one_shot_scene,outbound_update_candidate=a.outbound_update_candidate,geometry_reacquisition_candidate=a.geometry_reacquisition_candidate,corridor_geometry_candidate=a.corridor_geometry_candidate,full_window_backup_candidate=a.full_window_backup_candidate,peer_braking_candidate=a.peer_braking_candidate,execution_window_candidate=a.execution_window_candidate,peer_conflict_window_candidate=a.peer_conflict_window_candidate,static_dynamic_candidate=a.static_dynamic_candidate,reference_circle_candidate=a.reference_circle_candidate,
             circle_consistency_candidate=a.circle_consistency_candidate,
             delta_limit_diagnostic=a.delta_limit_diagnostic,
             successor_backup_guard=a.successor_backup_guard,

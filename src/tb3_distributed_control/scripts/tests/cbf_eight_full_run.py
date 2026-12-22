@@ -124,6 +124,13 @@ def static_dynamic_profile(rule):
     return rule
 
 
+def reference_circle_profile(rule):
+    rule=json.loads(json.dumps(rule));rule['parent_candidate_profile']=rule['id'];rule['id']+='_reference_circle'
+    rule['required_parameters']['/cbf/dynamic/reference_circle_envelope']=True
+    rule['qualification']+=' For fresh qualified free-circle observations, use direct measured shape with fit uncertainty before unchanged CV uncertainty growth. Other geometry falls back to existing protections.'
+    return rule
+
+
 def verify_parameters(params,package=P,rule=None):
     import sys
     for folder in ('scripts','纯仿真代码'):
@@ -168,6 +175,9 @@ def verify_parameters(params,package=P,rule=None):
     stationary_key='/cbf/dynamic/static_dynamic_separation'
     if stationary_key not in rule['required_parameters'] and params.get(stationary_key,False) is not False:
         bad[stationary_key]=dict(expected=False,actual=params.get(stationary_key))
+    reference_key='/cbf/dynamic/reference_circle_envelope'
+    if reference_key not in rule['required_parameters'] and params.get(reference_key,False) is not False:
+        bad[reference_key]=dict(expected=False,actual=params.get(reference_key))
     for relative,digest in rule['fixed_source_sha256'].items():
         f=package/relative;actual=hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
         if actual!=digest:bad[relative]=dict(expected=digest,actual=actual)

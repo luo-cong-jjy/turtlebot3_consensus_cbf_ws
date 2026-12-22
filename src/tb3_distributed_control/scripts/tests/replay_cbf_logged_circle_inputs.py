@@ -24,7 +24,8 @@ def make_model(metadata,parameters):
         circle_hypothesis_consistency=metadata.get('circle_hypothesis_consistency',d.get('circle_hypothesis_consistency',False)),
         circle_motion_reacquisition=d.get('circle_motion_reacquisition',False),
         circle_partial_refit=d.get('circle_partial_refit',False),
-        static_dynamic_separation=d.get('static_dynamic_separation',False))
+        static_dynamic_separation=d.get('static_dynamic_separation',False),
+        reference_circle_envelope=d.get('reference_circle_envelope',False))
 
 
 def fitted_inputs(frame):

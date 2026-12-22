@@ -1,3 +1,5 @@
+> 当前独立入口`bash src/tb3_distributed_control/scripts/run_eight_reference_circle.sh`，同箭头场景180秒，profile后缀`_reference_circle`。同时含之前待运行的同伴交会/静动态候选。[源码对照与说明](参考MPC_DCBF包络链路与圆弧改进_2026-12-22.md)。
+
 > 当前独立入口`bash src/tb3_distributed_control/scripts/run_eight_static_dynamic.sh`，同一八字场景180秒，profile后缀`_static_dynamic`。同时含此前待测同伴交会候选，静动态分离及起停过程需完整验证。[当前说明](静动态分离与紧凑静态包络候选_2026-12-22.md)。
 
 > 当前独立入口`bash src/tb3_distributed_control/scripts/run_eight_peer_conflict_window.sh`，同一八字场景180秒，profile后缀`_peer_conflict_window`。等待RUN_SAVED与EXPERIMENT_COMPLETED。[本轮说明](执行响应结果与同伴交会全窗候选_2026-12-22.md)。

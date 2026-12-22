@@ -16,7 +16,8 @@ def source_archive(package,output):
     return manifest
 
 
-def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False,successor_guard=False,teacher_per_scan=False,delta_diagnostic=False,circle_candidate=False,one_shot_scene=False,outbound_update=False,geometry_reacquisition=False,corridor_geometry=False,full_window_backup=False,peer_braking=False,execution_window=False,peer_conflict_window=False,static_dynamic=False):
+def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False,successor_guard=False,teacher_per_scan=False,delta_diagnostic=False,circle_candidate=False,one_shot_scene=False,outbound_update=False,geometry_reacquisition=False,corridor_geometry=False,full_window_backup=False,peer_braking=False,execution_window=False,peer_conflict_window=False,static_dynamic=False,reference_circle=False):
+    if reference_circle and not static_dynamic:raise ValueError('Reference circle requires static/dynamic candidate')
     if static_dynamic and not peer_conflict_window:raise ValueError('Static/dynamic candidate requires current peer-conflict controller')
     if peer_conflict_window and not execution_window:raise ValueError('Peer-conflict full-window candidate requires execution response')
     if execution_window and not peer_braking:raise ValueError('Execution-aware window uses the separate peer-braking candidate')
@@ -53,6 +54,7 @@ def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagn
     if execution_window:command.append('execution_aware_window:=true')
     if peer_conflict_window:command.append('peer_conflict_window:=true')
     if static_dynamic:command.append('static_dynamic_separation:=true')
+    if reference_circle:command.append('reference_circle_envelope:=true')
     return command
 
 

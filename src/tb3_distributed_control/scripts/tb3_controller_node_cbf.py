@@ -559,6 +559,34 @@ def circle_observation(points, enclosure, sensor_origin, padding=.03):
         residual=rms,arc_span=float(span),center_std=center_std)
 
 
+def free_circle_uncertainty_guard(points,candidate,padding):
+    """Direct fit envelope with an engineering allowance for fit uncertainty.
+
+    Only the original quality-approved free circle is eligible. Inferred
+    radius fits lack an independently measured radius covariance here.
+    """
+    if (not candidate.get('accepted',False) or
+            candidate.get('observation_model')=='inferred_radius_partial_arc'):
+        return None
+    points=np.asarray(points,float)
+    if points.ndim!=2 or points.shape[1]!=2 or len(points)<6 or not np.isfinite(points).all():return None
+    center=np.asarray(candidate['center'],float);radius=float(candidate['radius'])
+    distances=np.linalg.norm(points-center,axis=1)
+    if distances.min()<=1e-8 or radius<=0.:return None
+    jacobian=np.c_[(center-points)/distances[:,None],-np.ones(len(points))]
+    try:
+        covariance=max(.005,float(candidate['residual']))**2*np.linalg.inv(jacobian.T@jacobian)
+        center_std=float(np.sqrt(max(0.,np.linalg.eigvalsh(covariance[:2,:2]).max())))
+        radius_std=float(np.sqrt(max(0.,covariance[2,2])))
+    except np.linalg.LinAlgError:return None
+    direct=max(radius,float(distances.max()))+padding
+    guard=max(direct,radius+padding+2*(radius_std+center_std))
+    legacy=float(candidate['enclosure_radius'])
+    if not np.isfinite([guard,legacy]).all() or guard>=legacy:return None
+    return dict(radius=float(guard),direct_radius=float(direct),radius_std=radius_std,center_std=center_std,
+                legacy_radius=legacy,fit_allowance_multiplier=2.)
+
+
 def update_stationary_evidence(track, ellipse, candidate, stamp, padding):
     """Confirm a stationary measurement history without using object truth.
 
@@ -639,7 +667,7 @@ class DynamicEllipseTracker:
                  known_noise_sigma=0.,known_noise_alpha=.01,known_range_error=0.,known_transform_error=0.,
                  nominal_body_radius=0.,nominal_body_padding=.03,nominal_fixed_center=False,
                  circle_hypothesis_consistency=False,circle_motion_reacquisition=False,circle_partial_refit=False,
-                 static_dynamic_separation=False):
+                 static_dynamic_separation=False,reference_circle_envelope=False):
         if dt<=0 or horizon<1 or association_distance<=0 or timeout<=0 or mode not in ('cv','frozen','ca','singer'):
             raise ValueError('Invalid dynamic tracker configuration')
         self.dt,self.horizon,self.max_distance,self.timeout=dt,horizon,association_distance,timeout
@@ -664,6 +692,9 @@ class DynamicEllipseTracker:
         self.circle_motion_reacquisition=bool(circle_motion_reacquisition)
         self.circle_partial_refit=bool(circle_partial_refit)
         self.static_dynamic_separation=bool(static_dynamic_separation)
+        self.reference_circle_envelope=bool(reference_circle_envelope)
+        if self.reference_circle_envelope and not self.static_dynamic_separation:
+            raise ValueError('Reference circle envelope requires the current static/dynamic pipeline')
         if self.static_dynamic_separation and (mode!='cv' or geometry_observer!='circle' or not transport_geometry
                 or not self.circle_partial_refit or known_radius>0 or nominal_body_radius>0 or self.circle_motion_reacquisition):
             raise ValueError('Static/dynamic separation requires the current unknown-radius CV partial-circle pipeline')
@@ -915,6 +946,14 @@ class DynamicEllipseTracker:
             if self.static_dynamic_separation:
                 update_stationary_evidence(track,ellipse,getattr(ellipse,'circle_candidate',{}),stamp,
                                            self.nominal_body_padding)
+            if self.reference_circle_envelope:
+                track.pop('reference_circle_guard',None)
+                if kind=='circle' and position_observed:
+                    guard=free_circle_uncertainty_guard(getattr(ellipse,'motion_points',[]),
+                                                       ellipse.circle_candidate,self.nominal_body_padding)
+                    if guard is not None:
+                        guard['stamp']=stamp
+                        track['reference_circle_guard']=guard
             ellipse.track_id=key;ellipse.variance=variance
         if self.static_dynamic_separation:
             for track in self.tracks.values():
@@ -949,6 +988,14 @@ class DynamicEllipseTracker:
         shape_guard=base*scale
         stationary=track.get('stationary_model') if self.static_dynamic_separation else None
         if stationary is not None and (track['missed'] or now-track['seen']>.25):stationary=None
+        reference_guard=track.get('reference_circle_guard') if self.reference_circle_envelope else None
+        if reference_guard is not None and (stationary is not None or track['missed'] or now-track['seen']>.25):reference_guard=None
+        if reference_guard is not None:
+            # Same CV mean and position uncertainty, one qualified physical
+            # circle plus the offset to the filtered centre. Do not wrap the
+            # complete padded MVEE a second time on these fresh observations.
+            radius=reference_guard['radius']+float(np.linalg.norm(guard_center-x[:2]))
+            shape_guard=np.repeat(radius,2)
         if stationary is not None:
             if stationary['kind']=='circle':
                 x[:2]=stationary['center'];x[4]=0.
@@ -1036,6 +1083,7 @@ class DynamicEllipseTracker:
                     stationary_evidence_seconds=stationary['evidence_seconds'] if stationary is not None else 0.,
                     compact_stationary_radius=stationary.get('radius') if stationary is not None else None)
                if self.static_dynamic_separation else {}),
+            **(dict(reference_circle_guard=reference_guard) if self.reference_circle_envelope else {}),
             **(dict(motion_reacquisitions=track.get('motion_reacquisitions',0),
                 motion_measurement_basis=track.get('observation_kind','mvee'),
                 circle_center_observation_age=float(now-track.get('last_circle_center_observed',track['seen'])))
@@ -1568,6 +1616,7 @@ class TurtleBot3CBFController:
             circle_motion_reacquisition=bool(get('/cbf/dynamic/circle_motion_reacquisition',False)),
             circle_partial_refit=bool(get('/cbf/dynamic/circle_partial_refit',False)),
             static_dynamic_separation=bool(get('/cbf/dynamic/static_dynamic_separation',False)),
+            reference_circle_envelope=bool(get('/cbf/dynamic/reference_circle_envelope',False)),
             nominal_body_radius=float(get('/cbf/dynamic/nominal_body_radius',0.)),nominal_body_padding=self.padding,
             nominal_fixed_center=bool(get('/cbf/dynamic/nominal_fixed_center',False)),
             known_radius=float(get('/cbf/dynamic/known_radius',0.)),
@@ -1783,7 +1832,7 @@ class TurtleBot3CBFController:
                     circle_quality_degraded=o.get('circle_quality_degraded',False)) for o in observed]
                 for row,o in zip(rows,observed):
                     for key in ('motion_reacquisitions','motion_measurement_basis','circle_center_observation_age','partial_motion_refits',
-                                'motion_class','stationary_evidence_seconds','compact_stationary_radius'):
+                                'motion_class','stationary_evidence_seconds','compact_stationary_radius','reference_circle_guard'):
                         if key in o:row[key]=o[key]
                     if 'known_radius_guard' in o:row['known_radius_guard']=o['known_radius_guard']
                     if 'nominal_body_guard' in o:row['nominal_body_guard']=o['nominal_body_guard']
