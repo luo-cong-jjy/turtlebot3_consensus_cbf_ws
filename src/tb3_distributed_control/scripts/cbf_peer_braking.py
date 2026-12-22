@@ -60,6 +60,7 @@ def adapt_peer_predictions(state, measured_velocity, previous_control, obstacles
         gap = float(np.linalg.norm(relative) - radius)
         centers = np.asarray(peer['prediction_centers'], float)
         peer_velocity = (centers[1] - centers[0]) / config['dt']
+        old_sign = memory.get(peer['name'])
         probes = []
         for sign in (-1., 1.):
             speed = max(0., *(sign * v for v in speeds))
@@ -69,14 +70,14 @@ def adapt_peer_predictions(state, measured_velocity, previous_control, obstacles
                 continue
             # This mechanism addresses a following robot. Other encounter
             # directions continue to use their existing predictive model.
-            if (np.linalg.norm(peer_velocity) < .02
+            continuing = config.get('peer_conflict_window',False) and old_sign == sign
+            if not continuing and (np.linalg.norm(peer_velocity) < .02
                     or peer_velocity @ forward < .5 * np.linalg.norm(peer_velocity)):
                 continue
             distance = speed * reaction + speed * speed / (2 * decel)
             separation = float(np.linalg.norm(relative - np.clip(along, 0., distance) * forward) - radius)
             probes.append((separation, sign, distance))
         closest, sign, stopping_distance = min(probes, default=(float('inf'), 0., 0.))
-        old_sign = memory.get(peer['name'])
         held = (old_sign is not None and relative @ (old_sign * heading) > 0.
                 and (closest <= clearance + release or gap <= clearance + release))
         # Keep the original recovery representation after entering h<0.

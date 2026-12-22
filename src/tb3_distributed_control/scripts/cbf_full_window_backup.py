@@ -116,17 +116,20 @@ def full_window_backup(problem,state,goals,obstacles,bounds,previous,config,dead
     reserve=float(config.get('full_window_reserve',.01));eligible=[]
     ego=(measured_velocity[0] if response else previous[0])*np.array([np.cos(state[2]),np.sin(state[2])])
     for i,o in enumerate(obstacles):
-        if o.get('peer',False) or o.get('name')=='inactive' or not reserve+.01<=h0[i]<=.25:continue
+        peer=o.get('peer',False)
+        if (peer and not config.get('peer_conflict_window',False)) or o.get('name')=='inactive' or not reserve+.01<=h0[i]<=.25:continue
         centers=np.asarray(o.get('prediction_centers',[]),float)
         if centers.ndim!=2 or len(centers)<2:continue
         velocity=(centers[1]-centers[0])/config['dt']
-        if np.linalg.norm(velocity)<.02:continue
+        if not peer and np.linalg.norm(velocity)<.02:continue
         relative=state[:2]-np.asarray(o['center'])
         closing=-float(relative@(ego-velocity))/max(np.linalg.norm(relative),1e-9)
         if closing>.01:eligible.append((h0[i]/closing,i,closing))
-    if not eligible:return finish(None,'no_close_moving_external_target')
+    if not eligible:
+        return finish(None,'no_close_approaching_target' if config.get('peer_conflict_window',False) else 'no_close_moving_external_target')
     _,focus,closing=min(eligible);report.update(attempted=True,focus=obstacles[focus]['name'],
         initial_h=float(h0[focus]),closing_rate=closing,reserve=reserve,unchanged_gamma=True)
+    if config.get('peer_conflict_window',False):report['focus_type']='peer' if obstacles[focus].get('peer',False) else 'external'
     limit=min(deadline-.003,begin+float(config.get('full_window_backup_ms',10.))/1000.)
     if time.perf_counter()>=limit:return finish(None,'budget_expired')
     expanded=[dict(o) for o in obstacles];o=expanded[focus]

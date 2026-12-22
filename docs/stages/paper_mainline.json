@@ -527,7 +527,7 @@
     "next_guarded_run": "pending_user",
     "agent_gazebo_runs": 0
   },
-  "current_phase": "execution_aware_window_full_user_run_pending",
+  "current_phase": "peer_conflict_window_full_user_run_pending",
   "older_version_comparisons": "paused until latest full performance is usable and stable",
   "full_eight_mainline": {
     "document": "docs/八字完整最新版迭代计划_2026-12-18.md",
@@ -589,7 +589,7 @@
     ],
     "limits": "Single development full run; no physical safety certificate, new closed loop, controller change or baseline comparison."
   },
-  "next_action": "User full180s same arrow scene via run_eight_execution_window.sh; inspect O2 and peer clearance/stop/timing/endpoint",
+  "next_action": "User full180s same arrow scene via run_eight_peer_conflict_window.sh; verify peer01 spacing and actual candidate use, motion, external gaps and endpoint",
   "current_full_v3_candidate": {
     "date": "2026-12-18",
     "status": "v3_offline_checks_passed_full_user_gazebo_pending",
@@ -1267,5 +1267,28 @@
     ],
     "new_gazebo_runs": 0,
     "limits": "Empirical response conditional preference in original model; no physical or recursive safety guarantee, normal plan retained when no alternate found"
+  },
+  "peer_conflict_window_2026_12_22": {
+    "parent": "b4a2b5f5f3f0cdc718f88578aa0f63a1843e80de",
+    "report": "docs/执行响应结果与同伴交会全窗候选_2026-12-22.md",
+    "latest_user_result": {
+      "mean": 0.4773368206068482,
+      "final": 0.0011760530546271672,
+      "external_gap": 0.1488992942428321,
+      "peer_gap": -0.010548934679002697,
+      "failed_stop": 524,
+      "actual_execution_window_adopted": 0,
+      "qualified": false
+    },
+    "tests": 565,
+    "recorded_frames": 8993,
+    "frozen_dual_witnesses": 241,
+    "peer_focus_witnesses": 188,
+    "critical_peer_frames": 7,
+    "offline_attempt_p95_ms": 10.482934373430876,
+    "gamma": 0.3,
+    "geometry_changed_at_current_node": false,
+    "new_gazebo_runs": 0,
+    "scope": "Extend conditional dual-model search and following retention only; no new closed loop, no arbitrary/physical safety guarantee"
   }
 }

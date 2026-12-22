@@ -2934,6 +2934,8 @@ def feasible_objective_certificate(candidate,config,guidance):
 class MPCSolverManager:
     def __init__(self, config, recovery=True):
         self.config = dict(config)
+        if config.get('peer_conflict_window',False) and not (config.get('execution_aware_window',False) and config.get('peer_braking_prediction',False)):
+            raise ValueError('Peer-conflict window requires execution response and peer braking')
         if config.get('execution_aware_window',False):
             values=[config.get('execution_response_tau',.06),config.get('execution_response_rate',.4),
                     config.get('execution_response_delay',.025),config.get('execution_wheel_separation',.16)]

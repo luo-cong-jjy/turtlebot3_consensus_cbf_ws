@@ -110,6 +110,13 @@ def execution_window_profile(rule):
     return rule
 
 
+def peer_conflict_window_profile(rule):
+    rule=json.loads(json.dumps(rule));rule['parent_candidate_profile']=rule['id'];rule['id']+='_peer_conflict_window'
+    rule['required_parameters']['/cbf/mpc/peer_conflict_window']=True
+    rule['qualification']+=' Extend execution-aware full-window search to approaching peers and retain stopping hypothesis through observed deceleration. Original physical speed, footprint and gamma.'
+    return rule
+
+
 def verify_parameters(params,package=P,rule=None):
     import sys
     for folder in ('scripts','纯仿真代码'):
@@ -148,6 +155,9 @@ def verify_parameters(params,package=P,rule=None):
     execution_key='/cbf/mpc/execution_aware_window'
     if execution_key not in rule['required_parameters'] and params.get(execution_key,False) is not False:
         bad[execution_key]=dict(expected=False,actual=params.get(execution_key))
+    conflict_key='/cbf/mpc/peer_conflict_window'
+    if conflict_key not in rule['required_parameters'] and params.get(conflict_key,False) is not False:
+        bad[conflict_key]=dict(expected=False,actual=params.get(conflict_key))
     for relative,digest in rule['fixed_source_sha256'].items():
         f=package/relative;actual=hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
         if actual!=digest:bad[relative]=dict(expected=digest,actual=actual)

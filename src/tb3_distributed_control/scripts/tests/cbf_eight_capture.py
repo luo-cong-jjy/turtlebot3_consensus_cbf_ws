@@ -16,7 +16,8 @@ def source_archive(package,output):
     return manifest
 
 
-def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False,successor_guard=False,teacher_per_scan=False,delta_diagnostic=False,circle_candidate=False,one_shot_scene=False,outbound_update=False,geometry_reacquisition=False,corridor_geometry=False,full_window_backup=False,peer_braking=False,execution_window=False):
+def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagnostic=False,successor_guard=False,teacher_per_scan=False,delta_diagnostic=False,circle_candidate=False,one_shot_scene=False,outbound_update=False,geometry_reacquisition=False,corridor_geometry=False,full_window_backup=False,peer_braking=False,execution_window=False,peer_conflict_window=False):
+    if peer_conflict_window and not execution_window:raise ValueError('Peer-conflict full-window candidate requires execution response')
     if execution_window and not peer_braking:raise ValueError('Execution-aware window uses the separate peer-braking candidate')
     if peer_braking and not full_window_backup:raise ValueError('Peer braking requires the separate full-window candidate')
     if full_window_backup and not corridor_geometry:raise ValueError('Full-window backup uses the separate corridor candidate')
@@ -49,6 +50,7 @@ def experiment_launch_command(package,method,duration,output,seed,gui,rviz,diagn
     if full_window_backup:command.append('full_window_backup:=true')
     if peer_braking:command.append('peer_braking_prediction:=true')
     if execution_window:command.append('execution_aware_window:=true')
+    if peer_conflict_window:command.append('peer_conflict_window:=true')
     return command
 
 

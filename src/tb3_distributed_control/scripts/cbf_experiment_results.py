@@ -602,6 +602,7 @@ class ExperimentRecorder:
             circle_motion_reacquisition=rospy.get_param('/cbf/dynamic/circle_motion_reacquisition',False),
             circle_partial_refit=rospy.get_param('/cbf/dynamic/circle_partial_refit',False),
             body_margin_encoding=rospy.get_param('/cbf/mpc/body_margin_encoding','radial'),
+            peer_conflict_window=rospy.get_param('/cbf/mpc/peer_conflict_window',False),
             execution_aware_window=rospy.get_param('/cbf/mpc/execution_aware_window',False),
             execution_response_tau=rospy.get_param('/cbf/mpc/execution_response_tau',.06),
             execution_response_rate=rospy.get_param('/cbf/mpc/execution_response_rate',.4),
