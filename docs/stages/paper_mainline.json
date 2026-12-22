@@ -527,7 +527,7 @@
     "next_guarded_run": "pending_user",
     "agent_gazebo_runs": 0
   },
-  "current_phase": "selective_peer_braking_candidate_full_user_run_pending",
+  "current_phase": "execution_aware_window_full_user_run_pending",
   "older_version_comparisons": "paused until latest full performance is usable and stable",
   "full_eight_mainline": {
     "document": "docs/八字完整最新版迭代计划_2026-12-18.md",
@@ -589,7 +589,7 @@
     ],
     "limits": "Single development full run; no physical safety certificate, new closed loop, controller change or baseline comparison."
   },
-  "next_action": "User runs full180s same arrow scene via run_eight_peer_braking.sh; inspect following peer spacing, stops, full dynamic and final recovery",
+  "next_action": "User full180s same arrow scene via run_eight_execution_window.sh; inspect O2 and peer clearance/stop/timing/endpoint",
   "current_full_v3_candidate": {
     "date": "2026-12-18",
     "status": "v3_offline_checks_passed_full_user_gazebo_pending",
@@ -1236,5 +1236,36 @@
     "gamma": 0.3,
     "new_gazebo_runs": 0,
     "limits": "Conditional stopping along nominal polyline, future geometry changed; no arbitrary-motion/physical safety proof, new closed loop pending"
+  },
+  "execution_window_2026_12_22": {
+    "parent": "8b54dd89735f4d1c05b19267d42b867f1f8c51de",
+    "report": "docs/同伴制动结果与执行响应全窗候选_2026-12-22.md",
+    "latest_user_result": {
+      "mean": 0.5367718156098976,
+      "final": 0.05743652184860474,
+      "failed": 647,
+      "external_gap": -0.038698880146169595,
+      "peer_gap": -0.027276030101982512,
+      "qualified": false
+    },
+    "tests": 560,
+    "frozen_inputs": 8981,
+    "dual_witnesses": 108,
+    "source_status": {
+      "feasible_iterate": 70,
+      "validated_one_step": 35,
+      "solver_failed_stop": 3
+    },
+    "attempt_p95_ms": 11.427545768674463,
+    "beam_width": 16,
+    "search_budget_ms": 15,
+    "unchanged_gamma": 0.3,
+    "physical_body": 0.12,
+    "velocity_bounds": [
+      -0.22,
+      0.22
+    ],
+    "new_gazebo_runs": 0,
+    "limits": "Empirical response conditional preference in original model; no physical or recursive safety guarantee, normal plan retained when no alternate found"
   }
 }

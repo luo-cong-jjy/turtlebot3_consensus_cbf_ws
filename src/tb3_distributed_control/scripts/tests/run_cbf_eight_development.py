@@ -83,7 +83,9 @@ def main():
     p.add_argument('--corridor-geometry-candidate',action='store_true',help='Encoded 0.12m footprint and inferred-radius partial arc fits, signed 0.22m/s bounds')
     p.add_argument('--full-window-backup-candidate',action='store_true',help='Finite full-window backup under unchanged gamma/model after normal plans fail')
     p.add_argument('--peer-braking-candidate',action='store_true',help='Selective close-following peer stopping hypothesis')
+    p.add_argument('--execution-window-candidate',action='store_true',help='Dual-model full-window backup with measured execution response')
     a=p.parse_args()
+    if a.execution_window_candidate and not a.peer_braking_candidate:p.error('Execution-aware window requires peer-braking candidate')
     if a.peer_braking_candidate and not a.full_window_backup_candidate:p.error('Peer braking requires full-window backup candidate')
     if a.full_window_backup_candidate and not a.corridor_geometry_candidate:p.error('Full-window backup requires the independent corridor candidate')
     if a.corridor_geometry_candidate and (not a.outbound_update_candidate or a.geometry_reacquisition_candidate):p.error('Corridor candidate requires update candidate and excludes coarse reacquisition')
@@ -115,6 +117,9 @@ def main():
         if a.peer_braking_candidate:
             from cbf_eight_full_run import peer_braking_profile
             full_rule=peer_braking_profile(full_rule)
+        if a.execution_window_candidate:
+            from cbf_eight_full_run import execution_window_profile
+            full_rule=execution_window_profile(full_rule)
         differences=validate_cli(a,full_rule)
         if differences:p.error('Full standard requires ours, full 180s, seed733, raw bag and successor guard: '+str(differences))
     if not all(np.isfinite(v) and v>0 for v in (a.duration,a.wall_timeout,a.export_timeout)):
@@ -132,6 +137,7 @@ def main():
     print('按一次 Ctrl+C 提前结束；程序会停止本次进程并保存数据，请等待 RUN_SAVED 提示。',flush=True)
     if a.full_standard:print('完整标准：等待180秒自动结束；提前中断会保存记录，但不算完整结果。',flush=True)
     if a.delta_limit_diagnostic:print('仿真诊断组：仅关闭硬控制增量界；绝对速度、DCBF和场景保留，不是正式V3资格组。',flush=True)
+    if a.execution_window_candidate:print('执行响应全窗候选：近移动外部障碍时核对实测速度响应，有限搜索同时验证两模型，原gamma/输入/几何保持。',flush=True)
     if a.peer_braking_candidate:print('同伴制动预测候选：按实测速度和相对位置选择紧距离跟车，提前检查前车可能沿预测路径停车的占据范围。',flush=True)
     if a.full_window_backup_candidate:print('全窗后备候选：原gamma/几何/输入界保持，仅正常全窗计划不可用时有限搜索并重验N10，额外1cm为候选工程余量。',flush=True)
     if a.corridor_geometry_candidate:print('通道几何候选：物理速度[-0.22,0.22]，0.12m车体裕量已编码进椭圆，求解器不重复扣裕量；停用宽补全。',flush=True)
@@ -160,7 +166,7 @@ def main():
         env.update(ROS_MASTER_URI='http://127.0.0.1:'+str(port),GAZEBO_MASTER_URI='http://127.0.0.1:'+str(free_port()),ROS_IP='127.0.0.1',ROS_HOME=str(out/'ros'),ROS_LOG_DIR=str(out/'roslog'),OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MPLBACKEND='Agg',TURTLEBOT3_MODEL='burger',GAZEBO_MODEL_DATABASE_URI='')
         os.environ.pop('ROS_HOSTNAME',None);os.environ.pop('ROS_NAMESPACE',None);os.environ.update(env)
         manifest=source_archive(P,out)
-        launch_command=experiment_launch_command(P,a.method,a.duration,out,a.seed,a.gui,a.rviz,a.static_tracking_diagnostic,a.successor_backup_guard,a.teacher_no_static_accumulation,a.delta_limit_diagnostic,a.circle_consistency_candidate,a.one_shot_scene,a.outbound_update_candidate,a.geometry_reacquisition_candidate,a.corridor_geometry_candidate,a.full_window_backup_candidate,a.peer_braking_candidate)
+        launch_command=experiment_launch_command(P,a.method,a.duration,out,a.seed,a.gui,a.rviz,a.static_tracking_diagnostic,a.successor_backup_guard,a.teacher_no_static_accumulation,a.delta_limit_diagnostic,a.circle_consistency_candidate,a.one_shot_scene,a.outbound_update_candidate,a.geometry_reacquisition_candidate,a.corridor_geometry_candidate,a.full_window_backup_candidate,a.peer_braking_candidate,a.execution_window_candidate)
         if a.method=='teacher_static':
             from cbf_teacher_static_snapshot import identity as teacher_identity
             identity=teacher_identity(P,a.teacher_no_static_accumulation)
@@ -170,7 +176,7 @@ def main():
                 baseline_adapter_changes=['R=0.4 via existing bb parameter','startup readiness barrier','original __main__ log-variable binding'],
                 baseline_is_oct20_integrated_cbf=False)
             identity['controller_sha256']=manifest[identity['controller']]
-        atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,delta_limit_diagnostic=a.delta_limit_diagnostic,circle_consistency_candidate=a.circle_consistency_candidate,one_shot_scene=a.one_shot_scene,outbound_update_candidate=a.outbound_update_candidate,geometry_reacquisition_candidate=a.geometry_reacquisition_candidate,corridor_geometry_candidate=a.corridor_geometry_candidate,full_window_backup_candidate=a.full_window_backup_candidate,peer_braking_candidate=a.peer_braking_candidate,successor_backup_guard=a.successor_backup_guard,full_standard=a.full_standard,full_standard_profile=full_rule['id'] if full_rule else None,full_standard_rule=full_rule,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_snapshot='source_snapshot.tar',launch_command=launch_command,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=scene_case,scope=__doc__))
+        atomic_json(out/'run_manifest.json',dict(method=a.method,controller_identity=identity,static_tracking_diagnostic=a.static_tracking_diagnostic,delta_limit_diagnostic=a.delta_limit_diagnostic,circle_consistency_candidate=a.circle_consistency_candidate,one_shot_scene=a.one_shot_scene,outbound_update_candidate=a.outbound_update_candidate,geometry_reacquisition_candidate=a.geometry_reacquisition_candidate,corridor_geometry_candidate=a.corridor_geometry_candidate,full_window_backup_candidate=a.full_window_backup_candidate,peer_braking_candidate=a.peer_braking_candidate,execution_window_candidate=a.execution_window_candidate,successor_backup_guard=a.successor_backup_guard,full_standard=a.full_standard,full_standard_profile=full_rule['id'] if full_rule else None,full_standard_rule=full_rule,seed=a.seed,duration=a.duration,gui=a.gui,rviz=a.rviz,rosbag_enabled=not a.no_rosbag,source_snapshot='source_snapshot.tar',launch_command=launch_command,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),source_git_status=subprocess.check_output(['git','status','--short'],cwd=REPO,text=True),files=manifest,scene_profile=scene_case,scope=__doc__))
         print('控制源码:',identity['controller'],'SHA-256:',identity['controller_sha256'],flush=True)
         if request.event.is_set():raise InterruptedError('Stop requested before startup')
         print('静态检查启动文件（不启动节点）:',launch_command[1],flush=True)
@@ -310,7 +316,7 @@ def main():
         with lock:accepting.clear();save_errors.extend(journal.close())
         for stream in streams:stream.close()
         status=dict(exit_reason=exit_reason,method=a.method,static_tracking_diagnostic=a.static_tracking_diagnostic,
-            one_shot_scene=a.one_shot_scene,outbound_update_candidate=a.outbound_update_candidate,geometry_reacquisition_candidate=a.geometry_reacquisition_candidate,corridor_geometry_candidate=a.corridor_geometry_candidate,full_window_backup_candidate=a.full_window_backup_candidate,peer_braking_candidate=a.peer_braking_candidate,
+            one_shot_scene=a.one_shot_scene,outbound_update_candidate=a.outbound_update_candidate,geometry_reacquisition_candidate=a.geometry_reacquisition_candidate,corridor_geometry_candidate=a.corridor_geometry_candidate,full_window_backup_candidate=a.full_window_backup_candidate,peer_braking_candidate=a.peer_braking_candidate,execution_window_candidate=a.execution_window_candidate,
             circle_consistency_candidate=a.circle_consistency_candidate,
             delta_limit_diagnostic=a.delta_limit_diagnostic,
             successor_backup_guard=a.successor_backup_guard,

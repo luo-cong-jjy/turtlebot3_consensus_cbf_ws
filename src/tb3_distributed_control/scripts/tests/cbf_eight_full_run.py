@@ -100,6 +100,16 @@ def peer_braking_profile(rule):
     return rule
 
 
+def execution_window_profile(rule):
+    rule=json.loads(json.dumps(rule));rule['parent_candidate_profile']=rule['id'];rule['id']+='_execution_window'
+    rule['required_parameters'].update({'/cbf/mpc/execution_aware_window':True,
+        '/cbf/mpc/full_window_beam_width':16,'/cbf/mpc/full_window_backup_ms':15.,
+        '/cbf/mpc/execution_response_tau':.06,'/cbf/mpc/execution_response_rate':.4,
+        '/cbf/mpc/execution_response_delay':.025,'/cbf/mpc/execution_wheel_separation':.16})
+    rule['qualification']+=' Near moving obstacle, prefer full-window controls satisfying original and empirical execution response. Existing validated plan may be retained if no alternative. Full effect pending.'
+    return rule
+
+
 def verify_parameters(params,package=P,rule=None):
     import sys
     for folder in ('scripts','纯仿真代码'):
@@ -135,6 +145,9 @@ def verify_parameters(params,package=P,rule=None):
     braking_key='/cbf/mpc/peer_braking_prediction'
     if braking_key not in rule['required_parameters'] and params.get(braking_key,False) is not False:
         bad[braking_key]=dict(expected=False,actual=params.get(braking_key))
+    execution_key='/cbf/mpc/execution_aware_window'
+    if execution_key not in rule['required_parameters'] and params.get(execution_key,False) is not False:
+        bad[execution_key]=dict(expected=False,actual=params.get(execution_key))
     for relative,digest in rule['fixed_source_sha256'].items():
         f=package/relative;actual=hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
         if actual!=digest:bad[relative]=dict(expected=digest,actual=actual)

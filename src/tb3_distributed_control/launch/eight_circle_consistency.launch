@@ -7,6 +7,7 @@
   <arg name="corridor_geometry" default="false"/>
   <arg name="full_window_backup" default="false"/>
   <arg name="peer_braking_prediction" default="false"/>
+  <arg name="execution_aware_window" default="false"/>
   <arg name="scene_profile" default="legacy"/>
   <arg name="total_time" default="180"/>
   <arg name="output_dir" default=""/>
@@ -50,5 +51,14 @@
     <param name="/cbf/mpc/peer_braking_reaction" value="0.125" type="double"/>
     <param name="/cbf/mpc/peer_braking_clearance" value="0.04" type="double"/>
     <param name="/cbf/mpc/peer_braking_release" value="0.03" type="double"/>
+  </group>
+  <param name="/cbf/mpc/execution_aware_window" value="$(arg execution_aware_window)" type="bool"/>
+  <group if="$(arg execution_aware_window)">
+    <param name="/cbf/mpc/full_window_beam_width" value="16" type="int"/>
+    <param name="/cbf/mpc/full_window_backup_ms" value="15.0" type="double"/>
+    <param name="/cbf/mpc/execution_response_tau" value="0.06" type="double"/>
+    <param name="/cbf/mpc/execution_response_rate" value="0.4" type="double"/>
+    <param name="/cbf/mpc/execution_response_delay" value="0.025" type="double"/>
+    <param name="/cbf/mpc/execution_wheel_separation" value="0.16" type="double"/>
   </group>
 </launch>

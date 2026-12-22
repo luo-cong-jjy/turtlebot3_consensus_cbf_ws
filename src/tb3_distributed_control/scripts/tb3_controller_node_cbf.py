@@ -2325,7 +2325,8 @@ class TurtleBot3CBFController:
                     self.worker_submissions+=int(submitted);self.worker_dropped_submissions+=int(not submitted)
                 solution=self.manager.select_local(state,goals,obstacles,self.velocity_bounds,previous_control,
                     self.name,now,self.worker_result,last,self.last_solution_stamp,
-                    min(self.stale,self.worker_max_age),begin+self.control_budget-.003,self.cycle_id)
+                    min(self.stale,self.worker_max_age),begin+self.control_budget-.003,self.cycle_id,
+                    measured_velocity=poses[self.robot_id][2])
             else:
                 solution=self.manager.solve(state,goals,obstacles,
                     self.velocity_bounds,last,self.name,

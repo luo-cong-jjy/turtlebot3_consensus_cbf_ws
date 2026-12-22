@@ -2934,6 +2934,12 @@ def feasible_objective_certificate(candidate,config,guidance):
 class MPCSolverManager:
     def __init__(self, config, recovery=True):
         self.config = dict(config)
+        if config.get('execution_aware_window',False):
+            values=[config.get('execution_response_tau',.06),config.get('execution_response_rate',.4),
+                    config.get('execution_response_delay',.025),config.get('execution_wheel_separation',.16)]
+            if (not config.get('full_window_beam_backup',False) or not np.isfinite(values).all()
+                    or min(values[0],values[1],values[3])<=0 or not 0<=values[2]<=config['dt']):
+                raise ValueError('Execution-aware window requires full-window search and valid response parameters')
         if config.get('full_window_beam_backup',False):
             if (not config.get('delta_limit',False) or config.get('constraint_mode','dcbf')!='dcbf'
                     or config.get('body_margin_encoding')!='outer_ellipse' or config['margin']!=0.
@@ -3110,7 +3116,7 @@ class MPCSolverManager:
         return candidate,guide,report
 
     def select_local(self,state,goals,obstacles,bounds,previous,label,now,message,last,last_stamp,
-                     max_age,deadline,token):
+                     max_age,deadline,token,measured_velocity=None):
         """Foreground path: no extended preview/Opti, optional cheap current repair."""
         begin=time.perf_counter();cfg=self.config;n=cfg['horizon']
         problem=self.problems[(len(obstacles),bool(cfg['delta_limit']))]
@@ -3134,6 +3140,7 @@ class MPCSolverManager:
         checked=valid=0
         screen_intent=dict(attempted=False,mode='not_needed')
         full_window_report=dict(attempted=False,adopted=False,reason='not_needed')
+        response_checked=False
         if candidate is None:
             delta=goals[1,:2]-state[:2];angle=math.atan2(delta[1],delta[0])-state[2]
             angle=math.atan2(math.sin(angle),math.cos(angle))
@@ -3163,11 +3170,19 @@ class MPCSolverManager:
                             if finite:screen_intent['mode']='unvalidated_direction_only'
                 if candidate is None and cfg.get('full_window_beam_backup',False):
                     from cbf_full_window_backup import full_window_backup
-                    candidate,full_window_report=full_window_backup(problem,state,goals,obstacles,bounds,previous,cfg,deadline)
+                    candidate,full_window_report=full_window_backup(problem,state,goals,obstacles,bounds,previous,cfg,deadline,measured_velocity)
+                    response_checked=True
                     if candidate is not None:guidance=(np.zeros((n,2)),0.)
                 if candidate is None:
                     candidate,checked,valid=self._screen_backup(problem,state,goals,obstacles,bounds,previous,plan,guess,guidance,deadline)
                 screen_intent['accepted_steps']=0 if candidate is None else candidate.get('validated_steps',0)
+        if (cfg.get('execution_aware_window',False) and not response_checked and candidate is not None
+                and candidate.get('validated_steps')==n):
+            from cbf_full_window_backup import full_window_backup
+            replacement,full_window_report=full_window_backup(problem,state,goals,obstacles,bounds,previous,
+                cfg,deadline,measured_velocity,current_candidate=candidate)
+            if replacement is not None:
+                candidate=replacement;guidance=(np.zeros((n,2)),0.)
         if candidate is not None:
             candidate.update(success=False,converged=False)
             candidate['cost']=problem.candidate_cost(candidate,goals,previous,guidance,obstacles)

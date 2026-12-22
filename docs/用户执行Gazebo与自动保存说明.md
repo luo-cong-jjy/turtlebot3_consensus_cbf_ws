@@ -1,3 +1,5 @@
+> 当前独立候选入口`bash src/tb3_distributed_control/scripts/run_eight_execution_window.sh`，同场景180秒，profile后缀`_execution_window`。采用实测速度响应检查和全窗候选，不全局改γ。[说明](同伴制动结果与执行响应全窗候选_2026-12-22.md)。
+
 > 当前独立入口`bash src/tb3_distributed_control/scripts/run_eight_peer_braking.sh`，同一箭头场景180秒，profile后缀`_peer_braking`。保持原速度/增量，增加条件同伴停车预测。见[本轮说明](全窗后备结果与同伴制动预测_2026-12-22.md)。
 
 > 当前独立候选入口：`bash src/tb3_distributed_control/scripts/run_eight_full_window_backup.sh`，同箭头场景180秒，原γ/几何/速度/增量保持，profile后缀`_full_window_backup`。等待RUN_SAVED/EXPERIMENT_COMPLETED。[当前说明](原约束全窗可行后备候选_2026-12-21.md)。

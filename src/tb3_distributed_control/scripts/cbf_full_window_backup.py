@@ -7,7 +7,7 @@ import time
 import numpy as np
 
 
-def beam_path(state,goals,obstacles,bounds,previous,config,focus,deadline=float('inf')):
+def beam_path(state,goals,obstacles,bounds,previous,config,focus,deadline=float('inf'),measured_velocity=None):
     from mpc_dcbf_cached_solver import obstacle_batch
     n,dt=config['horizon'],config['dt'];width=int(config.get('full_window_beam_width',24))
     batch=obstacle_batch(obstacles,n+1,config['gamma'])
@@ -18,6 +18,12 @@ def beam_path(state,goals,obstacles,bounds,previous,config,focus,deadline=float(
         return batch.axes[:,stage,1,None]*(np.sqrt(np.sum((local/batch.axes[:,stage,None,:])**2,axis=-1)+1e-12)-1)-config['margin']
     states=np.asarray(state,float)[None,None,:];controls=np.empty((1,0,2));last=np.asarray(previous,float)[None]
     old_h=values(states[:,-1],0);cost=np.zeros(1)
+    response = measured_velocity is not None
+    if response:
+        from cbf_execution_response import wheel_targets,execution_step
+        actual_pose=states[:,-1].copy()
+        actual_wheels=wheel_targets(np.asarray(measured_velocity,float)[None],config.get('execution_wheel_separation',.16))
+        actual_h=old_h.copy()
     dv,dw=config['delta_v'],config['delta_w']
     changes=np.array([(v,w) for v in [-dv,0.,dv] for w in [-dw,-.5*dw,0.,.5*dw,dw]])
     for j in range(n):
@@ -28,6 +34,11 @@ def beam_path(state,goals,obstacles,bounds,previous,config,focus,deadline=float(
         pose[:,:2]+=dt*u[:,:1]*np.c_[np.cos(pose[:,2]),np.sin(pose[:,2])]
         h=values(pose,j+1);res=h-(1-batch.gamma[:,None])*old_h[:,parent]
         valid=(h.min(axis=0)>=0.)&(res.min(axis=0)>=-2e-6)
+        if response:
+            actual_next,wheels_next=execution_step(actual_pose[parent],actual_wheels[parent],last[parent],u,dt,config)
+            ah=values(actual_next,j+1)
+            ar=ah-(1-batch.gamma[:,None])*actual_h[:,parent]
+            valid&=(ah.min(axis=0)>=0.)&(ar.min(axis=0)>=-2e-6)
         indexes=np.flatnonzero(valid)
         if not len(indexes):return None,dict(reason='no_full_window_witness',stage=j)
         error=pose[:,:2]-goals[j+1,:2]
@@ -35,10 +46,13 @@ def beam_path(state,goals,obstacles,bounds,previous,config,focus,deadline=float(
         # Keep tracking and escape alternatives. Otherwise a greedy tracking
         # beam may prune the brake/reverse branch before its benefit appears.
         indexes=indexes[np.argsort(score[indexes],kind='stable')]
-        _,unique=np.unique(np.round(np.c_[pose[indexes],u[indexes]],7),axis=0,return_index=True)
+        key=np.c_[pose[indexes],u[indexes]]
+        if response:key=np.c_[key,actual_next[indexes],wheels_next[indexes]]
+        _,unique=np.unique(np.round(key,7),axis=0,return_index=True)
         indexes=indexes[np.sort(unique)]
         near=indexes[np.argsort(score[indexes],kind='stable')[:max(1,width//2)]]
-        escape=indexes[np.argsort(-h[focus,indexes],kind='stable')[:width]]
+        escape_h=np.minimum(h[focus],ah[focus]) if response else h[focus]
+        escape=indexes[np.argsort(-escape_h[indexes],kind='stable')[:width]]
         keep=list(near)
         for k in escape:
             if k not in keep:keep.append(int(k))
@@ -47,6 +61,8 @@ def beam_path(state,goals,obstacles,bounds,previous,config,focus,deadline=float(
         states=np.concatenate((states[p],pose[keep,None,:]),axis=1)
         controls=np.concatenate((controls[p],u[keep,None,:]),axis=1)
         last=u[keep];old_h=h[:,keep];cost=score[keep]
+        if response:
+            actual_pose=actual_next[keep];actual_wheels=wheels_next[keep];actual_h=ah[:,keep]
     if config.get('curved_lifecycle',False):
         from mpc_dcbf_curve_lifecycle import motion_qualification
         moving=motion_qualification(controls,goals,dt)[0]
@@ -63,9 +79,9 @@ def beam_path(state,goals,obstacles,bounds,previous,config,focus,deadline=float(
     return dict(states=x,controls=u,plan_controls=vectors),dict(reason='full_window_witness',stage=n)
 
 
-def full_window_backup(problem,state,goals,obstacles,bounds,previous,config,deadline):
+def full_window_backup(problem,state,goals,obstacles,bounds,previous,config,deadline,measured_velocity=None,current_candidate=None):
     """Search only when gated, then use the original full validator twice."""
-    from mpc_dcbf_cached_solver import barrier_values
+    from mpc_dcbf_cached_solver import barrier_values,safety_residuals
     from cbf_body_margin import outer_axes
     begin=time.perf_counter();report=dict(attempted=False,adopted=False,reason='not_enabled')
     def finish(candidate,reason):
@@ -81,11 +97,24 @@ def full_window_backup(problem,state,goals,obstacles,bounds,previous,config,dead
     if (state.shape!=(3,) or goals.shape!=(config['horizon']+1,3) or previous.shape!=(2,)
             or not all(np.isfinite(v).all() for v in (state,goals,previous,np.asarray(bounds)))):
         return finish(None,'invalid_input')
+    response=config.get('execution_aware_window',False)
+    if response:
+        measured_velocity=np.asarray(measured_velocity,float)
+        if measured_velocity.shape!=(2,) or not np.isfinite(measured_velocity).all():return finish(None,'missing_measured_velocity')
+        report['measured_velocity']=measured_velocity.tolist()
+        from cbf_execution_response import execution_rollout
+        def response_check(candidate,model):
+            path=execution_rollout(state,measured_velocity,previous,candidate['controls'],config)
+            values=barrier_values(path,model,config['margin'])
+            residual=safety_residuals(values,model,config)
+            return float(values.min()),float(residual.min())
+    else:
+        measured_velocity=None
     h0=barrier_values(state[None],obstacles,config['margin'])[:,0]
     if not len(h0) or not np.isfinite(h0).all() or h0.min()<0:
         return finish(None,'outside_positive_model_domain')
     reserve=float(config.get('full_window_reserve',.01));eligible=[]
-    ego=previous[0]*np.array([np.cos(state[2]),np.sin(state[2])])
+    ego=(measured_velocity[0] if response else previous[0])*np.array([np.cos(state[2]),np.sin(state[2])])
     for i,o in enumerate(obstacles):
         if o.get('peer',False) or o.get('name')=='inactive' or not reserve+.01<=h0[i]<=.25:continue
         centers=np.asarray(o.get('prediction_centers',[]),float)
@@ -105,15 +134,29 @@ def full_window_backup(problem,state,goals,obstacles,bounds,previous,config,dead
     if 'prediction_axes' in o:o['prediction_axes']=outer_axes(o['prediction_axes'],reserve)
     if barrier_values(state[None],expanded,config['margin']).min()<0:
         return finish(None,'reserve_already_violated')
-    candidate,detail=beam_path(state,goals,expanded,bounds,previous,config,focus,limit)
+    if response and current_candidate is not None:
+        h,residual=response_check(current_candidate,expanded)
+        original_h,original_residual=response_check(current_candidate,obstacles)
+        report.update(current_response_min_h=h,current_response_min_residual=residual,
+                      current_response_original_h=original_h,current_response_original_residual=original_residual)
+        if min(h,original_h)>=0. and min(residual,original_residual)>=-2e-6:
+            return finish(None,'normal_plan_response_qualified')
+    candidate,detail=beam_path(state,goals,expanded,bounds,previous,config,focus,limit,measured_velocity)
     report['search']=detail
     if candidate is None:return finish(None,detail['reason'])
     if time.perf_counter()>=limit:return finish(None,'budget_expired')
     if not problem.validate(candidate,state,expanded,bounds,previous):return finish(None,'reserve_validation_failed')
     report['minimum_reserved_h']=candidate.get('min_h')
     if not problem.validate(candidate,state,obstacles,bounds,previous):return finish(None,'original_validation_failed')
+    if response:
+        h,residual=response_check(candidate,expanded)
+        original_h,original_residual=response_check(candidate,obstacles)
+        report.update(response_reserved_h=h,response_reserved_residual=residual,
+                      response_original_h=original_h,response_original_residual=original_residual)
+        if min(h,original_h)<0. or min(residual,original_residual)<-2e-6:
+            return finish(None,'response_validation_failed')
     if time.perf_counter()>=min(limit,deadline-.001):return finish(None,'budget_expired')
     report.update(adopted=True,minimum_original_h=candidate.get('min_h'),validated_steps=config['horizon'])
     candidate.update(validated_steps=config['horizon'],status='validated_full_backup',
-                     seed='full_window_beam_backup',converged=False,success=False)
+                     seed='execution_aware_window' if response else 'full_window_beam_backup',converged=False,success=False)
     return finish(candidate,'original_full_window_validated')
